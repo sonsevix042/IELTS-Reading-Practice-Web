@@ -283,6 +283,51 @@ export interface GradedQuestionDetail {
   status: QuestionGradingStatus;
 }
 
+export interface ReviewQuestionInfoDTO {
+  id: string;
+  questionNumber: number;
+  prompt: string;
+  options: OptionItem[] | null;
+  acceptedAnswers: string[];
+  explanation: string;
+  evidenceQuote: string;
+  evidenceParagraphLabel: string | null;
+}
+
+export interface ReviewQuestionGroupDTO {
+  id: string;
+  orderIndex: number;
+  questionType: QuestionTypeValue;
+  startQuestion: number;
+  endQuestion: number;
+  instruction: string;
+  wordLimit: number | null;
+  wordLimitLabel: string | null;
+  sharedOptions: OptionItem[] | null;
+  groupBody: GroupBody | null;
+  multiSelectCount: number | null;
+  questions: ReviewQuestionInfoDTO[];
+}
+
+export interface ReviewPassageDTO {
+  id: string;
+  passageNumber: number;
+  title: string;
+  subtitle: string | null;
+  paragraphs: PassageParagraph[];
+  questionGroups: ReviewQuestionGroupDTO[];
+}
+
+export interface ReviewQuestionDetail extends GradedQuestionDetail {
+  prompt: string;
+  instruction: string;
+  options: OptionItem[] | null;
+  sharedOptions: OptionItem[] | null;
+  explanation: string;
+  evidenceQuote: string;
+  evidenceParagraphLabel: string | null;
+}
+
 export interface PassageBreakdownItem {
   passageNumber: number;
   passageTitle: string;
@@ -358,7 +403,8 @@ export interface AttemptResultDTO {
   bandScore: number;
   isEstimatedBand: boolean;
   equivalentScore40: number;
-  questions: GradedQuestionDetail[];
+  questions: ReviewQuestionDetail[];
+  passages: ReviewPassageDTO[];
   passageBreakdown: PassageBreakdownItem[];
   questionTypeBreakdown: QuestionTypeBreakdownItem[];
   flaggedQuestions: number[];

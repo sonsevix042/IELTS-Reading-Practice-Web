@@ -10,11 +10,16 @@ import {
   type AttemptHighlightItem,
   type AttemptResultDTO,
   type GradedQuestionDetail,
+  type GroupBody,
   type OptionItem,
   type PassageBreakdownItem,
   type PassageParagraph,
   type QuestionTypeBreakdownItem,
   type QuestionTypeValue,
+  type ReviewPassageDTO,
+  type ReviewQuestionDetail,
+  type ReviewQuestionGroupDTO,
+  type ReviewQuestionInfoDTO,
   type SubmitReasonValue,
   type TestModeValue,
   type ValidationIssue,
@@ -116,13 +121,338 @@ interface StoredGradedSnapshot {
   questionTypeBreakdown?: QuestionTypeBreakdownItem[];
 }
 
+interface DbReviewQuestionRow {
+  id: string;
+  questionNumber: number;
+  prompt: string;
+  optionsJson: string | null;
+  acceptedAnswersJson: string;
+  explanation: string;
+  evidenceQuote: string;
+  evidenceParagraphLabel: string | null;
+}
+
+interface DbReviewGroupRow {
+  id: string;
+  orderIndex: number;
+  questionType: string;
+  startQuestion: number;
+  endQuestion: number;
+  instruction: string;
+  wordLimit: number | null;
+  wordLimitLabel: string | null;
+  sharedOptionsJson: string | null;
+  groupBodyJson: string | null;
+  multiSelectCount: number | null;
+  questions: DbReviewQuestionRow[];
+}
+
+interface DbReviewPassageRow {
+  id: string;
+  passageNumber: number;
+  title: string;
+  subtitle: string | null;
+  paragraphsJson: string;
+  questionGroups: DbReviewGroupRow[];
+}
+
 function safeJsonParse<T>(jsonStr: string | null | undefined, fallback: T): T {
   if (!jsonStr) return fallback;
   try {
-    return JSON.parse(jsonStr) as T;
+    const parsed: unknown = JSON.parse(jsonStr);
+    return parsed === null || parsed === undefined ? fallback : (parsed as T);
   } catch {
     return fallback;
   }
+}
+
+function safeJsonArray<T>(jsonStr: string | null | undefined): T[] {
+  const parsed = safeJsonParse<unknown>(jsonStr, []);
+  return Array.isArray(parsed) ? (parsed as T[]) : [];
+}
+
+function safeJsonObject(
+  jsonStr: string | null | undefined,
+): Record<string, unknown> {
+  const parsed = safeJsonParse<unknown>(jsonStr, {});
+  return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+    ? (parsed as Record<string, unknown>)
+    : {};
+}
+
+function sanitizeHighlightsForPassages(
+  rawHighlights: unknown,
+  paragraphLengthsByPassage: ReadonlyMap<number, readonly number[]>,
+): AttemptHighlightItem[] {
+  if (!Array.isArray(rawHighlights)) {
+    return [];
+  }
+  const filtered: AttemptHighlightItem[] = [];
+  const seenIds = new Set<string>();
+
+  for (const item of rawHighlights) {
+    if (!item || typeof item !== "object") continue;
+    const candidate = item as Partial<AttemptHighlightItem>;
+    if (
+      typeof candidate.id !== "string" ||
+      !candidate.id.trim() ||
+      seenIds.has(candidate.id) ||
+      typeof candidate.passageNumber !== "number" ||
+      !Number.isInteger(candidate.passageNumber) ||
+      typeof candidate.paragraphIndex !== "number" ||
+      !Number.isInteger(candidate.paragraphIndex) ||
+      candidate.paragraphIndex < 0 ||
+      typeof candidate.startOffset !== "number" ||
+      !Number.isFinite(candidate.startOffset) ||
+      typeof candidate.endOffset !== "number" ||
+      !Number.isFinite(candidate.endOffset) ||
+      typeof candidate.color !== "string" ||
+      !(HIGHLIGHT_COLORS as readonly string[]).includes(candidate.color)
+    ) {
+      continue;
+    }
+
+    const lengths = paragraphLengthsByPassage.get(candidate.passageNumber);
+    if (!lengths || candidate.paragraphIndex >= lengths.length) {
+      continue;
+    }
+
+    const paraLen = lengths[candidate.paragraphIndex];
+    const startOffset = Math.max(
+      0,
+      Math.min(paraLen, Math.trunc(candidate.startOffset)),
+    );
+    const endOffset = Math.max(
+      0,
+      Math.min(paraLen, Math.trunc(candidate.endOffset)),
+    );
+    if (endOffset <= startOffset) {
+      continue;
+    }
+
+    seenIds.add(candidate.id);
+    filtered.push({
+      id: candidate.id,
+      passageNumber: candidate.passageNumber,
+      paragraphIndex: candidate.paragraphIndex,
+      startOffset,
+      endOffset,
+      color: candidate.color as AttemptHighlightItem["color"],
+    });
+  }
+
+  return filtered;
+}
+
+function toGradeablePassages(
+  visibleDbPassages: readonly DbReviewPassageRow[],
+): {
+  gradeablePassages: GradeablePassage[];
+  paragraphLengthsByPassage: Map<number, number[]>;
+  validQuestionNumbers: Set<number>;
+} {
+  const paragraphLengthsByPassage = new Map<number, number[]>();
+  const validQuestionNumbers = new Set<number>();
+
+  const gradeablePassages: GradeablePassage[] = visibleDbPassages.map((p) => {
+    const paragraphs = safeJsonArray<PassageParagraph>(p.paragraphsJson);
+    paragraphLengthsByPassage.set(
+      p.passageNumber,
+      paragraphs.map((para) =>
+        typeof para.content === "string" ? para.content.length : 0,
+      ),
+    );
+
+    return {
+      passageNumber: p.passageNumber,
+      title: p.title,
+      questionGroups: p.questionGroups.map((g) => ({
+        orderIndex: g.orderIndex,
+        questionType: g.questionType as QuestionTypeValue,
+        startQuestion: g.startQuestion,
+        endQuestion: g.endQuestion,
+        wordLimit: g.wordLimit,
+        sharedOptions: safeJsonParse<OptionItem[] | null>(
+          g.sharedOptionsJson,
+          null,
+        ),
+        multiSelectCount: g.multiSelectCount,
+        questions: g.questions.map((q) => {
+          validQuestionNumbers.add(q.questionNumber);
+          return {
+            questionNumber: q.questionNumber,
+            prompt: q.prompt,
+            options: safeJsonParse<OptionItem[] | null>(q.optionsJson, null),
+            acceptedAnswers: safeJsonArray<string>(q.acceptedAnswersJson),
+          };
+        }),
+      })),
+    };
+  });
+
+  return {
+    gradeablePassages,
+    paragraphLengthsByPassage,
+    validQuestionNumbers,
+  };
+}
+
+function buildReviewDataForAttempt(
+  visibleDbPassages: readonly DbReviewPassageRow[],
+  gradedQuestions: readonly GradedQuestionDetail[],
+  rawHighlights: unknown,
+  rawFlagged: unknown,
+): {
+  passages: ReviewPassageDTO[];
+  questions: ReviewQuestionDetail[];
+  highlights: AttemptHighlightItem[];
+  flaggedQuestions: number[];
+} {
+  const paragraphLengthsByPassage = new Map<number, number[]>();
+  const validQuestionNumbers = new Set<number>();
+  const questionMetaByNumber = new Map<
+    number,
+    {
+      prompt: string;
+      instruction: string;
+      options: OptionItem[] | null;
+      sharedOptions: OptionItem[] | null;
+      explanation: string;
+      evidenceQuote: string;
+      evidenceParagraphLabel: string | null;
+    }
+  >();
+
+  const passages: ReviewPassageDTO[] = visibleDbPassages.map((p) => {
+    const paragraphs = safeJsonArray<PassageParagraph>(p.paragraphsJson).map(
+      (para) => ({
+        ...(typeof para.label === "string" && para.label.trim()
+          ? { label: para.label.trim() }
+          : {}),
+        content: typeof para.content === "string" ? para.content : "",
+      }),
+    );
+    paragraphLengthsByPassage.set(
+      p.passageNumber,
+      paragraphs.map((para) => para.content.length),
+    );
+
+    const questionGroups: ReviewQuestionGroupDTO[] = p.questionGroups.map(
+      (g) => {
+        const sharedOptionsParsed = safeJsonParse<OptionItem[] | null>(
+          g.sharedOptionsJson,
+          null,
+        );
+        const sharedOptions = Array.isArray(sharedOptionsParsed)
+          ? sharedOptionsParsed
+          : null;
+        const groupBodyParsed = safeJsonParse<GroupBody | null>(
+          g.groupBodyJson,
+          null,
+        );
+        const groupBody =
+          groupBodyParsed && typeof groupBodyParsed === "object"
+            ? groupBodyParsed
+            : null;
+
+        const questions: ReviewQuestionInfoDTO[] = g.questions.map((q) => {
+          validQuestionNumbers.add(q.questionNumber);
+          const optionsParsed = safeJsonParse<OptionItem[] | null>(
+            q.optionsJson,
+            null,
+          );
+          const options = Array.isArray(optionsParsed) ? optionsParsed : null;
+          const acceptedAnswers = safeJsonArray<string>(q.acceptedAnswersJson);
+
+          questionMetaByNumber.set(q.questionNumber, {
+            prompt: q.prompt,
+            instruction: g.instruction,
+            options,
+            sharedOptions,
+            explanation: q.explanation,
+            evidenceQuote: q.evidenceQuote,
+            evidenceParagraphLabel: q.evidenceParagraphLabel ?? null,
+          });
+
+          return {
+            id: q.id,
+            questionNumber: q.questionNumber,
+            prompt: q.prompt,
+            options,
+            acceptedAnswers,
+            explanation: q.explanation,
+            evidenceQuote: q.evidenceQuote,
+            evidenceParagraphLabel: q.evidenceParagraphLabel ?? null,
+          };
+        });
+
+        return {
+          id: g.id,
+          orderIndex: g.orderIndex,
+          questionType: g.questionType as QuestionTypeValue,
+          startQuestion: g.startQuestion,
+          endQuestion: g.endQuestion,
+          instruction: g.instruction,
+          wordLimit: g.wordLimit,
+          wordLimitLabel: g.wordLimitLabel,
+          sharedOptions,
+          groupBody,
+          multiSelectCount: g.multiSelectCount,
+          questions,
+        };
+      },
+    );
+
+    return {
+      id: p.id,
+      passageNumber: p.passageNumber,
+      title: p.title,
+      subtitle: p.subtitle,
+      paragraphs,
+      questionGroups,
+    };
+  });
+
+  const flaggedSet = new Set<number>();
+  if (Array.isArray(rawFlagged)) {
+    for (const item of rawFlagged) {
+      if (
+        typeof item === "number" &&
+        Number.isInteger(item) &&
+        validQuestionNumbers.has(item)
+      ) {
+        flaggedSet.add(item);
+      }
+    }
+  }
+  const flaggedQuestions = Array.from(flaggedSet).sort((a, b) => a - b);
+
+  const highlights = sanitizeHighlightsForPassages(
+    rawHighlights,
+    paragraphLengthsByPassage,
+  );
+
+  const questions: ReviewQuestionDetail[] = gradedQuestions.map((detail) => {
+    const meta = questionMetaByNumber.get(detail.questionNumber);
+    return {
+      ...detail,
+      isFlagged: detail.isFlagged || flaggedSet.has(detail.questionNumber),
+      prompt: meta?.prompt ?? `Câu hỏi ${detail.questionNumber}`,
+      instruction: meta?.instruction ?? "",
+      options: meta?.options ?? null,
+      sharedOptions: meta?.sharedOptions ?? null,
+      explanation: meta?.explanation ?? "",
+      evidenceQuote: meta?.evidenceQuote ?? "",
+      evidenceParagraphLabel: meta?.evidenceParagraphLabel ?? null,
+    };
+  });
+
+  return {
+    passages,
+    questions,
+    highlights,
+    flaggedQuestions,
+  };
 }
 
 export function formatSubmittedAtVi(date: Date): string {
@@ -313,42 +643,11 @@ export async function createAndGradeAttempt(
     }
   }
 
-  const paragraphCountsByPassage = new Map<number, number>();
-  const validQuestionNumbers = new Set<number>();
-
-  const gradeablePassages: GradeablePassage[] = visibleDbPassages.map((p) => {
-    const paragraphs = safeJsonParse<PassageParagraph[]>(p.paragraphsJson, []);
-    paragraphCountsByPassage.set(p.passageNumber, paragraphs.length);
-
-    return {
-      passageNumber: p.passageNumber,
-      title: p.title,
-      questionGroups: p.questionGroups.map((g) => ({
-        orderIndex: g.orderIndex,
-        questionType: g.questionType as QuestionTypeValue,
-        startQuestion: g.startQuestion,
-        endQuestion: g.endQuestion,
-        wordLimit: g.wordLimit,
-        sharedOptions: safeJsonParse<OptionItem[] | null>(
-          g.sharedOptionsJson,
-          null,
-        ),
-        multiSelectCount: g.multiSelectCount,
-        questions: g.questions.map((q) => {
-          validQuestionNumbers.add(q.questionNumber);
-          return {
-            questionNumber: q.questionNumber,
-            prompt: q.prompt,
-            options: safeJsonParse<OptionItem[] | null>(q.optionsJson, null),
-            acceptedAnswers: safeJsonParse<string[]>(
-              q.acceptedAnswersJson,
-              [],
-            ),
-          };
-        }),
-      })),
-    };
-  });
+  const {
+    gradeablePassages,
+    paragraphLengthsByPassage,
+    validQuestionNumbers,
+  } = toGradeablePassages(visibleDbPassages);
 
   const scopedAnswers: Record<string, string> = {};
   for (const qNum of validQuestionNumbers) {
@@ -366,17 +665,10 @@ export async function createAndGradeAttempt(
   }
   const filteredFlagged = Array.from(flaggedSet).sort((a, b) => a - b);
 
-  const filteredHighlights: AttemptHighlightItem[] = [];
-  const seenHighlightIds = new Set<string>();
-  for (const h of payload.highlights) {
-    if (seenHighlightIds.has(h.id)) continue;
-    const paraCount = paragraphCountsByPassage.get(h.passageNumber);
-    if (paraCount === undefined || h.paragraphIndex >= paraCount) {
-      continue;
-    }
-    seenHighlightIds.add(h.id);
-    filteredHighlights.push(h);
-  }
+  const filteredHighlights = sanitizeHighlightsForPassages(
+    payload.highlights,
+    paragraphLengthsByPassage,
+  );
 
   const effectiveDurationSeconds = getInitialDurationSeconds(
     test.durationSeconds,
@@ -432,6 +724,13 @@ export async function createAndGradeAttempt(
     },
   });
 
+  const reviewData = buildReviewDataForAttempt(
+    visibleDbPassages,
+    graded.questions,
+    filteredHighlights,
+    filteredFlagged,
+  );
+
   const result: AttemptResultDTO = {
     attemptId: created.id,
     testId: test.id,
@@ -458,11 +757,12 @@ export async function createAndGradeAttempt(
     bandScore: graded.bandScore,
     isEstimatedBand: graded.isEstimatedBand,
     equivalentScore40: graded.equivalentScore40,
-    questions: graded.questions,
+    questions: reviewData.questions,
+    passages: reviewData.passages,
     passageBreakdown: graded.passageBreakdown,
     questionTypeBreakdown: graded.questionTypeBreakdown,
-    flaggedQuestions: filteredFlagged,
-    highlights: filteredHighlights,
+    flaggedQuestions: reviewData.flaggedQuestions,
+    highlights: reviewData.highlights,
   };
 
   return {
@@ -490,6 +790,19 @@ export async function getAttemptResultById(
           topic: true,
           mode: true,
           durationSeconds: true,
+          passages: {
+            orderBy: { passageNumber: "asc" },
+            include: {
+              questionGroups: {
+                orderBy: { orderIndex: "asc" },
+                include: {
+                  questions: {
+                    orderBy: { questionNumber: "asc" },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -499,27 +812,82 @@ export async function getAttemptResultById(
     return null;
   }
 
-  const snapshot = safeJsonParse<StoredGradedSnapshot>(
+  const visibleDbPassages =
+    record.passageNumber !== null
+      ? record.test.passages.filter(
+          (p) => p.passageNumber === record.passageNumber,
+        )
+      : record.test.passages;
+
+  const snapshot = safeJsonObject(
     record.gradedDetailsJson,
-    {},
+  ) as StoredGradedSnapshot;
+  const rawQuestions = Array.isArray(snapshot.questions)
+    ? snapshot.questions
+    : [];
+  const rawFlagged = safeJsonArray<number>(record.flaggedJson);
+  const rawHighlights = safeJsonArray<AttemptHighlightItem>(
+    record.highlightsJson,
   );
-  const questions = Array.isArray(snapshot.questions) ? snapshot.questions : [];
-  const passageBreakdown = Array.isArray(snapshot.passageBreakdown)
+
+  // Fallback chấm lại nếu bản ghi cũ/tối thiểu chưa lưu snapshot.questions
+  let gradedQuestions: GradedQuestionDetail[] = rawQuestions;
+  let passageBreakdown: PassageBreakdownItem[] = Array.isArray(
+    snapshot.passageBreakdown,
+  )
     ? snapshot.passageBreakdown
     : [];
-  const questionTypeBreakdown = Array.isArray(snapshot.questionTypeBreakdown)
+  let questionTypeBreakdown: QuestionTypeBreakdownItem[] = Array.isArray(
+    snapshot.questionTypeBreakdown,
+  )
     ? snapshot.questionTypeBreakdown
     : [];
-  const flaggedQuestions = safeJsonParse<number[]>(record.flaggedJson, []);
-  const highlights = safeJsonParse<AttemptHighlightItem[]>(
-    record.highlightsJson,
-    [],
+  let equivalentScore40 =
+    typeof snapshot.equivalentScore40 === "number"
+      ? snapshot.equivalentScore40
+      : null;
+
+  if (gradedQuestions.length === 0 && visibleDbPassages.length > 0) {
+    const rawAnswersObj = safeJsonObject(record.answersJson);
+    const answersRecord: Record<string, string> = {};
+    for (const [k, v] of Object.entries(rawAnswersObj)) {
+      if (typeof v === "string") {
+        answersRecord[k] = v;
+      }
+    }
+    const { gradeablePassages } = toGradeablePassages(visibleDbPassages);
+    const fallbackGraded = gradeTestAttempt({
+      attemptMode: record.mode as TestModeValue,
+      passageNumber: record.passageNumber,
+      visiblePassages: gradeablePassages,
+      answers: answersRecord,
+      flaggedQuestions: rawFlagged.filter(
+        (n): n is number => typeof n === "number" && Number.isInteger(n),
+      ),
+    });
+    gradedQuestions = fallbackGraded.questions;
+    if (passageBreakdown.length === 0) {
+      passageBreakdown = fallbackGraded.passageBreakdown;
+    }
+    if (questionTypeBreakdown.length === 0) {
+      questionTypeBreakdown = fallbackGraded.questionTypeBreakdown;
+    }
+    if (equivalentScore40 === null) {
+      equivalentScore40 = fallbackGraded.equivalentScore40;
+    }
+  }
+
+  const reviewData = buildReviewDataForAttempt(
+    visibleDbPassages,
+    gradedQuestions,
+    rawHighlights,
+    rawFlagged,
   );
 
   let correctCount = 0;
   let incorrectCount = 0;
   let unansweredCount = 0;
-  for (const q of questions) {
+  for (const q of reviewData.questions) {
     if (q.status === "CORRECT") correctCount += 1;
     else if (q.status === "INCORRECT") incorrectCount += 1;
     else unansweredCount += 1;
@@ -554,15 +922,16 @@ export async function getAttemptResultById(
     correctCount,
     incorrectCount,
     unansweredCount,
-    flaggedCount: flaggedQuestions.length,
+    flaggedCount: reviewData.flaggedQuestions.length,
     accuracyPercent: record.accuracyPercent,
     bandScore: record.bandScore ?? 0,
     isEstimatedBand: record.isEstimatedBand,
-    equivalentScore40: snapshot.equivalentScore40 ?? score,
-    questions,
+    equivalentScore40: equivalentScore40 ?? score,
+    questions: reviewData.questions,
+    passages: reviewData.passages,
     passageBreakdown,
     questionTypeBreakdown,
-    flaggedQuestions,
-    highlights,
+    flaggedQuestions: reviewData.flaggedQuestions,
+    highlights: reviewData.highlights,
   };
 }

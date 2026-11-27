@@ -1,20 +1,5 @@
-import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-
-const TEST_ENV = {
-  ...process.env,
-  DATABASE_URL: "file:./test.db",
-};
-
-function clearTestDbAttempts() {
-  execSync(
-    'npx tsx -e "import { PrismaClient } from \'@prisma/client\'; const p = new PrismaClient(); p.attempt.deleteMany().then(() => p.$disconnect());"',
-    {
-      stdio: "pipe",
-      env: TEST_ENV,
-    },
-  );
-}
+import { clearTestDbAttempts } from "./helpers/test-db";
 
 function attachTelemetry(page: Page, allowStatusCodes: number[] = []) {
   const consoleErrors: string[] = [];

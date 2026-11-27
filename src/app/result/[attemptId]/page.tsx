@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 interface ResultPageProps {
   params: Promise<{ attemptId: string }>;
+  searchParams: Promise<{ view?: string | string[] }>;
 }
 
 export async function generateMetadata({
@@ -22,13 +23,29 @@ export async function generateMetadata({
   };
 }
 
-export default async function ResultOverviewPage({ params }: ResultPageProps) {
-  const { attemptId } = await params;
+export default async function ResultOverviewPage({
+  params,
+  searchParams,
+}: ResultPageProps) {
+  const [{ attemptId }, resolvedSearchParams] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const result = await getAttemptResultById(attemptId);
 
   if (!result) {
     notFound();
   }
 
-  return <ResultOverviewClient result={result} />;
+  const rawView = Array.isArray(resolvedSearchParams?.view)
+    ? resolvedSearchParams.view[0]
+    : resolvedSearchParams?.view;
+  const initialViewMode = rawView === "review" ? "review" : "overview";
+
+  return (
+    <ResultOverviewClient
+      result={result}
+      initialViewMode={initialViewMode}
+    />
+  );
 }

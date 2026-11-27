@@ -61,6 +61,18 @@ export interface ExamThemeTokens {
     HighlightColor,
     { bg: string; ink: string; swatch: string }
   >;
+  evidence: {
+    bg: string;
+    ink: string;
+    activeBg: string;
+    activeInk: string;
+    border: string;
+    underline: string;
+    badgeBg: string;
+    badgeInk: string;
+    activeBadgeBg: string;
+    activeBadgeInk: string;
+  };
 }
 
 export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
@@ -100,6 +112,18 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
       mint: { bg: "#CCFBF1", ink: "#134E4A", swatch: "#2DD4BF" },
       rose: { bg: "#FFE4E6", ink: "#881337", swatch: "#FB7185" },
     },
+    evidence: {
+      bg: "#DBEAFE",
+      ink: "#1E3A8A",
+      activeBg: "#BFDBFE",
+      activeInk: "#172554",
+      border: "#2563EB",
+      underline: "#1D4ED8",
+      badgeBg: "#1D4ED8",
+      badgeInk: "#FFFFFF",
+      activeBadgeBg: "#1E3A8A",
+      activeBadgeInk: "#FFFFFF",
+    },
   },
   warm: {
     id: "warm",
@@ -137,6 +161,18 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
       mint: { bg: "#CCFBF1", ink: "#134E4A", swatch: "#2DD4BF" },
       rose: { bg: "#FFE4E6", ink: "#881337", swatch: "#FB7185" },
     },
+    evidence: {
+      bg: "#DBEAFE",
+      ink: "#1E3A8A",
+      activeBg: "#BFDBFE",
+      activeInk: "#172554",
+      border: "#2563EB",
+      underline: "#1D4ED8",
+      badgeBg: "#1D4ED8",
+      badgeInk: "#FFFFFF",
+      activeBadgeBg: "#1E3A8A",
+      activeBadgeInk: "#FFFFFF",
+    },
   },
   dark: {
     id: "dark",
@@ -173,6 +209,18 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
       yellow: { bg: "#6B5300", ink: "#FEF9C3", swatch: "#D9A404" },
       mint: { bg: "#134E4A", ink: "#CCFBF1", swatch: "#2DD4BF" },
       rose: { bg: "#701A34", ink: "#FFE4E6", swatch: "#F43F5E" },
+    },
+    evidence: {
+      bg: "#172554",
+      ink: "#DBEAFE",
+      activeBg: "#1E3A8A",
+      activeInk: "#EFF6FF",
+      border: "#60A5FA",
+      underline: "#BFDBFE",
+      badgeBg: "#1D4ED8",
+      badgeInk: "#FFFFFF",
+      activeBadgeBg: "#2563EB",
+      activeBadgeInk: "#FFFFFF",
     },
   },
 };

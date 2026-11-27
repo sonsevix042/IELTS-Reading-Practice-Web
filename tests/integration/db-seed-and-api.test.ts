@@ -605,4 +605,278 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       }
     }
   });
+
+  it("TC-06 (Sprint 5): enriches review passages, highlights & explanations on attempt APIs, recovers legacy Sprint 4 Attempt rows safely & preserves Zero Answer Leakage", async () => {
+    const createdAttemptIds: string[] = [];
+
+    try {
+      // 1. Full Test submit -> returns 3 passages, highlights, and full review question details
+      const fullPostRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "FULL_TEST",
+            passageNumber: null,
+            submitReason: "manual",
+            timeSpentSeconds: 240,
+            answers: { "1": "TRUE", "14": "ii", "27": "B" },
+            flaggedQuestions: [1, 27],
+            highlights: [
+              {
+                id: "hl-1",
+                passageNumber: 1,
+                paragraphIndex: 0,
+                startOffset: 0,
+                endOffset: 25,
+                color: "yellow",
+              },
+              {
+                id: "hl-2",
+                passageNumber: 3,
+                paragraphIndex: 1,
+                startOffset: 5,
+                endOffset: 25,
+                color: "mint",
+              },
+            ],
+          }),
+        }),
+      );
+      expect(fullPostRes.status).toBe(201);
+      const fullPostJson = (await fullPostRes.json()) as {
+        attemptId: string;
+        result: {
+          passages: Array<{
+            passageNumber: number;
+            paragraphs: Array<{ content: string }>;
+          }>;
+          highlights: Array<{ id: string }>;
+          questions: Array<{
+            questionNumber: number;
+            prompt: string;
+            explanation: string;
+            evidenceQuote: string;
+            evidenceParagraphLabel: string | null;
+          }>;
+        };
+      };
+      createdAttemptIds.push(fullPostJson.attemptId);
+      expect(fullPostJson.result.passages.map((p) => p.passageNumber)).toEqual([
+        1, 2, 3,
+      ]);
+      expect(fullPostJson.result.highlights).toHaveLength(2);
+      expect(fullPostJson.result.questions).toHaveLength(40);
+      expect(fullPostJson.result.questions[0].explanation.length).toBeGreaterThanOrEqual(
+        10,
+      );
+      expect(fullPostJson.result.questions[0].evidenceQuote.length).toBeGreaterThanOrEqual(
+        8,
+      );
+
+      // GET /api/attempts/[id] returns matching review structure
+      const fullGetRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${fullPostJson.attemptId}`),
+        { params: Promise.resolve({ attemptId: fullPostJson.attemptId }) },
+      );
+      expect(fullGetRes.status).toBe(200);
+      const fullGetJson = (await fullGetRes.json()) as typeof fullPostJson;
+      expect(fullGetJson.result.passages).toHaveLength(3);
+      expect(fullGetJson.result.highlights).toHaveLength(2);
+      expect(fullGetJson.result.questions[26].evidenceParagraphLabel).toBe("B");
+
+      // 2. ?passage=2 returns ONLY Passage 2 (no Passage 1 or 3 leakage)
+      const p2Res = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: 2,
+            submitReason: "manual",
+            timeSpentSeconds: 180,
+            answers: { "14": "ii" },
+            highlights: [
+              {
+                id: "hl-p2",
+                passageNumber: 2,
+                paragraphIndex: 0,
+                startOffset: 0,
+                endOffset: 20,
+                color: "rose",
+              },
+            ],
+          }),
+        }),
+      );
+      expect(p2Res.status).toBe(201);
+      const p2Json = (await p2Res.json()) as {
+        attemptId: string;
+        result: {
+          passages: Array<{ passageNumber: number }>;
+          questions: Array<{ questionNumber: number; explanation: string }>;
+          highlights: Array<{ id: string }>;
+        };
+      };
+      createdAttemptIds.push(p2Json.attemptId);
+      expect(p2Json.result.passages.map((p) => p.passageNumber)).toEqual([2]);
+      expect(p2Json.result.questions.map((q) => q.questionNumber)).toEqual([
+        14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+      ]);
+      expect(p2Json.result.highlights).toHaveLength(1);
+      expect(p2Json.result.questions[0].explanation.length).toBeGreaterThanOrEqual(
+        10,
+      );
+
+      // 3. Simulate legacy Sprint 4 Attempt rows (highlightsJson="null", flaggedJson="", minimal gradedDetailsJson)
+      const obsidianTest = await prisma.test.findUniqueOrThrow({
+        where: { slug: "ancient-obsidian-maritime-networks" },
+        select: { id: true },
+      });
+
+      const legacySprint4Row = await prisma.attempt.create({
+        data: {
+          testId: obsidianTest.id,
+          mode: "SINGLE_PASSAGE",
+          passageNumber: null,
+          status: "COMPLETED",
+          submitReason: "MANUAL",
+          score: 1,
+          totalQuestions: 13,
+          accuracyPercent: 7.7,
+          bandScore: 2.0,
+          isEstimatedBand: true,
+          timeSpentSeconds: 120,
+          answersJson: JSON.stringify({ "1": "C" }),
+          flaggedJson: "",
+          highlightsJson: "null",
+          gradedDetailsJson: JSON.stringify({
+            equivalentScore40: 3,
+            questions: [
+              {
+                questionNumber: 1,
+                passageNumber: 1,
+                questionType: "MATCHING_INFORMATION",
+                wordLimit: null,
+                wordCount: 1,
+                exceededWordLimit: false,
+                userAnswer: "C",
+                acceptedAnswers: ["C"],
+                groupAcceptedAnswers: null,
+                isCorrect: true,
+                isUnanswered: false,
+                isFlagged: false,
+                status: "CORRECT",
+              },
+            ],
+            passageBreakdown: [],
+            questionTypeBreakdown: [],
+          }),
+          submittedAt: new Date(),
+        },
+        select: { id: true },
+      });
+      createdAttemptIds.push(legacySprint4Row.id);
+
+      const legacyRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${legacySprint4Row.id}`),
+        { params: Promise.resolve({ attemptId: legacySprint4Row.id }) },
+      );
+      expect(legacyRes.status).toBe(200);
+      const legacyJson = (await legacyRes.json()) as {
+        result: {
+          highlights: unknown[];
+          flaggedQuestions: unknown[];
+          passages: Array<{ passageNumber: number }>;
+          questions: Array<{
+            questionNumber: number;
+            prompt: string;
+            explanation: string;
+            evidenceQuote: string;
+            evidenceParagraphLabel: string | null;
+          }>;
+        };
+      };
+      expect(legacyJson.result.highlights).toEqual([]);
+      expect(legacyJson.result.flaggedQuestions).toEqual([]);
+      expect(legacyJson.result.passages).toHaveLength(1);
+      expect(legacyJson.result.questions[0].prompt).toContain("ancient people");
+      expect(legacyJson.result.questions[0].explanation).toContain("Đoạn C");
+      expect(legacyJson.result.questions[0].evidenceQuote).toContain(
+        "Crucially, these crossings",
+      );
+      expect(legacyJson.result.questions[0].evidenceParagraphLabel).toBe("C");
+
+      // Even with null gradedDetailsJson, fallback grading recovers safely without TypeError
+      const nullSnapshotRow = await prisma.attempt.create({
+        data: {
+          testId: obsidianTest.id,
+          mode: "SINGLE_PASSAGE",
+          passageNumber: null,
+          status: "COMPLETED",
+          submitReason: "MANUAL",
+          score: 1,
+          totalQuestions: 13,
+          accuracyPercent: 7.7,
+          bandScore: 2.0,
+          isEstimatedBand: true,
+          timeSpentSeconds: 90,
+          answersJson: JSON.stringify({ "1": "C" }),
+          flaggedJson: "null",
+          highlightsJson: "null",
+          gradedDetailsJson: "null",
+          submittedAt: new Date(),
+        },
+        select: { id: true },
+      });
+      createdAttemptIds.push(nullSnapshotRow.id);
+
+      const nullSnapRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${nullSnapshotRow.id}`),
+        { params: Promise.resolve({ attemptId: nullSnapshotRow.id }) },
+      );
+      expect(nullSnapRes.status).toBe(200);
+      const nullSnapJson = (await nullSnapRes.json()) as {
+        result: {
+          highlights: unknown[];
+          flaggedQuestions: unknown[];
+          questions: Array<{ status: string; explanation: string }>;
+        };
+      };
+      expect(nullSnapJson.result.highlights).toEqual([]);
+      expect(nullSnapJson.result.flaggedQuestions).toEqual([]);
+      expect(nullSnapJson.result.questions).toHaveLength(13);
+      expect(nullSnapJson.result.questions[0].status).toBe("CORRECT");
+      expect(nullSnapJson.result.questions[0].explanation.length).toBeGreaterThanOrEqual(
+        10,
+      );
+
+      // 4. Zero Answer Leakage check on /api/tests & /api/tests/[slug] with COMPLETED attempts
+      const listText = await (
+        await getTests(new NextRequest("http://localhost:3100/api/tests"))
+      ).text();
+      const detailText = await (
+        await getTestBySlug(
+          new Request("http://localhost:3100/api/tests/academic-full-test-01"),
+          { params: Promise.resolve({ slug: "academic-full-test-01" }) },
+        )
+      ).text();
+
+      for (const payloadText of [listText, detailText]) {
+        expect(payloadText).not.toContain("acceptedAnswers");
+        expect(payloadText).not.toContain("acceptedAnswersJson");
+        expect(payloadText).not.toContain('"explanation"');
+        expect(payloadText).not.toContain("evidenceQuote");
+        expect(payloadText).not.toContain("evidenceParagraphLabel");
+      }
+    } finally {
+      if (createdAttemptIds.length > 0) {
+        await prisma.attempt.deleteMany({
+          where: { id: { in: createdAttemptIds } },
+        });
+      }
+    }
+  });
 });

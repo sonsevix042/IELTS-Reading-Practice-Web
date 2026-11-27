@@ -6,16 +6,26 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  BookOpenCheck,
   CheckCircle2,
   Clock,
   Flag,
   HelpCircle,
+  MapPin,
   RotateCcw,
   Target,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useStudioChromeLayout } from "@/components/studio-chrome";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -26,11 +36,17 @@ import {
   type QuestionGradingStatus,
 } from "@/lib/ielts-types";
 import { cn } from "@/lib/utils";
+import {
+  ReviewSplitWorkspace,
+  type ReviewJumpRequest,
+} from "./review-split-workspace";
 
 type AnswerFilter = "ALL" | "INCORRECT" | "UNANSWERED" | "FLAGGED";
+export type ResultViewMode = "overview" | "review";
 
 interface ResultOverviewClientProps {
   result: AttemptResultDTO;
+  initialViewMode?: ResultViewMode;
 }
 
 function getAccuracyTone(percent: number): {
@@ -86,8 +102,66 @@ function renderStatusBadge(status: QuestionGradingStatus, qNum: number) {
   );
 }
 
-export function ResultOverviewClient({ result }: ResultOverviewClientProps) {
+export function ResultOverviewClient({
+  result,
+  initialViewMode = "overview",
+}: ResultOverviewClientProps) {
   const [activeFilter, setActiveFilter] = useState<AnswerFilter>("ALL");
+  const [viewMode, setViewMode] = useState<ResultViewMode>(initialViewMode);
+  const [jumpRequest, setJumpRequest] = useState<ReviewJumpRequest | null>(
+    null,
+  );
+  const jumpNonceRef = useRef(0);
+  const { setFullViewportMode } = useStudioChromeLayout();
+
+  useLayoutEffect(() => {
+    setFullViewportMode(viewMode === "review");
+  }, [viewMode, setFullViewportMode]);
+
+  useEffect(() => {
+    return () => {
+      setFullViewportMode(false);
+    };
+  }, [setFullViewportMode]);
+
+  const syncViewQueryParam = useCallback((nextMode: ResultViewMode) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (nextMode === "review") {
+      url.searchParams.set("view", "review");
+    } else {
+      url.searchParams.delete("view");
+    }
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, []);
+
+  const handleSwitchViewMode = useCallback(
+    (nextMode: ResultViewMode) => {
+      if (nextMode === "overview") {
+        setJumpRequest(null);
+      }
+      setViewMode(nextMode);
+      syncViewQueryParam(nextMode);
+    },
+    [syncViewQueryParam],
+  );
+
+  const handleOpenEvidenceInReview = useCallback(
+    (questionNumber: number) => {
+      jumpNonceRef.current += 1;
+      setJumpRequest({
+        questionNumber,
+        nonce: jumpNonceRef.current,
+      });
+      setViewMode("review");
+      syncViewQueryParam("review");
+    },
+    [syncViewQueryParam],
+  );
 
   const retryHref =
     result.testMode === "FULL_TEST" && result.passageNumber !== null
@@ -149,6 +223,116 @@ export function ResultOverviewClient({ result }: ResultOverviewClientProps) {
       count: result.flaggedCount,
     },
   ];
+
+  const viewTabsBar = (
+    <div
+      role="tablist"
+      aria-label="Chế độ xem kết quả"
+      className="grid w-full grid-cols-2 items-center gap-1 rounded-xl border border-[#E4E2DC] bg-[#F4F3EE] p-1 sm:inline-flex sm:w-auto"
+    >
+      <button
+        type="button"
+        role="tab"
+        data-testid="result-tab-overview"
+        aria-selected={viewMode === "overview"}
+        onClick={() => handleSwitchViewMode("overview")}
+        className={cn(
+          "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:h-9 sm:px-3 sm:text-sm",
+          viewMode === "overview"
+            ? "border border-[#B8D8D6] bg-white text-[#0F5C5C] shadow-xs after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-[#0F5C5C]"
+            : "border border-transparent text-[#4B5565] hover:text-[#1A2230]",
+        )}
+      >
+        <BarChart3 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+        <span className="sm:hidden">Tổng quan</span>
+        <span className="hidden sm:inline">Tổng quan Điểm số</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        data-testid="result-tab-review"
+        aria-selected={viewMode === "review"}
+        onClick={() => handleSwitchViewMode("review")}
+        className={cn(
+          "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:h-9 sm:px-3 sm:text-sm",
+          viewMode === "review"
+            ? "border border-[#B8D8D6] bg-white text-[#0F5C5C] shadow-xs after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-[#0F5C5C]"
+            : "border border-transparent text-[#4B5565] hover:text-[#1A2230]",
+        )}
+      >
+        <BookOpenCheck className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+        <span className="sm:hidden">Giải thích (2 cột)</span>
+        <span className="hidden sm:inline">Giải thích &amp; Dẫn chứng (2 cột)</span>
+      </button>
+    </div>
+  );
+
+  if (viewMode === "review") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {/* Compact Top Result & Mode Switch Bar */}
+        <section
+          aria-labelledby="result-title"
+          className="shrink-0 border-b border-[#E4E2DC] bg-white px-3 py-1.5 sm:px-5 sm:py-2.5"
+        >
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+            <div className="order-1 flex min-w-0 flex-1 items-center gap-2">
+              <h1
+                id="result-title"
+                className="min-w-0 truncate font-serif text-sm font-bold text-[#1A2230] sm:text-lg"
+              >
+                {result.testTitle}
+              </h1>
+
+              <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
+                <Badge variant="teal" className="font-bold">
+                  Band {result.bandScore.toFixed(1)}
+                </Badge>
+                <Badge
+                  variant="neutral"
+                  className="hidden font-semibold sm:inline-flex"
+                >
+                  {result.score}/{result.totalQuestions} câu (
+                  {result.accuracyPercent.toFixed(1)}%)
+                </Badge>
+              </div>
+            </div>
+
+            <div className="order-3 w-full sm:w-auto lg:order-2">
+              {viewTabsBar}
+            </div>
+
+            <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
+              <Link
+                href="/"
+                data-testid="result-back-home-link"
+                aria-label="Quay lại Kho đề"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden lg:inline">Kho đề</span>
+              </Link>
+              <Link
+                href={retryHref}
+                data-testid="result-retry-link"
+                aria-label="Làm lại đề này"
+                className={buttonVariants({ variant: "primary", size: "sm" })}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden lg:inline">Làm lại</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <ReviewSplitWorkspace
+          result={result}
+          initialJumpRequest={jumpRequest}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-7 sm:px-6 lg:px-8">
@@ -229,8 +413,16 @@ export function ResultOverviewClient({ result }: ResultOverviewClientProps) {
           </div>
         </div>
 
+        {/* View Mode Switcher */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE5] pt-4">
+          {viewTabsBar}
+          <p className="text-xs font-medium text-[#4B5565]">
+            Mở chế độ <strong className="text-[#1A2230]">Giải thích &amp; Dẫn chứng (2 cột)</strong> để đối chiếu bài đọc và cuộn tự động tới câu dẫn chứng.
+          </p>
+        </div>
+
         {/* 4 Summary KPI Cards */}
-        <div className="mt-6 grid grid-cols-1 gap-3.5 border-t border-[#EFECE5] pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {/* Band Score Card */}
           <div
             data-testid="result-band-card"
@@ -623,6 +815,9 @@ export function ResultOverviewClient({ result }: ResultOverviewClientProps) {
                     <th scope="col" className="px-4 py-3 whitespace-nowrap">
                       Trạng thái
                     </th>
+                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                      Dẫn chứng
+                    </th>
                   </tr>
                 </thead>
 
@@ -751,6 +946,20 @@ export function ResultOverviewClient({ result }: ResultOverviewClientProps) {
 
                         <td className="absolute right-3.5 top-3.5 block md:static md:table-cell md:px-4 md:py-3.5 md:align-top md:whitespace-nowrap">
                           {renderStatusBadge(q.status, q.questionNumber)}
+                        </td>
+
+                        <td className="block pt-2 md:table-cell md:px-4 md:py-3.5 md:align-top md:whitespace-nowrap">
+                          <button
+                            type="button"
+                            data-testid={`overview-view-evidence-${q.questionNumber}`}
+                            onClick={() =>
+                              handleOpenEvidenceInReview(q.questionNumber)
+                            }
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#2563EB] bg-[#DBEAFE] px-2.5 text-xs font-semibold text-[#1E3A8A] transition-colors hover:bg-[#BFDBFE] cursor-pointer"
+                          >
+                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Xem dẫn chứng</span>
+                          </button>
                         </td>
                       </tr>
                     );

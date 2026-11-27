@@ -1,8 +1,31 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { StudioHeader } from "./studio-header";
+
+interface StudioChromeLayoutContextValue {
+  fullViewportMode: boolean;
+  setFullViewportMode: (enabled: boolean) => void;
+}
+
+const StudioChromeLayoutContext =
+  createContext<StudioChromeLayoutContextValue>({
+    fullViewportMode: false,
+    setFullViewportMode: () => {},
+  });
+
+export function useStudioChromeLayout(): StudioChromeLayoutContextValue {
+  return useContext(StudioChromeLayoutContext);
+}
 
 export function StudioFooter() {
   return (
@@ -22,18 +45,49 @@ export function StudioFooter() {
 export function StudioChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isPracticeRoute = pathname?.startsWith("/practice/") ?? false;
+  const [fullViewportMode, setFullViewportMode] = useState(false);
+  const prevPathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      setFullViewportMode(false);
+    }
+  }, [pathname]);
+
+  const contextValue = useMemo(
+    () => ({ fullViewportMode, setFullViewportMode }),
+    [fullViewportMode],
+  );
 
   if (isPracticeRoute) {
     return <>{children}</>;
   }
 
   return (
-    <>
-      <StudioHeader />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {children}
-      </main>
-      <StudioFooter />
-    </>
+    <StudioChromeLayoutContext.Provider value={contextValue}>
+      <div
+        data-studio-layout={fullViewportMode ? "full-viewport" : "document"}
+        className={
+          fullViewportMode
+            ? "flex h-dvh flex-col overflow-hidden"
+            : "flex min-h-dvh flex-1 flex-col"
+        }
+      >
+        <StudioHeader />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={
+            fullViewportMode
+              ? "flex min-h-0 flex-1 flex-col overflow-hidden outline-none"
+              : "flex-1 outline-none"
+          }
+        >
+          {children}
+        </main>
+        {!fullViewportMode ? <StudioFooter /> : null}
+      </div>
+    </StudioChromeLayoutContext.Provider>
   );
 }

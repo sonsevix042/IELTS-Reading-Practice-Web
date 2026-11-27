@@ -1,234 +1,208 @@
-# SPRINT CONTRACT — Sprint 4: Chấm điểm Tự động Chuẩn IELTS, Quy đổi Band Score & Tổng quan Kết quả
+# SPRINT CONTRACT — Sprint 5: Giải thích Chi tiết & Tính năng Tự cuộn Định vị Câu Dẫn chứng trên Bài đọc
 
-- **Status:** APPROVED *(đã được `@evaluator` rà soát & ký duyệt; `@generator` được phép triển khai Sprint 4 trong phạm vi hợp đồng)*
+- **Status:** APPROVED *(đã được `@evaluator` rà soát lần 2 và phê duyệt; `@generator` sẵn sàng triển khai Sprint 5 trong `src/` & `tests/`)*
 - **Target Quality Bar:** `>= 8/10` trên cả 4 trục (`Product Depth`, `Functionality`, `Visual Design`, `Code Quality`)
-- **Retry Budget:** Tối đa `3` vòng lặp sửa lỗi cho Sprint 4
-- **File Scope (Phạm vi mã nguồn & CSDL Sprint 4):**
-  - `prisma/schema.prisma` *(bổ sung enum `SubmitReason` và các cột lưu trữ đầy đủ lượt nộp bài cho model `Attempt`; chạy `npx prisma db push` đồng bộ cả `prisma/dev.db` và `prisma/test.db`)*
-  - `src/lib/ielts-types.ts` *(bổ sung các kiểu dữ liệu dùng chung cho chấm điểm & kết quả: `SubmitReasonValue`, `QuestionGradingStatus`, `GradedQuestionDetail`, `PassageBreakdownItem`, `QuestionTypeBreakdownItem`, `GradedAttemptResult`, `AttemptResultDTO`, `SubmitAttemptRequestDTO`, `SubmitAttemptResponseDTO`, `MAX_ATTEMPT_PAYLOAD_BYTES`)*
-  - `src/lib/grader.ts` *(module chấm điểm thuần phía server — 0 phụ thuộc Prisma/Next.js để unit-test độc lập: `normalizeIeltsAnswer`, đối chiếu đa biến thể `acceptedAnswers`, kiểm soát `wordLimit` bắt buộc, chấm điểm độc lập & chống trùng cho `MCQ_MULTI`, chỉ chấm các câu thuộc `visiblePassages`, bảng quy đổi Band Score `0.0–9.0` đủ `0..40`, quy đổi tỷ lệ minh bạch sang Band ước lượng cho Single Passage / luyện riêng 1 Passage, thống kê theo Passage & từng `QuestionType`)*
-  - `src/lib/attempt-service.ts` *(Zod schema validate payload & cross-check `mode` <-> `passageNumber`, truy vấn đề + đáp án từ SQLite trên server, lọc/chuẩn hóa `flaggedQuestions` & `highlights`, gọi `grader.ts`, lưu `Attempt` `COMPLETED` xuống SQLite, và hàm `getAttemptResultById` phục vụ `GET /api/attempts/[attemptId]` & SSR `/result/[attemptId]`)*
-  - `src/app/api/attempts/route.ts` *(`POST /api/attempts` trả `201`, `400`, `404`, `413`)*
-  - `src/app/api/attempts/[attemptId]/route.ts` *(`GET /api/attempts/[attemptId]` trả `200`, `404`)*
-  - `src/components/practice/exam-topbar.tsx` *(gỡ `view-receipt-btn` / `onOpenReceipt` placeholder của Sprint 3; hiển thị trạng thái khóa/đang chấm điểm trên nút nộp bài khi `isSubmitting || isSubmitted`)*
-  - `src/components/practice/practice-workspace.tsx` & `src/components/practice/exam-dialogs.tsx` *(gỡ `SubmissionReceiptDialog` & `submitted-status-banner` placeholder Sprint 3; kết nối nộp bài thật qua `POST /api/attempts` cho cả nộp thủ công lẫn tự thu bài `00:00`; mutex chống race condition giữa manual submit & `00:00`; khóa `SubmitConfirmDialog` khi `isSubmitting === true`; biến `TimerExpiredDialog` thành modal cứng `closedby="none"` chỉ hiển thị đang tự thu bài hoặc nhánh lỗi `expired-retry-submit-btn`; chỉ gọi `clearExamDraft` sau khi `POST /api/attempts` trả `201`)*
-  - `src/app/result/[attemptId]/page.tsx`, `src/app/result/[attemptId]/not-found.tsx` & `src/components/result/result-overview-client.tsx` *(trang Tổng quan Kết quả đọc từ SQLite bền vững sau F5, `404` lịch sự, Band Score `tabular-nums`, format `submittedAt` deterministic theo `Asia/Ho_Chi_Minh`, breakdown Passage & QuestionType chỉ gắn nhãn yếu nhất khi có dạng `accuracyPercent < 100`, bảng đối chiếu 1 DOM đáp ứng dùng `min-w-0 [overflow-wrap:anywhere]` kèm bộ lọc `Tất cả / Chỉ câu sai / Bỏ trống / Gắn cờ`)*
+- **Retry Budget:** Tối đa `3` vòng lặp sửa lỗi cho Sprint 5
+- **File Scope (Phạm vi mã nguồn & kiểm thử Sprint 5):**
+  - `src/lib/ielts-types.ts` *(bổ sung `ReviewQuestionInfoDTO`, `ReviewQuestionGroupDTO`, `ReviewPassageDTO`, `ReviewQuestionDetail` kế thừa `GradedQuestionDetail`, và mở rộng `AttemptResultDTO` gồm `passages: ReviewPassageDTO[]` + `questions: ReviewQuestionDetail[]`)*
+  - `src/lib/attempt-service.ts` *(bổ sung helper `buildReviewDataForAttempt(...)` truy vấn `passages` thuộc phạm vi lượt thi kèm `paragraphs`, `questionGroups`, `prompt`, `options`, `sharedOptions`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel` cho cả `createAndGradeAttempt` và `getAttemptResultById`; ép kiểm tra `Array.isArray(...)` sau `safeJsonParse` để an toàn với `"null"`/`""` của bản ghi Sprint 4 cũ và kẹp biên offset highlight/cờ hợp lệ; tuyệt đối không chỉnh sửa `src/lib/test-service.ts` để bảo toàn 100% Zero Answer Leakage trên `/api/tests`, `/api/tests/[slug]`, `/practice/[slug]`)*
+  - `src/lib/exam-theme.ts` *(bổ sung bảng màu `evidence` cho cả 3 themes `light` / `warm` / `dark`: `bg`, `ink`, `activeBg`, `activeInk`, `border`, `underline`, `badgeBg`, `badgeInk`, `activeBadgeBg`, `activeBadgeInk` đạt chuẩn WCAG AA `>= 4.5:1` cả trên `surfaceBg` lẫn trên cả 3 màu `highlights[color].bg`)*
+  - `src/lib/evidence-locator.ts` *(module thuần 0 phụ thuộc Next.js/Prisma để unit-test độc lập: chuẩn hóa chuỗi kèm bảng ánh xạ chỉ số ký tự UTF-16 1-1 ngược về `paragraph.content` gốc, bảo toàn bất biến độ dài 1-1 khi lowercase fallback, định vị `[startOffset, endOffset)` ưu tiên đoạn khớp `evidenceParagraphLabel` rồi fallback quét các đoạn trong Passage của câu hỏi, xử lý an toàn trường hợp không khớp quote, và kết hợp `highlight-engine.ts` dựng các đoạn văn bản nguyên tử `buildEvidenceOverlaySegments(...)` không mất/không lặp ký tự khi highlight cá nhân chồng lấn hoặc nhiều câu hỏi trùng/giao nhau `evidenceQuote`)*
+  - `src/components/studio-chrome.tsx` *(bổ sung lightweight React Context `useStudioChromeLayout()` — tuyệt đối KHÔNG dùng `useSearchParams()` trực tiếp trong `StudioChrome` để tránh lỗi `<Suspense>` lúc build route tĩnh/`_not-found` — cho phép chế độ `"Giải thích & Dẫn chứng (2 cột)"` chuyển khung ngoài sang `flex h-dvh flex-col overflow-hidden`, ẩn `<StudioFooter />` và đặt `<main id="main-content" className="flex min-h-0 flex-1 flex-col overflow-hidden outline-none">`, kèm cleanup tự reset về layout mặc định khi unmount / rời route)*
+  - `src/app/result/[attemptId]/page.tsx` *(đọc `searchParams` `view` — nếu `view === "review"` truyền `initialViewMode="review"` xuống `ResultOverviewClient`, mặc định `"overview"`)*
+  - `src/components/result/result-overview-client.tsx` *(giữ **duy nhất 1** thanh `role="tablist"` gồm `result-tab-overview` & `result-tab-review` ở phần đầu trang — thu gọn thành thanh bar mỏng `shrink-0` khi ở Review; đồng bộ `?view=review` qua `window.history.replaceState` khi bật Review và xóa `?view=review` khi về Tổng quan; bổ sung nút **"Xem dẫn chứng"** `overview-view-evidence-N` trong `result-answers-table` với `<td>` Mobile tách khỏi vùng badge `absolute right-3.5 top-3.5`; chỉ mount cây DOM của chế độ đang mở để bảo toàn 100% `data-testid` Sprint 4)*
+  - `src/components/result/review-split-workspace.tsx`, `src/components/result/review-passage-pane.tsx`, `src/components/result/review-questions-pane.tsx` *(giao diện Interactive Split-Screen Review không render `<main>` thứ 2, nhận `min-h-0 flex-1 overflow-hidden`: Desktop `>= 1024px` dùng `react-resizable-panels` v4 `Group`/`Panel`/`Separator` 2 cột cuộn độc lập; Mobile `< 1024px` dùng tab `"Bài đọc"` / `"Câu hỏi"` bảo toàn vị trí cuộn và `0px` tràn ngang; chọn nhanh Passage 1/2/3, cỡ chữ `S/M/L/XL`, 3 themes `light`/`warm`/`dark` đồng bộ `ielts-studio-exam-prefs-v1` mà không làm mất `scrollTop`; bộ lọc `Tất cả`, `Chỉ câu sai`, `Bỏ trống`, `Gắn cờ` kèm `review-filter-empty` + nút reset về `"Tất cả"`; hiển thị giải thích tiếng Việt `explanation`, `groupAcceptedAnswers` cho `MCQ_MULTI` & diễn giải `KEY — text` từ `options`/`sharedOptions`; badge `[Câu N]` đặt làm `<button>` sibling ngoài `<mark>`; cơ chế **Tự cuộn Hai chiều (Bi-Directional Evidence Auto-Scroll)** + hiệu ứng nhấn nhá dịu ~1.5s)*
   - Các file kiểm thử:
-    - `tests/unit/grader.test.ts` *(Unit tests Vitest toàn diện cho `src/lib/grader.ts`)*
-    - `tests/integration/db-seed-and-api.test.ts` *(bổ sung Integration tests cho `POST /api/attempts` `201/400/404/413`, `GET /api/attempts/[attemptId]` `200/404`, dọn sạch `Attempt` tạo ra trên `test.db`, và xác nhận không hồi quy Zero Answer Leakage trên `/api/tests` & `/api/tests/[slug]`)*
-    - `tests/e2e/sprint2.spec.ts` & `tests/e2e/sprint3.spec.ts` *(nâng cấp `TC-07` theo hành vi nộp bài & tự thu bài `00:00` thật của Sprint 4, đồng thời bổ sung dọn sạch bảng `Attempt` trên `prisma/test.db` để `sprint1..4.spec.ts` chạy độc lập theo mọi thứ tự)*
-    - `tests/e2e/sprint4.spec.ts` *(E2E Playwright toàn diện trên `1440x900` & `390x844`, dọn sạch bảng `Attempt` trên `prisma/test.db` trước/sau khi chạy để bảo toàn tính độc lập thứ tự với `sprint1.spec.ts`)*
+    - `tests/unit/evidence-locator.test.ts` *(Unit tests Vitest cho `src/lib/evidence-locator.ts` và kiểm toán WCAG AA `>= 4.5:1` trên 3 themes `light`/`warm`/`dark` gồm cả `underline` trên `surfaceBg` và `highlights[color].bg`)*
+    - `tests/integration/db-seed-and-api.test.ts` *(bổ sung kiểm thử `GET /api/attempts/[attemptId]` & `POST /api/attempts` trả đủ `passages`, `highlights`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel` đúng phạm vi Full Test vs `?passage=2` vs Single Passage, giả lập bản ghi `Attempt` cũ format Sprint 4 vẫn hồi phục đầy đủ từ DB không `TypeError`, và tái khẳng định Zero Answer Leakage trên `/api/tests` & `/api/tests/[slug]`)*
+    - `tests/e2e/helpers/test-db.ts` *(rút helper `clearTestDbAttempts()` dùng chung cho E2E tests; cập nhật `sprint2.spec.ts`, `sprint3.spec.ts`, `sprint4.spec.ts` import helper dùng chung này mà không thay đổi logic/assertions, giữ nguyên 100% `tests/e2e/sprint1.spec.ts`)*
+    - `tests/e2e/sprint5.spec.ts` *(E2E Playwright toàn diện trên `1440x900` & `390x844`)*
 
 ---
 
 ## 1. Ranh giới Phạm vi & Bảo toàn Tính tương thích
 
-### A. Trong Phạm vi Sprint 4 (`In Scope`)
-1. **Mở rộng CSDL `Attempt` (`prisma/schema.prisma`)**: Lưu trữ đầy đủ trạng thái lượt thi (`COMPLETED`), `mode`, `passageNumber`, `submitReason`, `timeSpentSeconds`, `accuracyPercent`, `isEstimatedBand`, `answersJson`, `flaggedJson`, `highlightsJson`, `gradedDetailsJson`.
-2. **Module Chấm điểm Chuẩn IELTS (`src/lib/grader.ts`)**: Thực thi thuần phía server mọi quy tắc chuẩn hóa, đa biến thể đáp án, ràng buộc `wordLimit`, chấm độc lập `MCQ_MULTI`, chỉ chấm câu thuộc `visiblePassages`, quy đổi Band Score `0.0–9.0` (Full Test) và Band ước lượng minh bạch (Single Passage / `?passage=N`), phân tích theo Passage và từng `QuestionType`.
-3. **API Routes `POST /api/attempts` & `GET /api/attempts/[attemptId]`**: Kiểm duyệt giới hạn dung lượng (`413`), JSON/schema/cross-field `mode` <-> `passageNumber` chặt chẽ bằng Zod (`400`), kiểm tra tồn tại đề (`404`), chấm điểm hoàn toàn phía server (`201`), trả kết quả chi tiết (`200`/`404`). Bảo toàn tuyệt đối **Zero Answer Leakage** trên `GET /api/tests`, `GET /api/tests/[slug]` và `/practice/[slug]`.
-4. **Kết nối Luồng Nộp bài thật tại `/practice/[slug]`**: Gỡ bỏ UI biên nhận tạm thời của Sprint 3; gọi `POST /api/attempts` ở cả hai nhánh nộp thủ công (`SubmitConfirmDialog`) và hết giờ `00:00` (`TimerExpiredDialog` cứng), mutex chống double-submit & race condition, chỉ gọi `clearExamDraft` sau khi API trả `201`, bảo toàn nháp `localStorage` & cho phép thử lại khi lỗi mạng/server, chuyển hướng `/result/[attemptId]` khi `201`.
-5. **Trang Tổng quan Kết quả (`/result/[attemptId]`)**: SSR đọc trực tiếp từ SQLite (tồn tại bền vững sau F5), trang `404` lịch sự khi `attemptId` không tồn tại, hiển thị Band Score (`tabular-nums`, gắn nhãn minh bạch nếu là Band ước lượng), tổng điểm, `%` chính xác, thời gian làm bài thực tế (`mm:ss`), 2 khối phân tích theo Passage & Dạng câu hỏi, bảng đối chiếu toàn bộ câu trả lời kèm bộ lọc (`Tất cả`, `Chỉ câu sai`, `Bỏ trống`, `Gắn cờ`), nút `"Quay lại Kho đề"` và `"Làm lại đề này"`.
+### A. Trong Phạm vi Sprint 5 (`In Scope`)
+1. **Bổ sung dữ liệu Review sau nộp bài (CHỈ trên `/result/[attemptId]` và `GET /api/attempts/[attemptId]`):**
+   - Bổ sung `visiblePassages` (đúng 1 Passage với Single Passage / `?passage=N`, hoặc đủ 3 Passages với Full Test), `highlights` thí sinh đã tô khi thi (`Attempt.highlightsJson`), và `prompt`, `instruction`, `options`, `sharedOptions`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel` của từng câu hỏi thuộc lượt thi.
+   - **Bảo toàn tuyệt đối Zero Answer Leakage:** Không chỉnh sửa `src/lib/test-service.ts`, `GET /api/tests`, `GET /api/tests/[slug]` hay SSR `/practice/[slug]`. Khi chưa nộp bài, thí sinh tuyệt đối không thể dò thấy đáp án, giải thích hay dẫn chứng.
+2. **Thuật toán Thuần Định vị & Chồng lớp Dẫn chứng (`src/lib/evidence-locator.ts`):**
+   - Ánh xạ chuỗi `evidenceQuote` bằng chuẩn hóa khoảng trắng/smart quotes/dashes kèm bảng map chỉ số UTF-16 1-1 về chuỗi gốc `paragraph.content` để lấy chính xác `[startOffset, endOffset)` (giữ bất biến độ dài 1-1 cả khi lowercase fallback).
+   - Ưu tiên định vị trong đoạn khớp `evidenceParagraphLabel`; nếu thiếu nhãn hoặc không khớp tại đoạn nhãn thì quét các đoạn còn lại trong Passage; nếu không khớp ở đâu vẫn trả fallback an toàn (`found: false`) không gây lỗi runtime.
+   - Chồng lớp sạch giữa `TextHighlight` cá nhân (`yellow`/`mint`/`rose`) và lớp `Evidence` (xanh lam học thuật + viền/gạch chân + nhãn `[Câu N]` là `<button>` sibling không lồng trong `<mark>`), xử lý trọn vẹn cả trường hợp highlight cá nhân cắt đầu/giữa/cuối/bao trùm câu dẫn chứng lẫn trường hợp 2 câu hỏi chia sẻ hoặc giao cắt một phần `evidenceQuote` (tuyệt đối không mất hoặc lặp ký tự gốc).
+3. **Giao diện Interactive Split-Screen Review ngay trên `/result/[attemptId]`:**
+   - Khóa khung nhìn `100dvh` gọn gàng qua `StudioChrome` layout context (chỉ 1 `<main>` toàn trang, ẩn footer & khóa cuộn ngoài khi ở chế độ 2 cột; trả nguyên hiện trạng khi quay về Tổng quan hoặc đổi route).
+   - Tích hợp mượt với Tổng quan Điểm số Sprint 4 qua thanh chuyển chế độ **"Tổng quan Điểm số"** <-> **"Giải thích & Dẫn chứng (2 cột)"** (duy nhất 1 tablist ở đầu trang + đồng bộ `?view=review` để F5 giữ nguyên chế độ Review), đồng thời nút **"Xem dẫn chứng"** ở cả bảng Tổng quan lẫn trong cột phải Review 2 cột đều mở chế độ 2 cột và định vị đúng câu đó.
+   - Desktop (`>= 1024px`, `1440x900`): `react-resizable-panels` v4 (`Group`/`Panel`/`Separator`) 2 cột cuộn độc lập (`minSize="28%"`, `maxSize="72%"`).
+   - Mobile (`< 1024px`, `390x844`): thanh tab `"Bài đọc"` / `"Câu hỏi"` bảo toàn vị trí cuộn, `0px` tràn ngang (`scrollWidth <= clientWidth`).
+   - Hỗ trợ chọn nhanh Passage (`Passage 1 / 2 / 3` với Full Test), cỡ chữ (`S/M/L/XL`) và 3 themes (`light`/`warm`/`dark`) đạt WCAG AA.
+4. **Cơ chế Tự cuộn Hai chiều (Bi-Directional Evidence Auto-Scroll):**
+   - **Chiều thuận:** Bấm **"Xem dẫn chứng"** ở Câu `N` -> mở chế độ 2 cột (nếu đang ở Tổng quan), gọi `flushCurrentScrollPositions()`, tự động chuyển đúng Passage chứa Câu `N`, tự động chuyển sang tab `"Bài đọc"` nếu đang ở Mobile, đợi DOM render xong rồi cuộn mượt cột Bài đọc đưa vùng dẫn chứng `[Câu N]` vào giữa tầm nhìn và nhấn nhá dịu (~1.5s).
+   - **Chiều ngược:** Trên cột Bài đọc, bấm vào nút `[Câu N]` (`evidence-badge-N`) hoặc click vùng dẫn chứng `<mark>` (khi không đang bôi đen text) -> gọi `flushCurrentScrollPositions()`, tự động chuyển về tab `"Câu hỏi"` nếu đang ở Mobile, tự động đưa bộ lọc về `"Tất cả"` nếu Câu `N` đang bị ẩn bởi bộ lọc (VD đang lọc `"Chỉ câu sai"` mà bấm dẫn chứng của câu Đúng), rồi cuộn mượt cột phải tới `#review-question-N` và nhấn nhá dịu (~1.5s).
+5. **Tối ưu E2E Test Infrastructure:**
+   - Rút helper `clearTestDbAttempts()` dùng chung tại `tests/e2e/helpers/test-db.ts` cho `sprint2.spec.ts`, `sprint3.spec.ts`, `sprint4.spec.ts`, `sprint5.spec.ts` (giữ nguyên 100% `sprint1.spec.ts`).
 
-### B. Ngoài Phạm vi Sprint 4 (`Out of Scope` — dành cho Sprint 5 & Sprint 6)
-- **Thuộc Sprint 5:** Giao diện Review 2 cột giữ highlight cá nhân trên văn bản bài đọc, hiển thị `explanation` chi tiết, nút **"Xem dẫn chứng"** tự chuyển Passage & cuộn mượt tới câu văn `evidenceQuote` được tô sáng đặc biệt.
-- **Thuộc Sprint 6:** Trang `/history` liệt kê toàn bộ lịch sử làm bài, biểu đồ xu hướng Band Score tích lũy và thống kê tổng hợp điểm yếu theo dạng câu hỏi qua nhiều lần thi; gắn liên kết điều hướng Lịch sử trên `StudioHeader`. *(Lưu ý: `listTestsFromDb` ở trang chủ `/` từ Sprint 1 đã tự đọc các `Attempt` `COMPLETED` để hiển thị trạng thái `Đã làm · Band X.X`, không làm thay đổi hợp đồng Sprint 1).*
-
-### C. Gỡ Placeholder Sprint 3, Nâng cấp `TC-07` (`sprint2.spec.ts` / `sprint3.spec.ts`) & Cô lập `Attempt`
-1. **Gỡ bỏ hoàn toàn UI placeholder Sprint 3:**
-   - Xóa `SubmissionReceiptDialog` khỏi `src/components/practice/exam-dialogs.tsx`.
-   - Xóa `submitted-status-banner`, `receiptDialogDismissed`, `submittedElapsedSeconds` khỏi `src/components/practice/practice-workspace.tsx`.
-   - Xóa `view-receipt-btn` và prop `onOpenReceipt` khỏi `src/components/practice/exam-topbar.tsx`; nút `submit-exam-btn` chuyển sang trạng thái khóa + `"Đang chấm điểm..."` khi `isSubmitting || isSubmitted`.
-   - Chuyển `TimerExpiredDialog` (`data-testid="timer-expired-dialog"`) thành modal cứng (`closedby="none"`, `allowLightDismiss: false`, `preventCancel: true`, bỏ `expired-modal-dismiss` & `expired-modal-restart` để tránh kẹt trên màn hình khóa): chỉ hiển thị trạng thái `"Đang tự động thu bài & chấm điểm..."` khi request đang chạy, hoặc hiển thị `expired-submit-error`, `expired-retry-submit-btn` (`"Thử nộp lại"`) và `expired-modal-home` (`"Quay lại Kho đề"`) nếu request lỗi.
-2. **Nâng cấp kiểm thử `TC-07` trên `sprint2.spec.ts` & `sprint3.spec.ts`:**
-   - `tests/e2e/sprint2.spec.ts` (`TC-07`): Giữ nguyên kiểm tra `20:00`, ẩn/hiện giây (`20 phút`), mốc `<10m` (`warning`, `09:50`), `<2m` (`critical`, `01:40`, `2 phút`, `< 1 phút`), chạm `00:00` (`expired`) -> xác minh ô nhập bị khóa ngay lúc `00:00`, `POST /api/attempts` (`submitReason: "expired"`) được gọi **đúng 1 lần**, nháp `localStorage` bị xóa, điều hướng sang `/result/[attemptId]` hiển thị `result-expired-notice`, và nút `result-back-home-link` (`"Quay lại Kho đề"`) đưa về `/`.
-   - `tests/e2e/sprint3.spec.ts` (`TC-07`): Giữ nguyên kiểm tra `submit-exam-btn` -> `submit-confirm-dialog` (`5/13 câu`, `8 câu`, `2 câu`) -> `submit-confirm-cancel` -> chọn thêm Q6 -> `submit-confirm-proceed` -> xác minh `POST /api/attempts` được gọi **đúng 1 lần** (`201`), xóa nháp `localStorage` (quay lại `/practice/ancient-obsidian-maritime-networks` không còn `resume-draft-dialog`), điều hướng sang `/result/[attemptId]` hiển thị `result-manual-notice`, `result-raw-score` = `6/13` câu đúng (`6 Đúng · 0 Sai · 7 Bỏ trống` vì `Q1..Q6` trên đề Obsidian là đáp án đúng), thời gian `01:00`, bấm `"Làm lại đề này"` mở lại phòng thi sạch (`20:00`, ô nhập mở khóa); sau đó kiểm tra tiếp nhánh `00:00` khóa input ngay lập tức, gửi **đúng 1** `POST /api/attempts`, xóa nháp `localStorage` và điều hướng sang `/result/[attemptId]`.
-3. **Cô lập tuyệt đối bảng `Attempt` trên `prisma/test.db` và `prisma/dev.db`:**
-   - Giữ nguyên **100% không sửa đổi** `tests/e2e/sprint1.spec.ts` (nơi `TC-05` yêu cầu 0 `Attempt` `COMPLETED` trên `prisma/test.db` khi kiểm tra bộ lọc `"Đã làm"`).
-   - Chốt cơ chế dọn sạch bảng `Attempt` trên `prisma/test.db` bằng `beforeAll` + `afterAll` (và `try/finally` ở các test tạo `Attempt`) trong **cả** `tests/e2e/sprint2.spec.ts`, `tests/e2e/sprint3.spec.ts`, `tests/e2e/sprint4.spec.ts` và các test tạo `Attempt` trong `tests/integration/db-seed-and-api.test.ts` (chạy `prisma.attempt.deleteMany()` với `DATABASE_URL="file:./test.db"`). Nhờ đó `sprint1..4.spec.ts` chạy độc lập theo **bất kỳ thứ tự nào** đều PASS 100%.
-   - **Tách biệt & làm sạch `prisma/dev.db`:** Vitest và Playwright luôn chạy cô lập trên `prisma/test.db`. Sau khi hoàn thành mọi kiểm định trực tiếp `/browser` trên `prisma/dev.db`, toàn bộ bản ghi `Attempt` thử nghiệm (và mọi đề import thử nếu có) phải được dọn sạch để `prisma/dev.db` giữ nguyên trạng thái gốc sạch sẽ (`3` đề mẫu `isSeeded = true`, `0` bản ghi `Attempt` thử nghiệm).
+### B. Ngoài Phạm vi Sprint 5 (`Out of Scope` — dành cho Sprint 6)
+- Trang Lịch sử làm bài `/history` liệt kê toàn bộ các lần nộp bài quá khứ.
+- Biểu đồ/chỉ số xu hướng Band Score theo thời gian và bảng tổng hợp độ chính xác tích lũy qua nhiều lượt thi.
+- Bổ sung hay thay đổi UI huy hiệu hoàn thành/best score trên thẻ Kho đề `/` ngoài hành vi đã có từ Sprint 1.
 
 ---
 
 ## 2. Đặc tả Kỹ thuật & Trải nghiệm Sản phẩm (What gets built)
 
-### A. Mở rộng Schema `Attempt` (`prisma/schema.prisma`)
-Bổ sung enum và các trường sau vào `model Attempt`:
-```prisma
-enum SubmitReason {
-  MANUAL
-  EXPIRED
-}
+### A. Mở rộng DTOs & Service (`src/lib/ielts-types.ts` & `src/lib/attempt-service.ts`)
 
-model Attempt {
-  id                String        @id @default(cuid())
-  testId            String
-  mode              TestMode
-  passageNumber     Int?
-  status            AttemptStatus @default(IN_PROGRESS)
-  submitReason      SubmitReason  @default(MANUAL)
-  score             Int?
-  totalQuestions    Int
-  accuracyPercent   Float         @default(0)
-  bandScore         Float?
-  isEstimatedBand   Boolean       @default(false)
-  timeSpentSeconds  Int           @default(0)
-  answersJson       String        @default("{}")
-  flaggedJson       String        @default("[]")
-  highlightsJson    String        @default("[]")
-  gradedDetailsJson String        @default("[]")
-  startedAt         DateTime      @default(now())
-  submittedAt       DateTime?
+1. **Kiểu dữ liệu mới trong `src/lib/ielts-types.ts`:**
+   - `ReviewQuestionInfoDTO`: `{ id: string; questionNumber: number; prompt: string; options: OptionItem[] | null; acceptedAnswers: string[]; explanation: string; evidenceQuote: string; evidenceParagraphLabel: string | null }`
+   - `ReviewQuestionGroupDTO`: `{ id: string; orderIndex: number; questionType: QuestionTypeValue; startQuestion: number; endQuestion: number; instruction: string; wordLimit: number | null; wordLimitLabel: string | null; sharedOptions: OptionItem[] | null; groupBody: GroupBody | null; multiSelectCount: number | null; questions: ReviewQuestionInfoDTO[] }`
+   - `ReviewPassageDTO`: `{ id: string; passageNumber: number; title: string; subtitle: string | null; paragraphs: PassageParagraph[]; questionGroups: ReviewQuestionGroupDTO[] }`
+   - `ReviewQuestionDetail extends GradedQuestionDetail`: bổ sung `{ prompt: string; instruction: string; options: OptionItem[] | null; sharedOptions: OptionItem[] | null; explanation: string; evidenceQuote: string; evidenceParagraphLabel: string | null }`
+   - `AttemptResultDTO`: cập nhật `questions: ReviewQuestionDetail[]` và bổ sung `passages: ReviewPassageDTO[]`.
+   - Lưu ý: Giữ nguyên `GradedQuestionDetail` và `GradedAttemptResult` trong `src/lib/grader.ts` để toàn bộ unit tests `tests/unit/grader.test.ts` của Sprint 4 giữ nguyên tính thuần khiết và không bị phá vỡ.
 
-  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
-
-  @@index([testId, submittedAt])
-  @@index([status, submittedAt])
-}
-```
-- Sau khi sửa `prisma/schema.prisma`, chạy `npx prisma generate`, `npx prisma db push` cho cả `DATABASE_URL="file:./dev.db"` và `DATABASE_URL="file:./test.db"`, đảm bảo cả 2 file DB đều giữ nguyên 3 đề mẫu sạch (`isSeeded = true`).
+2. **Xây dựng dữ liệu Review phía Server (`src/lib/attempt-service.ts`):**
+   - Trong `createAndGradeAttempt` (trên `visibleDbPassages` đã truy vấn sẵn) và `getAttemptResultById` (include thêm `test.passages` theo `orderBy: { passageNumber: "asc" }` kèm `questionGroups` + `questions`):
+     - Nếu `record.passageNumber !== null`, lọc `visibleDbPassages` chỉ giữ đúng 1 Passage có `passageNumber === record.passageNumber` (tránh lộ nội dung Passage 1 hoặc Passage 3 khi thí sinh chỉ luyện riêng `?passage=2`).
+     - Sau `safeJsonParse(...)` cho `record.flaggedJson`, `record.highlightsJson`, `record.gradedDetailsJson`: **bắt buộc kiểm tra `Array.isArray(...)` và từng phần tử hợp lệ** trước khi xử lý (tránh `JSON.parse("null")` trả `null` gây `TypeError` với các bản ghi `Attempt` cũ hoặc dữ liệu khuyết).
+     - Dùng helper chung `buildReviewDataForAttempt(visibleDbPassages, gradedQuestions, rawHighlights)` để:
+       1. Dựng `passages: ReviewPassageDTO[]` từ `visibleDbPassages`.
+       2. Làm giàu từng phần tử `GradedQuestionDetail` trong `snapshot.questions` thành `ReviewQuestionDetail` bằng cách tra cứu `questionNumber` trong `visibleDbPassages` (đảm bảo bản ghi `Attempt` cũ format Sprint 4 chưa có `explanation`/`evidenceQuote`/`prompt` trong `gradedDetailsJson` vẫn đọc đầy đủ từ DB).
+       3. Lọc & kẹp biên `highlights`: chỉ giữ các highlight thuộc `visibleDbPassages`, `0 <= paragraphIndex < paragraphs.length`, `startOffset >= 0`, `endOffset <= paragraphs[paragraphIndex].content.length`, và `startOffset < endOffset`.
+   - Cả `POST /api/attempts` (khi `201`), `GET /api/attempts/[attemptId]` (khi `200`), và SSR `/result/[attemptId]` đều trả về `AttemptResultDTO` đồng nhất.
 
 ---
 
-### B. Module Chấm điểm Thuần Phía Server (`src/lib/grader.ts`)
+### B. Thuật toán Thuần Định vị & Chồng lớp Dẫn chứng (`src/lib/evidence-locator.ts`)
 
-1. **Chuẩn hóa chuỗi đáp án (`normalizeIeltsAnswer(input: string): string`):**
-   - Áp dụng `normalizeWhitespaceAndQuotes(input)` (quy đổi `\r\n\t\u00A0` và khoảng trắng kép thành 1 dấu cách, trim 2 đầu, chuẩn hóa smart double quotes `“”„‟` -> `"`, smart single quotes/apostrophes `‘’‚‛` -> `'`, en/em-dash `–—` -> `-`), sau đó chuyển `.toLowerCase()`.
-   - **Bảo toàn ký tự học thuật:** Không strip nhầm `%`, `.`, `-`, `'` để giữ nguyên chính xác giá trị như `"25%"`, `"3.5"`, `"well-known"`, `"counter-illumination"`, `"bacteria's"` (đồng nhất 100% với `countIeltsWords` & `wordLimit`).
-   - Đảm bảo `"  Space Junk "` === `"space junk"`, `"counter–illumination"` === `"counter-illumination"`, `"Bacteria’s"` === `"bacteria's"`.
+1. **Chuẩn hóa kèm Bảng Ánh xạ Chỉ số UTF-16 1-1 (`normalizeWithIndexMap(content: string)`):**
+   - Dựng chuỗi chuẩn hóa tương đương quy tắc `normalizeWhitespaceAndQuotes(content)` trên từng ký tự UTF-16 (`0 <= i < content.length`):
+     - Gom các ký tự khoảng trắng (`/\s/` hoặc `\u00A0`) liên tiếp thành 1 dấu cách `" "` (bỏ khoảng trắng đầu và cuối chuỗi).
+     - Quy đổi smart double quotes (`\u201C\u201D\u201E\u201F`) -> `'"'`; smart single quotes/apostrophes (`\u2018\u2019\u201A\u201B`) -> `"'"`; en/em-dash (`\u2013\u2014`) -> `"-"`.
+     - Với mỗi ký tự tại vị trí `normIdx` trong chuỗi chuẩn hóa, lưu song song hai mảng `origStartByNorm[normIdx]` và `origEndByNorm[normIdx]` trỏ về chỉ số UTF-16 gốc trong `content`.
+   - Khi tìm `normQuote = normalizeWhitespaceAndQuotes(evidenceQuote)`:
+     - Nếu `normQuote.length === 0`, trả về `null`.
+     - Tìm `matchIdx = normContent.indexOf(normQuote)`. Nếu `-1`, tạo bản lowercase **bảo toàn bất biến độ dài 1-1 từng ký tự** (`Array.from` / loop trên từng ký tự `normContent[k]`: chỉ dùng `ch.toLowerCase()` khi `ch.toLowerCase().length === 1`, ngược lại giữ nguyên `ch` — tránh lệch chỉ số với ký tự đặc biệt như `\u0130` `'İ'`) cho cả `normContent` và `normQuote` rồi tìm `indexOf`.
+     - Khi khớp `[matchIdx, matchIdx + normQuote.length - 1]`, trả về `{ startOffset: origStartByNorm[matchIdx], endOffset: origEndByNorm[matchIdx + normQuote.length - 1] }`.
+     - Bảo đảm bất biến: `content.slice(startOffset, endOffset)` luôn là chuỗi con nguyên bản trong `paragraph.content` (không mất dấu ngoặc kép cong, em-dash hay khoảng trắng gốc) và dùng chung hệ tọa độ UTF-16 với `TextHighlight` (`src/lib/dom-selection.ts`).
 
-2. **Phạm vi chấm & Quy tắc kiểm tra theo từng nhóm câu hỏi:**
-   - **Giới hạn phạm vi (`visiblePassages`):** `gradeTestAttempt` **chỉ** duyệt và chấm các câu hỏi thuộc `visiblePassages` (VD: nếu `passageNumber = 2`, chỉ chấm Câu `14–26`, bỏ qua hoàn toàn mọi key ngoài phạm vi trong `answers` / `flaggedQuestions`).
-   - **Trạng thái Bỏ trống (`UNANSWERED`):** Khi `typeof userAnswer !== "string"` hoặc `normalizeWhitespaceAndQuotes(userAnswer).length === 0`. Luôn chấm `isCorrect: false`, `status: "UNANSWERED"`.
-   - **Nhóm Điền từ (`FILL_BLANK`, `SUMMARY_COMPLETION`, `TABLE_COMPLETION`, `SHORT_ANSWER`):**
-     - Tính `wordCount = countIeltsWords(userAnswer)` (từ nối gạch ngang như `"well-known"` tính 1 từ).
-     - Kiểm tra **Word Limit**: nếu `group.wordLimit !== null && group.wordLimit >= 1 && wordCount > group.wordLimit`, đánh dấu `exceededWordLimit = true` và **bắt buộc chấm `isCorrect: false`, `status: "INCORRECT"`** (không cần xét khớp chuỗi).
-     - Nếu `wordCount <= wordLimit` (hoặc không có `wordLimit`): so sánh `normalizeIeltsAnswer(userAnswer)` với từng phần tử trong `question.acceptedAnswers` sau khi chuẩn hóa qua `normalizeIeltsAnswer`. Khớp bất kỳ biến thể nào (`["colour", "color", "the colour"]`, `["ten minutes", "10 minutes"]`, `["luminous bacteria", "bacteria"]`) -> `isCorrect: true`, `status: "CORRECT"`.
-   - **Nhóm Chọn đáp án đơn & Nối thông tin (`TFNG`, `YNNG`, `MCQ_SINGLE`, `MATCHING_HEADINGS`, `MATCHING_INFORMATION`, `MATCHING_FEATURES`, `MATCHING_SENTENCE_ENDINGS`, `SUMMARY_WORD_BANK`):**
-     - So sánh `normalizeIeltsAnswer(userAnswer)` với từng biến thể trong `question.acceptedAnswers` (không phân biệt hoa/thường, phân biệt rành mạch `TRUE/FALSE` với `YES/NO`).
-   - **Nhóm Chọn nhiều đáp án (`MCQ_MULTI`, cụm `startQuestion..endQuestion`):**
-     - Tập đáp án chuẩn của cụm (`groupAcceptedAnswers`): thu thập các khóa đáp án chuẩn duy nhất từ toàn bộ câu trong nhóm theo thứ tự ưu tiên `sharedOptions` (hoặc thứ tự câu hỏi), VD: `Q23: ["A"], Q24: ["C"]` -> pool `["A", "C"]`.
-     - Duyệt tuần tự từng câu `q` trong nhóm (từ `startQuestion` đến `endQuestion`), giới hạn tối đa `limit = group.multiSelectCount ?? group.questions.length` ý được tính điểm, dùng `creditedKeys = new Set<string>()` để chống chấm đúp nếu API nhận đáp án trùng nhau (VD `{ 23: "C", 24: "C" }`):
-       - Nếu `userAnswer` rỗng -> `status: "UNANSWERED"`, `isCorrect: false`.
-       - Nếu `normKey = normalizeIeltsAnswer(userAnswer)` nằm trong pool đáp án chuẩn của nhóm **và** chưa nằm trong `creditedKeys` **và** `creditedKeys.size < limit`:
-         - Thêm `normKey` vào `creditedKeys`, chấm `isCorrect: true`, `status: "CORRECT"`.
-       - Ngược lại (chọn phương án nhiễu như `"E"`, hoặc chọn lặp lại khóa đã được cộng điểm ở câu trước) -> `isCorrect: false`, `status: "INCORRECT"`.
-     - Đảm bảo chọn đúng `1/2` phương án hợp lệ được `1` điểm, chọn `2/2` được `2` điểm **hoàn toàn không phụ thuộc thứ tự** (`C, E` hay `E, C` hay `C, A` đều chấm đúng công bằng).
-     - Gắn `groupAcceptedAnswers` (VD `["A", "C"]`) lên `GradedQuestionDetail` của từng câu thuộc nhóm `MCQ_MULTI` để bảng kết quả hiển thị minh bạch lý do Đúng/Sai.
+2. **Định vị Câu Dẫn chứng trong Passage (`locateQuestionEvidenceInPassage` & `locateAllEvidenceInPassage`):**
+   - Đầu vào mỗi câu hỏi: `{ questionNumber, evidenceQuote, evidenceParagraphLabel }`.
+   - Quy tắc ưu tiên đoạn:
+     1. Nếu `evidenceParagraphLabel` khác rỗng: tìm đoạn có `(p.label ?? "").trim().toUpperCase() === evidenceParagraphLabel.trim().toUpperCase()`. Thử `locateEvidenceInParagraph(para.content, evidenceQuote)` trong đoạn đó trước.
+     2. Nếu không có `evidenceParagraphLabel` hoặc đoạn khớp nhãn không tìm thấy quote: quét lần lượt các đoạn `0 .. paragraphs.length - 1` của Passage đó để tìm đoạn đầu tiên khớp `evidenceQuote`.
+     3. Nếu vẫn không tìm thấy: trả về `{ questionNumber, passageNumber, paragraphIndex: fallbackParaIdxByLabel ?? null, paragraphLabel: evidenceParagraphLabel, startOffset: null, endOffset: null, found: false }`.
 
-3. **Bảng Quy đổi Band Score IELTS Academic Reading (`0.0` – `9.0`):**
-   - Hàm `scoreToIeltsBand(rawScore40: number): number` (clamp `0..40`):
-     - `39–40` -> `9.0`, `37–38` -> `8.5`, `35–36` -> `8.0`, `33–34` -> `7.5`, `30–32` -> `7.0`, `27–29` -> `6.5`, `23–26` -> `6.0`, `19–22` -> `5.5`, `15–18` -> `5.0`, `13–14` -> `4.5`, `10–12` -> `4.0`, `8–9` -> `3.5`, `6–7` -> `3.0`, `4–5` -> `2.5`, `3` -> `2.0`, `2` -> `1.5`, `1` -> `1.0`, `0` -> `0.0`.
-   - **Full Test (`mode === "FULL_TEST" && passageNumber === null && totalQuestions === 40`):**
-     - `isEstimatedBand = false`, `equivalentScore40 = score`, `bandScore = scoreToIeltsBand(score)`.
-   - **Single Passage / Luyện riêng 1 Passage (`SINGLE_PASSAGE` hoặc `passageNumber !== null`, `totalQuestions` thường `13–14`):**
-     - `isEstimatedBand = true`
-     - `equivalentScore40 = totalQuestions > 0 ? Math.max(0, Math.min(40, Math.round((score / totalQuestions) * 40))) : 0`
-     - `bandScore = scoreToIeltsBand(equivalentScore40)`.
-   - **Tỷ lệ chính xác (`accuracyPercent`):**
-     - `totalQuestions > 0 ? Math.round((score / totalQuestions) * 1000) / 10 : 0` (làm tròn 1 chữ số thập phân, VD `69.2`, `100`, `0`).
-
-4. **Thống kê chi tiết:**
-   - `passageBreakdown`: tổng hợp `totalQuestions`, `correctCount`, `incorrectCount`, `unansweredCount`, `accuracyPercent` cho từng Passage trong `visiblePassages`.
-   - `questionTypeBreakdown`: tổng hợp `questionType`, `label`, `shortLabel`, `categoryVi`, `totalQuestions`, `correctCount`, `incorrectCount`, `unansweredCount`, `accuracyPercent` cho từng dạng câu hỏi xuất hiện trong `visiblePassages` (sắp theo thứ tự xuất hiện đầu tiên trong đề).
+3. **Chồng lớp Nguyên tử Highlight Cá nhân + Nhiều Câu Dẫn chứng (`buildEvidenceOverlaySegments`):**
+   - Đầu vào cho một đoạn văn `content`:
+     - `paragraphHighlights: TextHighlight[]` (được chuẩn hóa/cắt phạm vi `[0, content.length]`, lọc trùng lặp/rỗng theo `highlight-engine.ts`).
+     - `paragraphEvidences: Array<{ questionNumber: number; startOffset: number; endOffset: number }>` (đã kẹp `[0, content.length]`, `startOffset < endOffset`).
+     - `activeQuestionNumber: number | null`.
+   - Thuật toán chia đoạn nguyên tử:
+     1. Thu thập toàn bộ điểm biên `{ 0, content.length, ...highlight.start/end, ...evidence.start/end }` vào `Set<number>`, sắp xếp tăng dần.
+     2. Với mỗi khoảng `[a, b)` (`a < b`), tạo 1 `EvidenceOverlaySegment`:
+        - `startOffset: a`, `endOffset: b`, `text: content.slice(a, b)`
+        - `highlight`: `TextHighlight | null` phủ lên `[a, b)`
+        - `evidenceQuestionNumbers`: mảng số câu hỏi có dẫn chứng phủ `[a, b)` (sắp xếp tăng dần)
+        - `startingEvidenceQuestionNumbers`: mảng số câu hỏi có `evidence.startOffset === a` (sắp xếp tăng dần)
+        - `isActiveEvidence`: `activeQuestionNumber !== null && evidenceQuestionNumbers.includes(activeQuestionNumber)`
+   - Các bất biến bắt buộc:
+     - `segments.map((s) => s.text).join("") === content` trong **mọi** tình huống (không giao cắt, highlight cắt đầu/giữa/cuối quote, highlight bao trùm quote, quote bao trùm highlight, 2 câu hỏi trùng y hệt `evidenceQuote`, 2 câu hỏi giao cắt một phần `evidenceQuote`).
+     - Mỗi `questionNumber` được định vị trong Passage xuất hiện trong `startingEvidenceQuestionNumbers` **tối đa 1 lần** -> đảm bảo `data-testid="evidence-badge-N"` luôn là duy nhất trong DOM!
+     - **HTML hợp lệ (không lồng `<button>` trong `<button>` hay `<mark>`):** Mỗi nút badge `[Câu N]` (`<button type="button" data-testid="evidence-badge-N" data-evidence-badge={N} aria-label="Xem giải thích Câu N">`) render làm phần tử **sibling** ngay trước đoạn text mở đầu của dẫn chứng; mọi đoạn text của đoạn văn (plain, highlight-only, evidence-only, overlap) gắn `data-passage-segment="true"` để tách biệt hoàn toàn văn bản gốc với các nhãn `[Câu N]`.
 
 ---
 
-### C. Service & API Routes (`POST /api/attempts`, `GET /api/attempts/[attemptId]`) & Bảo mật
+### C. Bảng màu Dẫn chứng & Chuẩn Tương phản WCAG AA (`src/lib/exam-theme.ts`)
 
-1. **`POST /api/attempts` (`src/app/api/attempts/route.ts`):**
-   - **Kiểm soát kích thước & cú pháp JSON trước khi parse:**
-     - Giới hạn dung lượng tối đa `MAX_ATTEMPT_PAYLOAD_BYTES = 1024 * 1024` (1 MB): kiểm tra cả `Content-Length` header lẫn `rawBytes.byteLength` thực tế; vượt ngưỡng -> **`413 Payload Too Large`**.
-     - Body rỗng, JSON sai cú pháp, hoặc giá trị gốc không phải plain JSON object (`[]`, `null`, chuỗi, số, boolean) -> **`400 Bad Request`** (`{ error, errors }`), tuyệt đối **không `500`**.
-   - **Zod Schema kiểm duyệt chặt chẽ từng trường:**
-     - `testSlug`: string trim `min(1).max(120)`.
-     - `mode`: `z.enum(TEST_MODES).optional()` (`"FULL_TEST"` | `"SINGLE_PASSAGE"`).
-     - `passageNumber`: `z.number().int().positive().nullable().optional().default(null)`.
-     - `submitReason`: `z.enum(["manual", "expired", "MANUAL", "EXPIRED"]).optional().default("manual")`.
-     - `timeSpentSeconds`: `z.number().int().min(0).max(86400)`.
-     - `answers`: `z.record(z.string(), z.string().max(1000))` với tối đa **`<= 100` keys** (vượt quá 100 keys hoặc giá trị > 1000 ký tự hoặc không phải string -> **`400`**).
-     - `flaggedQuestions`: `z.array(z.number().int().positive()).max(100).optional().default([])`.
-     - `highlights`: `z.array(...)` độ dài **`<= 500`**, mỗi item bắt buộc có `id` string `1..120`, `passageNumber` int >= 1, `paragraphIndex` int >= 0, `startOffset` int >= 0, `endOffset` int > `startOffset`, `color` thuộc `"yellow" | "mint" | "rose"` (vi phạm -> **`400`**).
-   - **Kiểm tra tồn tại đề & Cross-check `mode` <-> `passageNumber`:**
-     - Không tìm thấy `Test` theo `testSlug` -> **`404 Not Found`**.
-     - Quy tắc ánh xạ 3 trường hợp hợp lệ & từ chối sai phạm (`400`):
-       1. **`test.mode === "FULL_TEST"` & làm cả đề (`passageNumber === null`):**
-          - Nếu client gửi `mode === "SINGLE_PASSAGE"` mà thiếu `passageNumber` (`null`) -> **`400`**.
-          - Lưu SQLite: `Attempt.mode = "FULL_TEST"`, `Attempt.passageNumber = null`, `isEstimatedBand = false`.
-       2. **`test.mode === "FULL_TEST"` & luyện riêng 1 Passage (`passageNumber = N`):**
-          - Nếu client gửi `mode === "FULL_TEST"` kèm `passageNumber !== null` -> **`400`**.
-          - Nếu `passageNumber` không khớp bất kỳ passage nào trong `1..test.passages.length` -> **`400`**.
-          - Lưu SQLite: `Attempt.mode = "SINGLE_PASSAGE"`, `Attempt.passageNumber = N`, `isEstimatedBand = true`.
-       3. **`test.mode === "SINGLE_PASSAGE"` (đề Passage lẻ độc lập):**
-          - Nếu client gửi `mode === "FULL_TEST"` -> **`400`**.
-          - Nếu `passageNumber !== null && passageNumber !== 1` (VD `2`, `99`) -> **`400`**.
-          - Lưu SQLite: `Attempt.mode = "SINGLE_PASSAGE"`, `Attempt.passageNumber = null`, `isEstimatedBand = true`.
-   - Clamp `timeSpentSeconds` về `[0, effectiveMaxDurationSeconds]`.
-   - Lọc `flaggedQuestions` chỉ giữ câu thuộc `visiblePassages`; lọc `highlights` chỉ giữ passage/paragraph hợp lệ trong `visiblePassages`.
-   - Chấm điểm hoàn toàn phía server bằng `gradeTestAttempt(...)`, lưu `Attempt` (`status: "COMPLETED"`, `submittedAt: now`) vào SQLite và trả **`201 Created`**: `{ attemptId, result }`.
-
-2. **`GET /api/attempts/[attemptId]` (`src/app/api/attempts/[attemptId]/route.ts`):**
-   - Tìm `Attempt` theo `id = attemptId` (kèm thông tin `Test`: `slug`, `title`, `source`, `topic`, `mode`, `durationSeconds`).
-   - Không tìm thấy hoặc `status !== "COMPLETED"` -> **`404 Not Found`** (`{ error }`).
-   - Trả **`200 OK`** với `{ result: AttemptResultDTO }`.
-
-3. **Zero Answer Leakage:**
-   - Tuyệt đối không sửa đổi `GET /api/tests`, `GET /api/tests/[slug]` hay SSR `/practice/[slug]`. Đáp án chuẩn, giải thích và `evidenceQuote` tiếp tục chỉ nằm phía server trong suốt thời gian làm bài.
+- Mở rộng `ExamThemeTokens` với nhóm `evidence`:
+  ```ts
+  evidence: {
+    bg: string;
+    ink: string;
+    activeBg: string;
+    activeInk: string;
+    border: string;
+    underline: string;
+    badgeBg: string;
+    badgeInk: string;
+    activeBadgeBg: string;
+    activeBadgeInk: string;
+  };
+  ```
+- Hệ màu **Xanh lam học thuật (Academic Blue)** tách biệt hoàn toàn với Highlight cá nhân (`yellow`, `mint`, `rose`) và đạt WCAG AA (`>= 4.5:1`) trên cả `surfaceBg` lẫn trên cả 3 màu `highlights[color].bg`:
+  - `light` (`surfaceBg: "#FCFBF8"`) & `warm` (`surfaceBg: "#F6EFE0"`):
+    - `bg: "#DBEAFE"`, `ink: "#1E3A8A"`, `activeBg: "#BFDBFE"`, `activeInk: "#172554"`, `border: "#2563EB"`, `underline: "#1D4ED8"`, `badgeBg: "#1D4ED8"`, `badgeInk: "#FFFFFF"`, `activeBadgeBg: "#1E3A8A"`, `activeBadgeInk: "#FFFFFF"`.
+  - `dark` (`surfaceBg: "#161B22"`):
+    - `bg: "#172554"`, `ink: "#DBEAFE"`, `activeBg: "#1E3A8A"`, `activeInk: "#EFF6FF"`, `border: "#60A5FA"`, `underline: "#BFDBFE"`, `badgeBg: "#1D4ED8"`, `badgeInk: "#FFFFFF"`, `activeBadgeBg: "#2563EB"`, `activeBadgeInk: "#FFFFFF"`.
+- **Quy tắc hiển thị khi Highlight cá nhân chồng lấn lên Dẫn chứng:**
+  - Nếu đoạn vừa có `highlight` cá nhân (`yellow`/`mint`/`rose`) vừa thuộc `evidenceQuestionNumbers`:
+    - Giữ nguyên nền & màu chữ của `themeTokens.highlights[highlight.color]` (`data-highlight-id` + `data-highlight-color`) để thí sinh thấy đúng vùng mình đã tô khi làm bài.
+    - Đồng thời phủ chỉ dấu lớp Dẫn chứng bằng đường viền chân/gạch chân (`borderBottom: 2px solid themeTokens.evidence.underline`, tăng độ dày/viền nổi khi `isActiveEvidence` hoặc đang flash ~1.5s) và nút pill `[Câu N]` (`evidence-badge-N`) đặt tách biệt làm sibling ngay trước đoạn mở đầu dẫn chứng.
 
 ---
 
-### D. Kết nối Luồng Nộp bài thật tại `/practice/[slug]` (`PracticeWorkspace`, `ExamTopbar`, `ExamDialogs`)
+### D. Kiến trúc `100dvh`, Giao diện Interactive Split-Screen Review & Tự cuộn Hai chiều (`src/components/studio-chrome.tsx`, `src/app/result/[attemptId]/page.tsx`, `src/components/result/*`)
 
-1. **Mutex Chống Race Condition & Double-Submit:**
-   - Dùng `submitLockRef` (ref đồng bộ) chặn mọi lời gọi song song vào `submitAttemptToServer` (kể cả khi người dùng bấm nộp đúng tích tắc `00:00`, hoặc double-click `submit-confirm-proceed`).
-   - Dùng `autoSubmitTriggeredRef` đảm bảo interval `250ms` / `visibilitychange` tại `00:00` chỉ tự kích hoạt `submitAttemptToServer("expired", initialDurationSeconds)` **đúng 1 lần**.
-   - `isTimerPaused` bao gồm `isSubmitting` (`pendingResumeDraft !== null || isSubmitted || isSubmitting || (submitConfirmOpen && submitError !== null)`), tạm dừng đồng hồ tức thì trong lúc gửi request.
-   - `clearExamDraft(window.localStorage, draftStorageKey)` **CHỈ được gọi bên trong nhánh `res.ok` (`201`)** ngay trước `router.push(\`/result/\${attemptId}\`)`. Khi API lỗi hoặc mạng đứt, **tuyệt đối không xóa nháp `localStorage`**, giữ nguyên đáp án & cho phép thử lại.
-   - Khi API trả `201`, giữ nguyên trạng thái khóa/loading (`submitLockRef.current = true`, `isSubmitted = true`) cho tới khi `router.push` chuyển trang xong.
+1. **Khóa khung nhìn `100dvh` qua `StudioChrome` Context (`src/components/studio-chrome.tsx`):**
+   - Tạo `StudioChromeLayoutContext` nhẹ cung cấp `{ fullViewportMode, setFullViewportMode }` (**tuyệt đối không dùng `useSearchParams()`** trong `StudioChrome` để không vi phạm ranh giới `<Suspense>` của Next.js khi build static/404).
+   - Khi `fullViewportMode === false` (mặc định ở Kho đề `/`, Nạp đề `/import`, và tab `"Tổng quan Điểm số"`): giữ nguyên `<StudioHeader />` + `<main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>` + `<StudioFooter />`.
+   - Khi `fullViewportMode === true` (bật ở tab `"Giải thích & Dẫn chứng (2 cột)"` trên `/result/[attemptId]`):
+     - Khung bao ngoài chuyển thành `flex h-dvh flex-col overflow-hidden`.
+     - Ẩn `<StudioFooter />`.
+     - Đặt `<main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden outline-none">`.
+   - `ResultOverviewClient` kích hoạt `setFullViewportMode(viewMode === "review")` và có `useEffect(() => () => setFullViewportMode(false), [setFullViewportMode])` để luôn dọn sạch về mặc định khi unmount hoặc bấm link chuyển sang `/`, `/import`, `/practice/...`.
+   - `ReviewSplitWorkspace` **không** render thẻ `<main>` thứ 2 (`document.querySelectorAll("main").length === 1`), dùng `flex min-h-0 flex-1 flex-col overflow-hidden` để cả Desktop (`1440x900`) và Mobile (`390x844`) khớp trọn `100dvh` (`document.documentElement.scrollHeight <= document.documentElement.clientHeight`).
 
-2. **Luồng Nộp thủ công (`SubmitConfirmDialog`):**
-   - Bấm `"Nộp bài"` (`submit-exam-btn`) -> mở `SubmitConfirmDialog`.
-   - Khi `isSubmitting === true`:
-     - Đặt `allowLightDismiss: false`, `preventCancel: true`, `closedby="none"` và chặn `onCancel` để `Escape` / click nền ngoài **không thể đóng** hộp thoại trong lúc API đang chấm điểm.
-     - Nút `submit-confirm-proceed` bị `disabled` và hiển thị `"Đang chấm điểm..."`; nút `submit-confirm-cancel` cũng bị `disabled`.
-   - Gửi `POST /api/attempts` kèm `mode: selectedPassageNumber !== null || test.mode === "SINGLE_PASSAGE" ? "SINGLE_PASSAGE" : "FULL_TEST"`, `passageNumber: selectedPassageNumber` (với đề `SINGLE_PASSAGE` có thể gửi `null` hoặc `1`), `submitReason: "manual"`, `timeSpentSeconds`.
-   - **Nếu API lỗi:** mở khóa `submitLockRef`, đặt `isSubmitting = false`, giữ `SubmitConfirmDialog` mở với cảnh báo `data-testid="submit-error-alert"` và nút `"Thử nộp lại"` (`submit-confirm-proceed`), giữ nguyên đáp án & nháp `localStorage`; nếu người dùng bấm `"Quay lại làm tiếp"` (`submit-confirm-cancel`), xóa `submitError`, đóng dialog và cho tiếp tục làm bài.
+2. **Tích hợp & Đồng bộ `?view=review` trên `/result/[attemptId]` (`page.tsx` & `ResultOverviewClient`):**
+   - `src/app/result/[attemptId]/page.tsx` đọc `searchParams: Promise<{ view?: string | string[] }>`: nếu `view === "review"` (lấy phần tử đầu nếu là mảng), truyền `initialViewMode="review"` xuống `ResultOverviewClient`; ngược lại mặc định `"overview"`.
+   - `ResultOverviewClient` giữ **duy nhất 1** thanh `role="tablist"` (`aria-label="Chế độ xem kết quả"`) ở đầu trang gồm:
+     - `data-testid="result-tab-overview"`: **"Tổng quan Điểm số"**
+     - `data-testid="result-tab-review"`: **"Giải thích & Dẫn chứng (2 cột)"**
+     *(Khi ở chế độ Review, phần header kết quả thu gọn thành thanh bar mỏng `shrink-0` gắn liền tablist này, kèm Band Score, điểm thô, nút `"Quay lại Kho đề"` & `"Làm lại đề này"` — KHÔNG render thêm nút `result-tab-overview` thứ 2 trong `ReviewSplitWorkspace`).*
+   - Khi chuyển chế độ qua `setViewMode(nextMode)` hoặc bấm `"Xem dẫn chứng"` từ bảng Tổng quan: cập nhật URL đồng bộ qua `window.history.replaceState(null, "", nextUrl)` (`?view=review` khi ở Review, xóa tham số `view` khi về Tổng quan) để F5 giữ nguyên đúng chế độ đang xem mà không reload lại toàn trang.
+   - Trong bảng đối chiếu của tab Tổng quan (`result-answers-table`), bổ sung nút **"Xem dẫn chứng"** (`data-testid="overview-view-evidence-N"`) nằm trong `<td>` có `className="block pt-2 md:table-cell md:px-4 md:py-3.5 md:align-top md:whitespace-nowrap"` (tách biệt hẳn dưới vùng `absolute right-3.5 top-3.5` của badge trạng thái trên Mobile `< 768px`, đảm bảo `0px` tràn ngang).
+   - Chỉ mount cây DOM của chế độ đang kích hoạt (`viewMode === "overview"` hoặc `viewMode === "review"`) để không bao giờ trùng lặp `data-testid`.
 
-3. **Luồng Tự động thu bài khi hết giờ (`00:00` — `TimerExpiredDialog`):**
-   - Khi chạm `00:00` (`!autoSubmitTriggeredRef.current && !submitLockRef.current`):
-     - Đặt `autoSubmitTriggeredRef.current = true`, đóng `SubmitConfirmDialog` nếu đang mở, khóa ngay toàn bộ ô nhập/chọn/gắn cờ (`isSubmitted = true`, `submitReason = "expired"`), mở `TimerExpiredDialog` (`data-testid="timer-expired-dialog"`).
-   - `TimerExpiredDialog` cấu hình cứng (`closedby="none"`, `allowLightDismiss: false`, `preventCancel: true`), không có nút dismiss gây kẹt màn hình khóa:
-     - Đang gửi: hiển thị `"Đã hết thời gian làm bài (00:00)"` + `"Hệ thống đang tự động thu bài và chấm điểm..."`.
-     - `201` thành công: xóa nháp `localStorage` và điều hướng ngay sang `/result/[attemptId]`.
-     - API lỗi: giữ `TimerExpiredDialog` mở, hiển thị `data-testid="expired-submit-error"`, giữ nguyên nháp `localStorage`, hiển thị nút **`data-testid="expired-retry-submit-btn"`** (`"Thử nộp lại"`) cho phép người dùng bấm thử lại thủ công (trong khi timer interval không bắn lặp) và link `data-testid="expired-modal-home"` (`"Quay lại Kho đề"`).
+3. **Không gian Review 2 cột (`ReviewSplitWorkspace`, `ReviewPassagePane`, `ReviewQuestionsPane`):**
+   - **Thanh điều khiển đọc hiểu gọn phía trên:** chọn cỡ chữ `S / M / L / XL` (`data-testid="review-font-size-S|M|L|XL"`) và 3 themes `Sáng / Kem / Tối` (`data-testid="review-theme-light|warm|dark"`) đồng bộ `localStorage` (`ielts-studio-exam-prefs-v1`). Việc đổi theme hoặc cỡ chữ tuyệt đối **không** reset `scrollTop` hiện tại của bài đọc hay câu hỏi.
+   - **Desktop (`>= 1024px`, `useSyncExternalStore` với `matchMedia("(min-width: 1024px)")`, server snapshot `true`):**
+     - Dùng `react-resizable-panels` v4 (`Group` `orientation="horizontal"`, `Panel` `defaultSize="50%"` `minSize="28%"` `maxSize="72%"`, `Separator` `data-testid="review-resizer"`).
+     - Hai cột cuộn dọc độc lập (`overflow-y-auto overscroll-contain`):
+       - **Cột trái (`ReviewPassagePane`, `data-testid="review-passage-scroll-container"`):** nút chuyển nhanh Passage (`data-testid="review-passage-tab-N"` khi có `> 1` Passage), chú thích phân biệt `Highlight cá nhân` vs `Dẫn chứng [Câu N]`, và nội dung văn bản bài đọc hiển thị đoạn văn + highlight cá nhân + lớp Dẫn chứng + `<button type="button" data-testid="evidence-badge-N">`.
+       - **Cột phải (`ReviewQuestionsPane`, `data-testid="review-questions-scroll-container"`):**
+         - Bộ lọc nhanh toàn bài: `review-filter-all`, `review-filter-incorrect`, `review-filter-unanswered`, `review-filter-flagged` kèm số đếm; khi lọc rỗng hiển thị trạng thái lịch sự **`data-testid="review-filter-empty"`** kèm nút reset về `"Tất cả"` (`data-testid="review-filter-reset-all"`).
+         - Danh sách thẻ câu hỏi theo thứ tự tăng dần (`id="review-question-N"`, `data-testid="review-question-card-N"`), chia tiêu đề Passage rõ ràng (khi Full Test), hiển thị câu hỏi/ngữ cảnh, đáp án của thí sinh (`min-w-0 [overflow-wrap:anywhere]`, kèm badge vượt word-limit nếu có), đáp án đúng chuẩn IELTS (**hiển thị đủ `groupAcceptedAnswers` cho `MCQ_MULTI` và diễn giải đầy đủ `KEY — text` từ `options`/`sharedOptions`** cho trắc nghiệm & Matching, VD `ii — Why sealing urban ground...`), khung **Giải thích chi tiết** tiếng Việt (`data-testid="review-explanation-N"`), nhãn đoạn dẫn chứng `evidenceParagraphLabel`, ghi chú lịch sự `data-testid="review-evidence-fallback-N"` nếu không khớp nguyên văn, và nút **"Xem dẫn chứng"** (`data-testid="review-view-evidence-N"`).
+   - **Mobile (`< 1024px`, `390x844`):**
+     - Thanh tab cố định **"Bài đọc"** (`data-testid="review-mobile-tab-passage"`) và **"Câu hỏi"** (`data-testid="review-mobile-tab-questions"`).
+     - Cả hai panel giữ mount trong stack `relative min-h-0 flex-1 overflow-hidden` (`visible` vs `invisible pointer-events-none absolute inset-0` + `inert`) kèm `scrollPositionsRef` bảo toàn vị trí cuộn thủ công khi chuyển tab, `0px` tràn ngang (`scrollWidth <= clientWidth`).
+
+4. **Cơ chế Tự cuộn Hai chiều (Bi-Directional Evidence Auto-Scroll) & Tránh Race Condition:**
+   - Dùng bộ đếm `nonce` (`{ questionNumber: number; nonce: number }`) để bấm lại cùng 1 câu (sau khi cuộn đi nơi khác) vẫn cuộn lại chuẩn xác.
+   - **Chiều thuận (`handleLocateEvidence(questionNumber)`):**
+     1. Gọi `flushCurrentScrollPositions()` trước khi đổi tab/Passage; tìm Passage chứa `questionNumber`; nếu đang ở `"overview"` thì chuyển `viewMode = "review"` và đồng bộ `?view=review`; chuyển `activePassageNumber = targetPassage`.
+     2. Nếu `!isDesktop`, chuyển `reviewMobileTab = "passage"`.
+     3. Đánh dấu `pendingEvidenceScrollRef.current = { questionNumber, nonce }` để `useLayoutEffect` khôi phục scroll **không** ghi đè `passageScrollRef.current.scrollTop`.
+     4. Đặt `activeEvidenceQuestionNumber = questionNumber`, bật `flashEvidenceQuestionNumber = questionNumber` (`1500ms` kèm `clearTimeout`).
+     5. Trong `useEffect` sau render (`viewMode === "review"`, `(isDesktop || reviewMobileTab === "passage")`, `activePassage.passageNumber === targetPassage`):
+        - Nếu `loc.found === true`: tìm `[data-evidence-badge="${N}"]` (fallback `[data-evidence-questions~="${N}"]`) trong `passageScrollRef.current` -> gọi `scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" })`.
+        - Nếu `loc.found === false && loc.paragraphIndex !== null`: cuộn tới `[data-paragraph-index="${loc.paragraphIndex}"]`.
+        - Nếu `loc.found === false && loc.paragraphIndex === null`: chỉ chuyển đúng Passage chứa câu và hiển thị `review-evidence-fallback-N` trên thẻ câu hỏi (**tuyệt đối không** gọi `scrollIntoView` vào `null`).
+   - **Chiều ngược (`handleJumpFromEvidenceToQuestion(questionNumber)`):**
+     1. Khi bấm nút `[Câu N]` (`evidence-badge-N`) -> chọn chính xác `N`; khi bấm vào `<mark data-evidence-questions="...">` -> kiểm tra `const sel = window.getSelection(); if (sel && !sel.isCollapsed) return;`, sau đó chọn `activeEvidenceQuestionNumber` nếu nằm trong danh sách, ngược lại chọn phần tử đầu tiên.
+     2. Gọi `flushCurrentScrollPositions()` trước khi đổi tab/lọc.
+     3. Nếu `reviewFilter !== "ALL"` mà Câu `N` không thuộc tập câu đang hiển thị -> tự động đặt `reviewFilter = "ALL"` để `#review-question-N` chắc chắn tồn tại trong DOM.
+     4. Nếu `!isDesktop`, chuyển `reviewMobileTab = "questions"`.
+     5. Đánh dấu `pendingQuestionScrollRef.current = { questionNumber, nonce }` để `useLayoutEffect` không ghi đè `questionsScrollRef.current.scrollTop`.
+     6. Đặt `activeEvidenceQuestionNumber = questionNumber`, bật `flashReviewQuestionNumber = questionNumber` (`1500ms` kèm `clearTimeout`).
+     7. Trong `useEffect` sau render (`viewMode === "review"`, `(isDesktop || reviewMobileTab === "questions")`, tìm thấy `#review-question-${N}`): gọi `el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" })`.
 
 ---
 
-### E. Trang Tổng quan Kết quả (`/result/[attemptId]`)
+### E. Helper Dùng chung cho E2E Tests (`tests/e2e/helpers/test-db.ts`)
 
-1. **Route & Xử lý lỗi `404`:**
-   - Server Component `src/app/result/[attemptId]/page.tsx` (`force-dynamic`) truy vấn trực tiếp SQLite qua `getAttemptResultById(attemptId)`.
-   - Nếu không tồn tại `attemptId` hoặc chưa hoàn thành -> gọi `notFound()` hiển thị `src/app/result/[attemptId]/not-found.tsx` (HTTP `404`, giữ `StudioHeader` & `StudioFooter`, thông báo tiếng Việt lịch sự kèm nút `"Quay lại Kho đề"` -> `/`).
-
-2. **Bố cục & Thành phần Hiển thị (Focused Academic Studio, `0px` tràn ngang `1440x900` & `390x844`):**
-   - **Header ngữ cảnh & Điều hướng:**
-     - Tên đề thi, nguồn & chủ đề, huy hiệu chế độ (`Full Test` / `Passage lẻ` / `Passage N · từ Full Test`), thời điểm nộp bài format deterministic theo `Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", ... })` (tránh lệch timezone SSR/Client hydration mismatch).
-     - Thông báo phương thức nộp: `data-testid="result-manual-notice"` hoặc `data-testid="result-expired-notice"`.
-     - Hai nút hành động chính: **`"Quay lại Kho đề"`** (`data-testid="result-back-home-link"`, `<Link href="/">`) và **`"Làm lại đề này"`** (`data-testid="result-retry-link"`, `<Link href="/practice/...">` giữ đúng `?passage=N` nếu `testMode === "FULL_TEST" && passageNumber !== null`).
-   - **Dải Thẻ Chỉ số Tổng quan (`tabular-nums`):**
-     - **Band Score (`data-testid="result-band-score"`):** hiển thị `X.X` (`toFixed(1)`); nhãn `data-testid="result-band-type-label"` ghi rõ `"Band Score IELTS Academic"` (Full Test) hoặc `"Band ước lượng tương đương"` (Single Passage, kèm chú thích `≈ Y/40 câu`).
-     - **Điểm số (`data-testid="result-raw-score"`):** `X/40` (hoặc `X/13` / `X/14`) kèm tổng hợp `X Đúng · Y Sai · Z Bỏ trống`.
-     - **Độ chính xác (`data-testid="result-accuracy"`):** `XX.X%` (`toFixed(1)` hoặc số nguyên gọn, VD `10.0%` / `46.2%` / `100%`).
-     - **Thời gian làm bài (`data-testid="result-time-spent"`):** `mm:ss` (`font-mono tabular-nums`), đối chiếu thời lượng chuẩn.
-   - **Hai Khối Phân tích Trực quan (`lg:grid-cols-2`):**
-     - **Theo từng Passage (`data-testid="result-passage-breakdown"`):** chỉ hiển thị các Passage thuộc phạm vi đã làm (`Passage 1 (1–13)`... hoặc duy nhất `Passage 2 (14–26)` khi làm `?passage=2`), số câu đúng/tổng, tỷ lệ `%` và thanh tiến độ trực quan.
-     - **Theo từng Dạng Câu hỏi (`data-testid="result-question-type-breakdown"`):** hiển thị tên dạng bài chuẩn IELTS, số câu đúng/tổng, tỷ lệ `%`, thanh tiến độ theo ngưỡng màu ngữ nghĩa; **chỉ gắn nhãn `"Cần ôn luyện thêm"`** cho dạng câu hỏi yếu nhất khi tồn tại ít nhất 1 dạng có `accuracyPercent < 100` (nếu đạt 100% tất cả các dạng thì hiển thị tích cực `"Hoàn thành xuất sắc mọi dạng bài"`, không gắn nhãn yếu).
-   - **Bảng Đối chiếu Toàn bộ Câu trả lời (`data-testid="result-answers-section"`):**
-     - **Bộ lọc nhanh:** `result-filter-all`, `result-filter-incorrect`, `result-filter-unanswered`, `result-filter-flagged` (cập nhật tức thì kèm số đếm; hiển thị thông báo rỗng lịch sự khi không có câu nào khớp).
-     - **Mỗi dòng/thẻ câu hỏi (`data-testid="result-question-row-N"`, `data-status="CORRECT|INCORRECT|UNANSWERED"`, `data-flagged="true|false"`):**
-       - Dùng **1 cấu trúc DOM duy nhất** đáp ứng cả Desktop & Mobile (`min-w-0`), tuyệt đối không trùng `data-testid`.
-       - Cột/vùng hiển thị đáp án của thí sinh (`data-testid="result-user-answer-N"`) bắt buộc gắn `min-w-0 [overflow-wrap:anywhere]` để chuỗi dài không khoảng trắng không bao giờ gây tràn ngang trên `390x844`.
-       - Hiển thị đầy đủ: Số câu (`Câu N`), Passage (`P1/P2/P3`), Dạng bài, Đáp án của bạn (+ `result-word-limit-badge-N` nếu `exceededWordLimit`), Đáp án đúng (`result-accepted-answers-N`, gồm cả `groupAcceptedAnswers` cho `MCQ_MULTI`), Huy hiệu Gắn cờ (`result-flag-badge-N`), và Huy hiệu Trạng thái `Đúng` / `Sai` / `Bỏ trống` (`result-status-badge-N`).
+- Tách hàm `clearTestDbAttempts()` (cùng `TEST_DB_ENV`) từ 3 file `sprint2.spec.ts`, `sprint3.spec.ts`, `sprint4.spec.ts` vào `tests/e2e/helpers/test-db.ts`.
+- Cập nhật `sprint2.spec.ts`, `sprint3.spec.ts`, `sprint4.spec.ts` và `sprint5.spec.ts` import `clearTestDbAttempts()` từ `./helpers/test-db` (không thay đổi bất kỳ kịch bản hay assertion nào của Sprint 2–4; giữ nguyên 100% `sprint1.spec.ts`).
 
 ---
 
@@ -236,15 +210,16 @@ model Attempt {
 
 | ID | Nhóm Kiểm thử | Kịch bản Kiểm thử | Kết quả Mong đợi (Bắt buộc PASS) |
 | :--- | :--- | :--- | :--- |
-| **TC-01** | Unit Test (`Vitest`) — `src/lib/grader.ts` | Kiểm thử toàn diện hàm thuần trong `tests/unit/grader.test.ts`: (a) `normalizeIeltsAnswer`: trim khoảng trắng đầu/cuối/kép, smart quotes/en-dash, case-insensitive (`"  Space Junk "` === `"space junk"`), đồng thời test `"25%"`, `"3.5"`, `"well-known"`, `"counter–illumination"`, `"Bacteria’s"` khẳng định không strip nhầm `%`, `.`, `-`, `'` và đồng nhất với `countIeltsWords` + `wordLimit`; (b) đối chiếu đa biến thể `acceptedAnswers` (`["colour", "color", "the colour"]`, `["ten minutes", "10 minutes"]`); (c) **Word Limit**: nhập vượt `wordLimit` (VD 3 từ khi `wordLimit = 2`) trên `FILL_BLANK`/`SUMMARY_COMPLETION`/`TABLE_COMPLETION`/`SHORT_ANSWER` -> chấm **SAI** (`exceededWordLimit: true`, `isCorrect: false`), từ nối `"counter-illumination"` tính 1 từ hợp lệ; (d) `TFNG` vs `YNNG` không nhận nhầm nhãn; (e) `MCQ_MULTI` (Q23–24 `["A", "C"]`): chọn `["A", "C"]` -> 2/2, đảo thứ tự `["C", "A"]` -> 2/2, đúng 1/2 `["C", "E"]` hoặc `["E", "C"]` -> 1/2, chọn chỉ 1 câu `["C", ""]` -> 1/2, chọn trùng `["C", "C"]` -> chỉ được 1/2 (anti-duplicate), sai hết `["B", "D"]` -> 0/2; (f) `scoreToIeltsBand` toàn dải `0..40` (`0->0.0`, `1->1.0`, `2->1.5`, `3->2.0`, `4..5->2.5`, ..., `37..38->8.5`, `39..40->9.0`); (g) Single Passage `0..13` và `0..14` trả `isEstimatedBand: true` cùng tỷ lệ `%`; (h) chỉ chấm câu thuộc `visiblePassages` và tính chính xác `passageBreakdown` + `questionTypeBreakdown`. | 100% unit tests Vitest PASS (cùng toàn bộ test Sprint 1, 2, 3). |
-| **TC-02** | Integration Test (`Vitest`) — API Routes & Zero Answer Leakage | Kiểm thử cô lập trên `prisma/test.db` (dọn sạch `Attempt` sau khi test) trong `tests/integration/db-seed-and-api.test.ts`: (a) `POST /api/attempts` với body > 1MB -> **`413`**; (b) `POST /api/attempts` với JSON hỏng / `[]` / `null` / chuỗi > 1000 ký tự / > 100 keys `answers` / > 500 `highlights` / `startOffset >= endOffset` / `color` lạ / `timeSpentSeconds = -1` / sai cross-check `mode` <-> `passageNumber` (`FULL_TEST` + `passageNumber: 2`, `SINGLE_PASSAGE` trên Full Test không `passageNumber`, `passageNumber: 99`, `passageNumber: 2` trên `SINGLE_PASSAGE`) -> **`400`**, không bao giờ `500`; (c) `POST /api/attempts` với `testSlug` không tồn tại -> **`404`**; (d) `POST /api/attempts` hợp lệ cho Full Test (`mode: FULL_TEST, passageNumber: null`), Single Passage trích từ Full Test (`mode: SINGLE_PASSAGE, passageNumber: 2`), và Passage lẻ độc lập -> **`201`** khớp SQLite; (e) `GET /api/attempts/[attemptId]` tồn tại -> **`200`**, không tồn tại -> **`404`**; (f) `GET /api/tests` & `GET /api/tests/[slug]` sau khi đã có `Attempt` vẫn bảo toàn **Zero Answer Leakage**. | Toàn bộ API integration tests PASS, `test.db` dọn sạch `Attempt`. |
-| **TC-03** | E2E Playwright (`1440x900`) — Nộp bài thật & Chấm điểm chuẩn IELTS trên Full Test | Mở `/practice/academic-full-test-01`: điền hỗn hợp có chủ đích gồm đáp án đúng chuẩn (`Q1: TRUE`), đáp án có khoảng trắng thừa + sai hoa/thường (`Q7: "  lUminous  bActeria  "` -> **ĐÚNG**), biến thể chấp nhận (`Q12: "10 minutes"` -> **ĐÚNG**), câu điền từ **vượt Word Limit** (`Q8: "very bright counter-illumination light"` -> **SAI** dù chứa cụm đúng), `MCQ_MULTI` chọn 1 đúng 1 sai ngược thứ tự (`Q23–24`: chọn `C` và `E` -> **1/2 điểm**), câu sai (`Q2: TRUE`), gắn cờ (`Q2`, `Q4`), để trống các câu còn lại -> bấm `submit-exam-btn` -> `submit-confirm-proceed` -> điều hướng sang `/result/[attemptId]`. | Điểm tổng = `4/40`, Band Score hiển thị `2.5`, nhãn `Band Score IELTS Academic`, `10.0%`, bảng đối chiếu & 2 breakdown hiển thị chính xác từng trạng thái. |
-| **TC-04** | E2E Playwright — Single Passage (`ancient-obsidian` & `?passage=2`), Band ước lượng, Bộ lọc & F5 | Kiểm chứng **cả 2 kịch bản**: (a) `/practice/ancient-obsidian-maritime-networks` (`13` câu): trả lời đúng vài câu, sai vài câu, bỏ trống vài câu, gắn cờ 2 câu -> nộp bài -> `/result/[attemptId]` hiển thị `isEstimatedBand` (`"Band ước lượng tương đương"`), `%`, `mm:ss`; kiểm tra cả 4 bộ lọc (`Tất cả`, `Chỉ câu sai`, `Bỏ trống`, `Gắn cờ`), bấm **`page.reload()` (F5)** xác nhận dữ liệu giữ nguyên 100% từ SQLite; bấm `"Làm lại đề này"` về đúng `/practice/ancient-obsidian-maritime-networks` (`20:00`, `0/13`) và `"Quay lại Kho đề"` về `/`; (b) `/practice/academic-full-test-01?passage=2` (`14–26`, `13` câu): nộp bài -> `/result/[attemptId]` hiển thị `isEstimatedBand = true`, `result-passage-breakdown` **chỉ** có `Passage 2 (14–26)`, bảng câu trả lời **chỉ** có Câu `14–26`, và nút `"Làm lại đề này"` trỏ đúng `/practice/academic-full-test-01?passage=2`. | Cả 2 kịch bản Single Passage, bộ lọc, bền vững F5 và điều hướng làm lại hoạt động chuẩn xác 100%. |
-| **TC-05** | E2E Playwright — Xử lý Lỗi API Giữ nháp, Khóa Dialog & Chống Double-Submit | (a) Intercept `POST /api/attempts` bằng `page.route` trả `500` ở lần gọi đầu tiên trên `/practice/ancient-obsidian-maritime-networks`: trả lời 3 câu, bấm nộp -> xác nhận -> hiện cảnh báo `submit-error-alert`, đáp án trên UI & nháp `localStorage` **vẫn còn nguyên**; gỡ route lỗi và bấm `"Thử nộp lại"` -> `201`, xóa nháp `localStorage`, điều hướng `/result/[attemptId]`; (b) Intercept làm chậm `POST /api/attempts` (`400ms`): bấm `submit-confirm-proceed` -> xác minh nút chuyển `"Đang chấm điểm..."` & `disabled`, nhấn `Escape` & click nền ngoài **không** đóng được `submit-confirm-dialog`, bấm tiếp không gửi request thứ 2 (chỉ có đúng **1** request `POST /api/attempts`). | Bảo toàn dữ liệu & nháp khi lỗi, khóa cứng dialog lúc đang chấm điểm, chống double-submit tuyệt đối. |
-| **TC-06** | E2E Playwright (`page.clock`) — Tự thu bài `00:00` & Khôi phục Lỗi `00:00` | (a) Dùng `page.clock` trên `/practice/ancient-obsidian-maritime-networks`: trả lời 2 câu (`Q1: C`, `Q10: neutron activation`), tua đồng hồ tới `00:00` -> khóa ngay input, gửi **đúng 1** `POST /api/attempts` (`submitReason: "expired"`), xóa nháp `localStorage`, điều hướng `/result/[attemptId]` hiển thị `result-expired-notice` và thời gian `20:00`; (b) Dùng `page.route` giả lập `POST /api/attempts` trả `500` khi chạm `00:00` -> `timer-expired-dialog` mở cứng (`Escape`/click ngoài không đóng), hiển thị `expired-submit-error` & giữ nháp `localStorage` -> gỡ lỗi và bấm `expired-retry-submit-btn` -> `201` -> xóa nháp -> `/result/[attemptId]`. | Tự thu bài `00:00` ổn định, đúng 1 request, khôi phục an toàn khi API lỗi. |
-| **TC-07** | E2E Playwright — `404` Kết quả Không tồn tại & Zero Answer Leakage | (a) Truy cập `/result/attempt-khong-ton-tai-xyz` -> trả HTTP `404`, giao diện lịch sự giữ `StudioHeader`/`StudioFooter` và link `"Quay lại Kho đề"` về `/`; (b) Quét HTML & network của `/practice/academic-full-test-01` xác nhận vẫn **Zero Answer Leakage** (`acceptedAnswers`, `explanation`, `evidenceQuote` = 0). | `404` chuẩn HTTP & UX, bảo mật phòng thi không hồi quy. |
-| **TC-08** | E2E Playwright (`1440x900` & `390x844`) — Responsive, Chuỗi dài & Thiết kế Thị giác | Nộp một bài có chứa chuỗi đáp án rất dài không khoảng trắng (VD 80 ký tự `"superlongunbrokenanswer..."` ở `Q10` + câu trả lời 100% đúng ở test khác để xác nhận không gắn nhãn yếu khi all 100%) -> mở `/result/[attemptId]` trên Desktop `1440x900` và Mobile `390x844`: kiểm tra `scrollWidth <= clientWidth` (`0px` tràn ngang), `tabular-nums`, không trùng `data-testid`, không hydration error. | `0px` tràn ngang trên cả Desktop & Mobile kể cả với chuỗi dài không khoảng trắng, không lỗi hydration. |
-| **TC-09** | Regression, Độc lập Thứ tự & Console Health | Chạy `npx tsc --noEmit`, `npm run build`, `npm test`, `npm run test:e2e` (đủ `sprint1..4.spec.ts`, kiểm chứng chạy đảo thứ tự `sprint4.spec.ts` rồi `sprint1.spec.ts` trên cùng `test.db` vẫn PASS); xác nhận `0` console error, `0` page error, `0` failed requests ngoài status chủ đích (`404`/`500` mock), và dọn sạch `prisma/dev.db` sau kiểm định `/browser` (`3` đề mẫu, `0` attempt thử nghiệm). | `0` lỗi TypeScript/Build, 100% test Sprint 1–4 PASS ở mọi thứ tự chạy, `dev.db` sạch sẽ. |
+| **TC-01** | Unit Test (`Vitest`) — `src/lib/evidence-locator.ts` & `exam-theme.ts` | Kiểm thử toàn diện trong `tests/unit/evidence-locator.test.ts`: (a) `locateEvidenceInParagraph` khớp chính xác `[startOffset, endOffset)` dù chênh lệch smart quotes `“”‘’`, en/em-dash `–—`, `\r\n\t\u00A0` và khoảng trắng kép, bất biến độ dài 1-1 khi lowercase fallback (kể cả ký tự `\u0130`), đồng thời `content.slice(start, end)` bảo toàn nguyên văn gốc; (b) `locateAllEvidenceInPassage` ưu tiên đúng `evidenceParagraphLabel`, fallback quét đoạn khác khi thiếu nhãn/lệch nhãn, và trả `found: false` an toàn không throw khi không khớp trích dẫn; (c) `buildEvidenceOverlaySegments` khi highlight cá nhân (`yellow`/`mint`/`rose`) cắt đầu, giữa, cuối hoặc bao trùm lên `evidenceQuote`, và khi 2 câu hỏi có `evidenceQuote` trùng nhau hoàn toàn hoặc giao cắt một phần: `segments.map(s => s.text).join("") === content` luôn đúng, mỗi `questionNumber` chỉ xuất hiện 1 lần trong `startingEvidenceQuestionNumbers`; (d) kiểm toán độ tương phản WCAG AA (`>= 4.5:1`) cho toàn bộ cặp màu `evidence` (`ink`/`bg`, `activeInk`/`activeBg`, `badgeInk`/`badgeBg`, `activeBadgeInk`/`activeBadgeBg`, `border`/`surfaceBg`) VÀ kiểm toán **`underline` trên `surfaceBg` lẫn trên cả 3 màu `highlights[color].bg`** trên cả 3 themes `light`, `warm`, `dark`. | 100% unit tests Vitest PASS (cùng toàn bộ unit tests Sprint 1–4). |
+| **TC-02** | Integration Test (`Vitest`) — `GET /api/attempts/[id]`, `POST /api/attempts`, Legacy `Attempt` & Zero Answer Leakage | Mở rộng `tests/integration/db-seed-and-api.test.ts` (trên `prisma/test.db`, dọn sạch `Attempt` sau khi chạy): (a) kiểm chứng `POST /api/attempts` (`201`) và `GET /api/attempts/[id]` (`200`) cho Full Test trả đủ `passages` (`3` Passages), `highlights`, và từng câu có `prompt`, `instruction`, `options`, `sharedOptions`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel`; (b) kiểm chứng cho `?passage=2` của Full Test chỉ trả `passages` có đúng 1 Passage (`passageNumber === 2`) và `13` câu `14..26` (không rò rỉ Passage 1/3); (c) giả lập bản ghi `Attempt` cũ định dạng Sprint 4 (`highlightsJson: "null"`, `flaggedJson: ""`, `gradedDetailsJson` chỉ có điểm số thô chưa có `explanation`/`evidenceQuote`/`prompt`) -> `getAttemptResultById` vẫn trả `highlights: []`, `flaggedQuestions: []`, `passages` và làm giàu đầy đủ `explanation`/`evidenceQuote` từ SQLite không `TypeError`; (d) kiểm chứng `GET /api/tests` và `GET /api/tests/[slug]` sau khi có `Attempt` `COMPLETED` vẫn 100% Zero Answer Leakage (`acceptedAnswers`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel` = 0). | Toàn bộ API integration tests PASS, `test.db` sạch `Attempt`. |
+| **TC-03** | E2E Playwright (`1440x900`) — Chuyển chế độ, Khóa khung `100dvh`, Cuộn độc lập & Tự cuộn Chiều thuận xuyên Passage | Mở `/practice/academic-full-test-01`, làm vài câu ở Passage 1 & Passage 2 -> nộp bài -> `/result/[attemptId]`: (a) mặc định mở `"Tổng quan Điểm số"`, `StudioFooter` hiển thị bình thường; bấm nút **"Xem dẫn chứng"** (`overview-view-evidence-27`) ngay trong bảng Tổng quan -> chuyển sang `"Giải thích & Dẫn chứng (2 cột)"` + đồng bộ URL `?view=review`, kiểm tra `document.querySelectorAll("main").length === 1`, `document.documentElement.scrollHeight <= document.documentElement.clientHeight`, `<footer />` ẩn, tự động kích hoạt tab `Passage 3` (`review-passage-tab-3`), cuộn mượt cột trái đưa `[Câu 27]` (`evidence-badge-27`) vào khung nhìn của `review-passage-scroll-container`; (b) kiểm chứng `review-passage-scroll-container` và `review-questions-scroll-container` cuộn độc lập với nhau, bấm `"Xem dẫn chứng"` của Câu `14` (Passage 2) và Câu `1` (Passage 1) -> chuyển Passage & cuộn chuẩn xác; (c) bấm lại `result-tab-overview` -> trở về Tổng quan, URL xóa `?view=review` và `StudioFooter` hiện lại bình thường. | Khung `100dvh` gọn sạch không 2 scrollbar, 1 `<main>`, chuyển chế độ & tự cuộn chiều thuận xuyên 3 Passages chính xác 100%. |
+| **TC-04** | E2E Playwright (`1440x900`) — Bảo toàn Highlight cá nhân, Chồng lớp Highlight + Evidence, HTML hợp lệ & Resizable Split | Trên `/practice/ancient-obsidian-maritime-networks`, bôi đen tô vàng (`yellow`) cụm từ cắt ngang biên đầu câu dẫn chứng Câu `1` trong Paragraph C (**`"kilometres wide. Crucially, these crossings took place"`** — giao với `"Crucially, these crossings took place millennia before the advent..."`) và tô xanh (`mint`) một cụm từ khác cắt giữa dẫn chứng -> nộp bài -> mở `"Giải thích & Dẫn chứng (2 cột)"`: (a) ghép text của các `[data-passage-segment="true"]` trong Paragraph C (loại trừ cây con `[data-evidence-badge]`) khớp **100%** nguyên văn gốc `paragraph.content`, phần highlight cá nhân (`data-highlight-color="yellow"`, `data-highlight-color="mint"`) hiển thị nguyên vẹn song song với lớp Dẫn chứng (`evidence-badge-1` là `<button>` sibling ngoài `<mark>` + gạch chân xanh lam); (b) kiểm tra không có `<button>` lồng trong `<button>` hay trong `<mark>`; (c) kéo thanh ngăn `review-resizer` thay đổi tỷ lệ 2 cột mượt mà, `scrollWidth <= clientWidth`. | Highlight cá nhân giữ nguyên, chồng lớp với Evidence rõ ràng không mất/lặp chữ, HTML hợp lệ, kéo giãn 2 cột trơn tru. |
+| **TC-05** | E2E Playwright (`1440x900`) — Bộ lọc Review, Empty State, Diễn giải `KEY — text` & Tự cuộn Chiều ngược | Trên `/result/[attemptId]` của `ancient-obsidian-maritime-networks` (và `academic-full-test-01?passage=2` cho `MCQ_MULTI` & `MATCHING_HEADINGS`): (a) kiểm tra đủ 4 bộ lọc Review (`review-filter-all`, `review-filter-incorrect`, `review-filter-unanswered`, `review-filter-flagged`), trường hợp bộ lọc rỗng hiển thị `review-filter-empty` kèm nút reset về `"Tất cả"`; mỗi thẻ câu hiển thị đầy đủ `review-explanation-N`, đáp án đối chiếu có kèm `KEY — text` (VD `MATCHING_HEADINGS` hiện đủ tiêu đề, `MCQ_MULTI` hiện `groupAcceptedAnswers`); (b) đang bật `"Chỉ câu sai"` (lúc này `#review-question-1` bị ẩn khỏi cột phải) -> bấm nút `[Câu 1]` (`evidence-badge-1`) trên cột Bài đọc bên trái -> bộ lọc tự động reset về `"Tất cả"` (`review-filter-all` `aria-pressed="true"`), `#review-question-1` xuất hiện và được cuộn mượt vào vùng nhìn thấy của `review-questions-scroll-container` kèm trạng thái nổi bật. | Bộ lọc, empty state, diễn giải đáp án đầy đủ; tự cuộn chiều ngược tự gỡ bộ lọc ẩn câu Đúng và định vị đúng `#review-question-N`. |
+| **TC-06** | E2E Playwright (`1440x900`) — Single Passage (`?passage=2`), Câu trùng Dẫn chứng & F5 Persistence trên `?view=review` | (a) Nộp bài `/practice/academic-full-test-01?passage=2` -> vào Review chỉ hiển thị duy nhất `Passage 2 (Câu 14–26)` (không lộ Passage 1/3); (b) kiểm tra cặp câu dùng chung `evidenceQuote` (`Q25` & `Q26` hoặc `Q19` & `Q24`) đều có `<button>` badge riêng (`evidence-badge-25`, `evidence-badge-26` không lồng nhau) và bấm từng badge cuộn đúng tới `#review-question-25` / `#review-question-26`; (c) khi đang ở `/result/[attemptId]?view=review`, bấm **`page.reload()` (`F5`)** -> trang mở thẳng chế độ `"Giải thích & Dẫn chứng (2 cột)"` (`result-tab-review` `aria-selected="true"`), giữ nguyên toàn bộ highlight cá nhân, `explanation` và tự cuộn dẫn chứng từ SQLite. | Cô lập đúng phạm vi `?passage=2`, tách biệt badge khi trùng trích dẫn, F5 trên `?view=review` bền vững 100%. |
+| **TC-07** | E2E Playwright (`390x844` Mobile) — Tab Bài đọc/Câu hỏi, Bảo toàn Cuộn, `0px` Tràn ngang & Tự cuộn Hai chiều | Mở `/result/[attemptId]` trên Mobile `390x844`: (a) ở tab Tổng quan, kiểm tra bảng/thẻ câu trả lời có nút `overview-view-evidence-N` không đè badge trạng thái và `scrollWidth <= clientWidth`; (b) chuyển sang `"Giải thích & Dẫn chứng (2 cột)"`: cuộn tab `"Câu hỏi"` xuống giữa, chuyển sang tab `"Bài đọc"`, cuộn bài đọc rồi quay lại `"Câu hỏi"` -> vị trí cuộn cũ được bảo toàn; (c) bấm `"Xem dẫn chứng"` ở một câu cuối bài -> tự động chuyển sang tab `"Bài đọc"` (`review-mobile-tab-passage` `aria-selected="true"`) và cuộn đưa `[Câu N]` vào tầm nhìn; (d) bấm `[Câu M]` trên tab `"Bài đọc"` -> tự động chuyển về tab `"Câu hỏi"` (`review-mobile-tab-questions` `aria-selected="true"`) và cuộn tới `#review-question-M`; (e) kiểm tra `scrollWidth <= clientWidth` (`0px` tràn ngang) trên cả 2 tab và `scrollHeight <= clientHeight` ở mức document. | Tự cuộn hai chiều & chuyển tab Mobile mượt mà, bảo toàn cuộn thủ công, `0px` tràn ngang. |
+| **TC-08** | E2E Playwright — 3 Themes (`light`/`warm`/`dark`), Cỡ chữ (`S..XL`), Bảo toàn Cuộn khi Đổi Style & Tính duy nhất DOM | Trong chế độ Review, cuộn bài đọc xuống giữa rồi chuyển lần lượt 3 themes (`light`, `warm`, `dark`) và đổi cỡ chữ (`S` -> `XL`): xác nhận thuộc tính `data-review-theme` / style thay đổi đúng, vị trí cuộn không bị reset về `0`, cỡ chữ đoạn văn tăng tương ứng, chuyển qua lại Tổng quan <-> Review không bao giờ trùng `data-testid` (`result-tab-overview` và mọi card/badge đều `toHaveCount(1)`), và tải lại giữ preference theme/cỡ chữ từ `localStorage`. | Giao diện 3 themes rõ ràng, không mất cuộn khi đổi style, không trùng `data-testid`. |
+| **TC-09** | E2E Playwright — Security & Zero Answer Leakage | Sau khi đã nộp nhiều `Attempt` `COMPLETED` (gồm cả `FULL_TEST` và `?passage=2`), kiểm tra `/practice/academic-full-test-01`, `GET /api/tests` và `GET /api/tests/academic-full-test-01` xác nhận 0 xuất hiện `acceptedAnswers`, `"explanation"`, `evidenceQuote`, `evidenceParagraphLabel`. | 100% Zero Answer Leakage trước khi nộp bài không hồi quy. |
+| **TC-10** | Regression, Shared Helper & Console Health | Chạy `npx tsc --noEmit`, `npm run build`, `npm test`, `npm run test:e2e` (đầy đủ `sprint1..5.spec.ts`, xác minh helper `clearTestDbAttempts()` dùng chung giúp chạy `sprint5.spec.ts` -> `sprint1.spec.ts` đều PASS); `0` console error, `0` page error, `0` failed network request ngoài status chủ đích; và dọn sạch `prisma/dev.db` sau kiểm định `/browser` (`3` đề mẫu, `0` attempt thử nghiệm). | `0` lỗi TypeScript/Build, 100% test Sprint 1–5 PASS ở mọi thứ tự chạy, `dev.db` sạch sẽ. |
 
 ---
 
@@ -256,7 +231,8 @@ model Attempt {
   - `Visual Design >= 8/10`
   - `Code Quality >= 8/10`
 - **Chữ ký đồng thuận:**
-  - `@generator`: [x] Đã cập nhật trọn vẹn **5 nhóm điểm phản biện** từ `@evaluator` vào bản Hợp đồng **Sprint 4 (`Status: DRAFT`)**, giữ nguyên không chạm vào `src/` hay `prisma/`, sẵn sàng nhận ký duyệt `APPROVED`.
-  - `@evaluator`: [x] Đã rà soát lần 2 toàn bộ `.harness/contract.md` cho **Sprint 4** (xác minh đầy đủ 5 nhóm điểm phản biện: cô lập bảng `Attempt` trên `test.db` & `dev.db`, nâng cấp có kiểm soát `TC-07` & gỡ placeholder Sprint 3, validation chéo `mode` <-> `passageNumber` & giới hạn payload, mutex chống race condition + khóa dialog khi `isSubmitting`, responsive chuỗi dài `390x844` & test cả Single Passage lẫn `?passage=2`) — Ký duyệt **`APPROVED`**.
+  - `@generator`: [x] Đã cập nhật trọn vẹn **6 nhóm điểm phản biện** từ `@evaluator` vào `.harness/contract.md` cho **Sprint 5 (`Status: DRAFT`)**, giữ nguyên không chạm vào `src/`, sẵn sàng nhận ký duyệt `APPROVED`.
+  - `@evaluator`: [x] Đã rà soát lần 2 và ký duyệt `APPROVED` cho `.harness/contract.md` của **Sprint 5** (đã xác minh đủ 6 nhóm điểm kỹ thuật, HTML/A11y, WCAG AA `>= 4.5:1` trên cả 3 themes, kiến trúc `StudioChrome` `100dvh`, đồng bộ `?view=review` & `TC-01..TC-10`).
+
 
 
