@@ -16,6 +16,7 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
   let getTestBySlug: typeof import("@/app/api/tests/[slug]/route").GET;
   let deleteTestBySlug: typeof import("@/app/api/tests/[slug]/route").DELETE;
   let submitAttempt: typeof import("@/app/api/attempts/route").POST;
+  let listAttempts: typeof import("@/app/api/attempts/route").GET;
   let getAttemptById: typeof import("@/app/api/attempts/[attemptId]/route").GET;
   let IELTS_READING_JSON_TEMPLATE: typeof import("@/lib/test-template").IELTS_READING_JSON_TEMPLATE;
 
@@ -40,7 +41,9 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
     ({ GET: getTestBySlug, DELETE: deleteTestBySlug } = await import(
       "@/app/api/tests/[slug]/route"
     ));
-    ({ POST: submitAttempt } = await import("@/app/api/attempts/route"));
+    ({ POST: submitAttempt, GET: listAttempts } = await import(
+      "@/app/api/attempts/route"
+    ));
     ({ GET: getAttemptById } = await import(
       "@/app/api/attempts/[attemptId]/route"
     ));
@@ -865,6 +868,341 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       ).text();
 
       for (const payloadText of [listText, detailText]) {
+        expect(payloadText).not.toContain("acceptedAnswers");
+        expect(payloadText).not.toContain("acceptedAnswersJson");
+        expect(payloadText).not.toContain('"explanation"');
+        expect(payloadText).not.toContain("evidenceQuote");
+        expect(payloadText).not.toContain("evidenceParagraphLabel");
+      }
+    } finally {
+      if (createdAttemptIds.length > 0) {
+        await prisma.attempt.deleteMany({
+          where: { id: { in: createdAttemptIds } },
+        });
+      }
+    }
+  });
+
+  it("TC-07 (Sprint 6): validates GET /api/attempts (200/400), aggregates analytics, selects single bestAttempt on /api/tests, recovers corrupt rows & preserves Zero Answer Leakage", async () => {
+    const createdAttemptIds: string[] = [];
+
+    try {
+      // 1. 0 attempts -> 200 empty state payload
+      const emptyRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts"),
+      );
+      expect(emptyRes.status).toBe(200);
+      const emptyJson = (await emptyRes.json()) as {
+        attempts: unknown[];
+        totalCompletedCount: number;
+        filteredCount: number;
+        analytics: {
+          averageBandScore: number | null;
+          highestBandScore: number | null;
+          cumulativeQuestionTypeStats: unknown[];
+        };
+      };
+      expect(emptyJson.attempts).toEqual([]);
+      expect(emptyJson.totalCompletedCount).toBe(0);
+      expect(emptyJson.filteredCount).toBe(0);
+      expect(emptyJson.analytics.averageBandScore).toBeNull();
+      expect(emptyJson.analytics.highestBandScore).toBeNull();
+      expect(emptyJson.analytics.cumulativeQuestionTypeStats).toEqual([]);
+
+      // 2. Invalid query params -> 400 { error, details }; whitespace-only q -> 200
+      for (const badQuery of [
+        "mode=INVALID",
+        "sort=random",
+        "mode=",
+        "sort=",
+        `q=${"x".repeat(201)}`,
+      ]) {
+        const badRes = await listAttempts(
+          new NextRequest(`http://localhost:3100/api/attempts?${badQuery}`),
+        );
+        expect(badRes.status).toBe(400);
+        const badBody = (await badRes.json()) as {
+          error?: string;
+          details?: unknown[];
+        };
+        expect(typeof badBody.error).toBe("string");
+        expect(Array.isArray(badBody.details)).toBe(true);
+      }
+
+      const wsRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts?q=%20%20%20"),
+      );
+      expect(wsRes.status).toBe(200);
+
+      // 3. Submit ?passage=2 on academic-full-test-01 (estimated Band higher than later full test)
+      const p2Res = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: 2,
+            submitReason: "manual",
+            timeSpentSeconds: 300,
+            answers: {
+              "14": "ii",
+              "15": "v",
+              "16": "vii",
+              "17": "i",
+              "18": "vi",
+              "19": "iv",
+              "20": "C",
+              "21": "A",
+              "22": "B",
+              "23": "A",
+              "24": "C",
+            },
+          }),
+        }),
+      );
+      expect(p2Res.status).toBe(201);
+      const p2Json = (await p2Res.json()) as {
+        attemptId: string;
+        result: { score: number; bandScore: number };
+      };
+      createdAttemptIds.push(p2Json.attemptId);
+
+      // Before any official FULL_TEST attempt exists, /api/tests picks ?passage=2 as bestAttempt
+      const testsBeforeFullRes = await getTests(
+        new NextRequest("http://localhost:3100/api/tests"),
+      );
+      expect(testsBeforeFullRes.status).toBe(200);
+      const testsBeforeFullJson = (await testsBeforeFullRes.json()) as {
+        tests: Array<{
+          slug: string;
+          completionStatus: string;
+          completedAttemptsCount: number;
+          bestScore: number | null;
+          bestScoreTotalQuestions: number | null;
+          bestBandScore: number | null;
+          bestBandIsEstimated: boolean;
+          bestAttemptPassageNumber: number | null;
+        }>;
+      };
+      const fullTestCardEst = testsBeforeFullJson.tests.find(
+        (t) => t.slug === "academic-full-test-01",
+      );
+      expect(fullTestCardEst?.completionStatus).toBe("COMPLETED");
+      expect(fullTestCardEst?.completedAttemptsCount).toBe(1);
+      expect(fullTestCardEst?.bestScore).toBe(p2Json.result.score);
+      expect(fullTestCardEst?.bestScoreTotalQuestions).toBe(13);
+      expect(fullTestCardEst?.bestBandScore).toBe(p2Json.result.bandScore);
+      expect(fullTestCardEst?.bestBandIsEstimated).toBe(true);
+      expect(fullTestCardEst?.bestAttemptPassageNumber).toBe(2);
+
+      // 4. Submit official FULL_TEST on academic-full-test-01 (lower Band than ?passage=2, MUST still be chosen!)
+      const fullRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "FULL_TEST",
+            passageNumber: null,
+            submitReason: "manual",
+            timeSpentSeconds: 600,
+            answers: { "1": "TRUE", "2": "FALSE" },
+          }),
+        }),
+      );
+      expect(fullRes.status).toBe(201);
+      const fullJson = (await fullRes.json()) as {
+        attemptId: string;
+        result: { score: number; bandScore: number };
+      };
+      createdAttemptIds.push(fullJson.attemptId);
+
+      // Submit standalone SINGLE_PASSAGE
+      const obsidianRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "ancient-obsidian-maritime-networks",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: null,
+            submitReason: "manual",
+            timeSpentSeconds: 180,
+            answers: { "1": "C", "10": "neutron activation" },
+          }),
+        }),
+      );
+      expect(obsidianRes.status).toBe(201);
+      const obsidianJson = (await obsidianRes.json()) as { attemptId: string };
+      createdAttemptIds.push(obsidianJson.attemptId);
+
+      // Verify /api/tests now prioritizes the official FULL_TEST attempt as single bestAttempt
+      const testsAfterFullRes = await getTests(
+        new NextRequest("http://localhost:3100/api/tests"),
+      );
+      const testsAfterFullJson =
+        (await testsAfterFullRes.json()) as typeof testsBeforeFullJson;
+      const fullTestCardOfficial = testsAfterFullJson.tests.find(
+        (t) => t.slug === "academic-full-test-01",
+      );
+      expect(fullTestCardOfficial?.completedAttemptsCount).toBe(2);
+      expect(fullTestCardOfficial?.bestScore).toBe(fullJson.result.score);
+      expect(fullTestCardOfficial?.bestScoreTotalQuestions).toBe(40);
+      expect(fullTestCardOfficial?.bestBandScore).toBe(
+        fullJson.result.bandScore,
+      );
+      expect(fullTestCardOfficial?.bestBandIsEstimated).toBe(false);
+      expect(fullTestCardOfficial?.bestAttemptPassageNumber).toBeNull();
+
+      // 5. Verify GET /api/attempts filtering, search, sort & lightweight zero-leakage payload
+      const allRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts"),
+      );
+      expect(allRes.status).toBe(200);
+      const allText = await allRes.text();
+      for (const forbidden of [
+        "paragraphsJson",
+        "acceptedAnswers",
+        '"explanation"',
+        "evidenceQuote",
+        "evidenceParagraphLabel",
+      ]) {
+        expect(allText).not.toContain(forbidden);
+      }
+      const allJson = JSON.parse(allText) as {
+        attempts: Array<{
+          attemptId: string;
+          attemptMode: string;
+          bandScore: number;
+          score: number;
+        }>;
+        analytics: {
+          totalCompletedCount: number;
+          fullTestCount: number;
+          singlePassageCount: number;
+          officialBandCount: number;
+          estimatedBandCount: number;
+          bandTrend: Array<{ attemptId: string }>;
+          cumulativeQuestionTypeStats: Array<{
+            questionType: string;
+            accuracyPercent: number;
+          }>;
+        };
+        totalCompletedCount: number;
+        filteredCount: number;
+      };
+      expect(allJson.totalCompletedCount).toBe(3);
+      expect(allJson.filteredCount).toBe(3);
+      expect(allJson.analytics.fullTestCount).toBe(1);
+      expect(allJson.analytics.singlePassageCount).toBe(2);
+      expect(allJson.analytics.officialBandCount).toBe(1);
+      expect(allJson.analytics.estimatedBandCount).toBe(2);
+      expect(allJson.analytics.bandTrend).toHaveLength(3);
+      expect(
+        allJson.analytics.cumulativeQuestionTypeStats.length,
+      ).toBeGreaterThan(0);
+
+      const fullOnlyRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts?mode=FULL_TEST"),
+      );
+      const fullOnlyJson = (await fullOnlyRes.json()) as typeof allJson;
+      expect(fullOnlyJson.filteredCount).toBe(1);
+      expect(fullOnlyJson.totalCompletedCount).toBe(3);
+      expect(fullOnlyJson.attempts[0].attemptId).toBe(fullJson.attemptId);
+
+      const searchObsidianRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts?q=Obsidian"),
+      );
+      const searchObsidianJson =
+        (await searchObsidianRes.json()) as typeof allJson;
+      expect(searchObsidianJson.filteredCount).toBe(1);
+      expect(searchObsidianJson.attempts[0].attemptId).toBe(
+        obsidianJson.attemptId,
+      );
+
+      const highestBandRes = await listAttempts(
+        new NextRequest(
+          "http://localhost:3100/api/attempts?sort=highest_band",
+        ),
+      );
+      const highestBandJson = (await highestBandRes.json()) as typeof allJson;
+      expect(highestBandJson.attempts[0].attemptId).toBe(p2Json.attemptId);
+
+      // 6. Legacy / corrupt SQLite row recovery (null score/bandScore/submittedAt, corrupt breakdown & questions)
+      const obsidianTest = await prisma.test.findUniqueOrThrow({
+        where: { slug: "ancient-obsidian-maritime-networks" },
+        select: { id: true },
+      });
+      const corruptRow = await prisma.attempt.create({
+        data: {
+          testId: obsidianTest.id,
+          mode: "SINGLE_PASSAGE",
+          passageNumber: null,
+          status: "COMPLETED",
+          submitReason: "MANUAL",
+          score: null,
+          totalQuestions: 13,
+          accuracyPercent: 0,
+          bandScore: null,
+          isEstimatedBand: true,
+          timeSpentSeconds: 60,
+          answersJson: "{}",
+          flaggedJson: "[]",
+          highlightsJson: "[]",
+          gradedDetailsJson: JSON.stringify({
+            questionTypeBreakdown: [null, { questionType: "UNKNOWN_TYPE" }],
+            questions: [
+              null,
+              { questionType: "BAD", status: "CORRECT" },
+              { questionType: "TFNG", status: "CORRECT" },
+              { questionType: "TFNG", status: "INCORRECT" },
+            ],
+          }),
+          submittedAt: null,
+        },
+        select: { id: true },
+      });
+      createdAttemptIds.push(corruptRow.id);
+
+      const corruptListRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts"),
+      );
+      expect(corruptListRes.status).toBe(200);
+      const corruptListJson = (await corruptListRes.json()) as {
+        attempts: Array<{
+          attemptId: string;
+          score: number;
+          bandScore: number;
+          questionTypeBreakdown: Array<{
+            questionType: string;
+            correctCount: number;
+            totalQuestions: number;
+          }>;
+        }>;
+      };
+      const recovered = corruptListJson.attempts.find(
+        (a) => a.attemptId === corruptRow.id,
+      );
+      expect(recovered).toBeDefined();
+      expect(recovered?.score).toBe(1);
+      expect(recovered?.bandScore).toBe(0);
+      expect(recovered?.questionTypeBreakdown).toHaveLength(1);
+      expect(recovered?.questionTypeBreakdown[0].questionType).toBe("TFNG");
+      expect(recovered?.questionTypeBreakdown[0].correctCount).toBe(1);
+      expect(recovered?.questionTypeBreakdown[0].totalQuestions).toBe(2);
+
+      // Final Zero Answer Leakage check on /api/tests & /api/tests/[slug]
+      const finalListText = await (
+        await getTests(new NextRequest("http://localhost:3100/api/tests"))
+      ).text();
+      const finalDetailText = await (
+        await getTestBySlug(
+          new Request("http://localhost:3100/api/tests/academic-full-test-01"),
+          { params: Promise.resolve({ slug: "academic-full-test-01" }) },
+        )
+      ).text();
+      for (const payloadText of [finalListText, finalDetailText]) {
         expect(payloadText).not.toContain("acceptedAnswers");
         expect(payloadText).not.toContain("acceptedAnswersJson");
         expect(payloadText).not.toContain('"explanation"');

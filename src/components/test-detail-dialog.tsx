@@ -108,11 +108,22 @@ export function TestDetailDialog({ test, onClose }: TestDetailDialogProps) {
                   variant={
                     test.completionStatus === "COMPLETED" ? "emerald" : "neutral"
                   }
+                  className="tabular-nums"
                 >
                   {test.completionStatus === "COMPLETED"
                     ? `Đã làm${test.bestBandScore !== null ? ` · Band ${test.bestBandScore.toFixed(1)}` : ""}`
                     : "Chưa làm"}
                 </Badge>
+                {test.completionStatus === "COMPLETED" &&
+                test.mode === "FULL_TEST" &&
+                test.bestBandIsEstimated ? (
+                  <Badge variant="amber" className="tabular-nums">
+                    Ước lượng
+                    {test.bestAttemptPassageNumber !== null
+                      ? ` P${test.bestAttemptPassageNumber}`
+                      : ""}
+                  </Badge>
+                ) : null}
               </div>
               <h2
                 id={headingId}
@@ -130,6 +141,15 @@ export function TestDetailDialog({ test, onClose }: TestDetailDialogProps) {
                   {formatDurationMinutes(test.durationSeconds)}
                 </span>
                 <span>Nguồn: {test.source}</span>
+                {test.completionStatus === "COMPLETED" ? (
+                  <span className="font-semibold text-[#136F46]">
+                    {test.completedAttemptsCount} lần làm
+                    {test.bestScore !== null &&
+                    test.bestScoreTotalQuestions !== null
+                      ? ` · Cao nhất ${test.bestScore}/${test.bestScoreTotalQuestions} câu`
+                      : ""}
+                  </span>
+                ) : null}
               </div>
             </div>
 

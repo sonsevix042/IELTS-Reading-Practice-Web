@@ -194,13 +194,13 @@ export function ReviewQuestionsPane({
           backgroundColor: themeTokens.cardBg,
           borderColor: themeTokens.border,
         }}
-        className="shrink-0 border-b px-3 py-2 sm:px-4 sm:py-2.5"
+        className="shrink-0 border-b px-2.5 py-1.5 sm:px-4 sm:py-2.5"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
           <div
             role="group"
             aria-label="Lọc danh sách câu hỏi giải thích"
-            className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-1 sm:gap-1.5"
           >
             {filterOptions.map((opt) => {
               const active = activeFilter === opt.key;
@@ -224,7 +224,7 @@ export function ReviewQuestionsPane({
                           color: themeTokens.inkMuted,
                         }
                   }
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer tabular-nums sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-1.5 text-[11px] font-semibold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer tabular-nums sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
                 >
                   <span>{opt.label}</span>
                   <span

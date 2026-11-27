@@ -1,16 +1,25 @@
 import { z } from "zod";
 import { getInitialDurationSeconds } from "./exam-timer";
 import {
+  computeAccuracyPercent,
   gradeTestAttempt,
   type GradeablePassage,
 } from "./grader";
+import {
+  computeHistoryAnalytics,
+  filterAndSortHistoryAttempts,
+} from "./history-analytics";
 import { HIGHLIGHT_COLORS } from "./highlight-engine";
 import {
+  HISTORY_SORT_OPTIONS,
+  QUESTION_TYPE_META,
   TEST_MODES,
   type AttemptHighlightItem,
   type AttemptResultDTO,
   type GradedQuestionDetail,
   type GroupBody,
+  type HistoryAttemptSummaryDTO,
+  type HistoryAttemptsResponseDTO,
   type OptionItem,
   type PassageBreakdownItem,
   type PassageParagraph,
@@ -933,5 +942,274 @@ export async function getAttemptResultById(
     questionTypeBreakdown,
     flaggedQuestions: reviewData.flaggedQuestions,
     highlights: reviewData.highlights,
+  };
+}
+
+export const listAttemptsQuerySchema = z.object({
+  mode: z.enum(["ALL", ...TEST_MODES], {
+    error: "Tham số mode chỉ chấp nhận ALL, SINGLE_PASSAGE hoặc FULL_TEST.",
+  }),
+  q: z
+    .string()
+    .trim()
+    .max(200, "Từ khóa tìm kiếm tối đa 200 ký tự.")
+    .optional()
+    .default(""),
+  sort: z.enum(HISTORY_SORT_OPTIONS, {
+    error:
+      "Tham số sort chỉ chấp nhận newest, oldest, highest_band hoặc highest_score.",
+  }),
+});
+
+export type ListAttemptsQuery = z.infer<typeof listAttemptsQuerySchema>;
+
+export function parseListAttemptsSearchParams(
+  searchParams: URLSearchParams,
+):
+  | { ok: true; query: ListAttemptsQuery }
+  | { ok: false; errors: ValidationIssue[] } {
+  const raw = {
+    mode: searchParams.get("mode") ?? "ALL",
+    q: searchParams.get("q") ?? "",
+    sort: searchParams.get("sort") ?? "newest",
+  };
+
+  const parsed = listAttemptsQuerySchema.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      errors: formatZodIssues(parsed.error.issues),
+    };
+  }
+
+  return { ok: true, query: parsed.data };
+}
+
+const VALID_GRADING_STATUSES = new Set(["CORRECT", "INCORRECT", "UNANSWERED"]);
+
+function extractQuestionTypeBreakdownFromSnapshot(
+  snapshot: Record<string, unknown>,
+): { breakdown: QuestionTypeBreakdownItem[]; derivedCorrectCount: number } {
+  const breakdown: QuestionTypeBreakdownItem[] = [];
+
+  if (Array.isArray(snapshot.questionTypeBreakdown)) {
+    for (const rawItem of snapshot.questionTypeBreakdown) {
+      if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
+        continue;
+      }
+      const item = rawItem as Partial<QuestionTypeBreakdownItem>;
+      if (
+        typeof item.questionType !== "string" ||
+        !(item.questionType in QUESTION_TYPE_META)
+      ) {
+        continue;
+      }
+
+      const qt = item.questionType as QuestionTypeValue;
+      const meta = QUESTION_TYPE_META[qt];
+      const totalQuestions =
+        typeof item.totalQuestions === "number" &&
+        Number.isFinite(item.totalQuestions) &&
+        item.totalQuestions > 0
+          ? Math.trunc(item.totalQuestions)
+          : 0;
+      if (totalQuestions <= 0) {
+        continue;
+      }
+
+      const correctCount =
+        typeof item.correctCount === "number" &&
+        Number.isFinite(item.correctCount) &&
+        item.correctCount >= 0
+          ? Math.min(totalQuestions, Math.trunc(item.correctCount))
+          : 0;
+      const incorrectCount =
+        typeof item.incorrectCount === "number" &&
+        Number.isFinite(item.incorrectCount) &&
+        item.incorrectCount >= 0
+          ? Math.min(
+              totalQuestions - correctCount,
+              Math.trunc(item.incorrectCount),
+            )
+          : 0;
+      const unansweredCount =
+        typeof item.unansweredCount === "number" &&
+        Number.isFinite(item.unansweredCount) &&
+        item.unansweredCount >= 0
+          ? Math.min(
+              totalQuestions - correctCount - incorrectCount,
+              Math.trunc(item.unansweredCount),
+            )
+          : Math.max(0, totalQuestions - correctCount - incorrectCount);
+
+      breakdown.push({
+        questionType: qt,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        categoryVi: meta.categoryVi,
+        totalQuestions,
+        correctCount,
+        incorrectCount,
+        unansweredCount,
+        accuracyPercent: computeAccuracyPercent(correctCount, totalQuestions),
+      });
+    }
+  }
+
+  let derivedCorrectCount = 0;
+  if (Array.isArray(snapshot.questions)) {
+    const buckets = new Map<
+      QuestionTypeValue,
+      { total: number; correct: number; incorrect: number; unanswered: number }
+    >();
+
+    for (const rawQ of snapshot.questions) {
+      if (!rawQ || typeof rawQ !== "object" || Array.isArray(rawQ)) {
+        continue;
+      }
+      const q = rawQ as Partial<GradedQuestionDetail>;
+      if (
+        typeof q.questionType !== "string" ||
+        !(q.questionType in QUESTION_TYPE_META) ||
+        typeof q.status !== "string" ||
+        !VALID_GRADING_STATUSES.has(q.status)
+      ) {
+        continue;
+      }
+
+      const qt = q.questionType as QuestionTypeValue;
+      let bucket = buckets.get(qt);
+      if (!bucket) {
+        bucket = { total: 0, correct: 0, incorrect: 0, unanswered: 0 };
+        buckets.set(qt, bucket);
+      }
+
+      bucket.total += 1;
+      if (q.status === "CORRECT") {
+        bucket.correct += 1;
+        derivedCorrectCount += 1;
+      } else if (q.status === "INCORRECT") {
+        bucket.incorrect += 1;
+      } else {
+        bucket.unanswered += 1;
+      }
+    }
+
+    if (breakdown.length === 0 && buckets.size > 0) {
+      for (const [qt, bucket] of buckets.entries()) {
+        const meta = QUESTION_TYPE_META[qt];
+        breakdown.push({
+          questionType: qt,
+          label: meta.label,
+          shortLabel: meta.shortLabel,
+          categoryVi: meta.categoryVi,
+          totalQuestions: bucket.total,
+          correctCount: bucket.correct,
+          incorrectCount: bucket.incorrect,
+          unansweredCount: bucket.unanswered,
+          accuracyPercent: computeAccuracyPercent(bucket.correct, bucket.total),
+        });
+      }
+    }
+  }
+
+  return { breakdown, derivedCorrectCount };
+}
+
+export async function listHistoryAttemptsFromDb(
+  query: ListAttemptsQuery,
+): Promise<HistoryAttemptsResponseDTO> {
+  const records = await prisma.attempt.findMany({
+    where: { status: "COMPLETED" },
+    orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+    select: {
+      id: true,
+      testId: true,
+      mode: true,
+      passageNumber: true,
+      submitReason: true,
+      score: true,
+      totalQuestions: true,
+      accuracyPercent: true,
+      bandScore: true,
+      isEstimatedBand: true,
+      timeSpentSeconds: true,
+      gradedDetailsJson: true,
+      startedAt: true,
+      submittedAt: true,
+      test: {
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          source: true,
+          topic: true,
+          mode: true,
+        },
+      },
+    },
+  });
+
+  const allMapped: HistoryAttemptSummaryDTO[] = records.map((record) => {
+    const snapshot = safeJsonObject(record.gradedDetailsJson);
+    const { breakdown, derivedCorrectCount } =
+      extractQuestionTypeBreakdownFromSnapshot(snapshot);
+
+    const safeSubmittedDate = record.submittedAt ?? record.startedAt;
+    const safeScore =
+      typeof record.score === "number" && Number.isFinite(record.score)
+        ? record.score
+        : derivedCorrectCount;
+    const safeTotalQuestions =
+      typeof record.totalQuestions === "number" &&
+      Number.isFinite(record.totalQuestions) &&
+      record.totalQuestions > 0
+        ? record.totalQuestions
+        : 0;
+    const safeAccuracy = Number.isFinite(record.accuracyPercent)
+      ? record.accuracyPercent
+      : computeAccuracyPercent(safeScore, safeTotalQuestions);
+    const safeBandScore =
+      typeof record.bandScore === "number" && Number.isFinite(record.bandScore)
+        ? record.bandScore
+        : 0;
+    const safeTimeSpent =
+      typeof record.timeSpentSeconds === "number" &&
+      Number.isFinite(record.timeSpentSeconds) &&
+      record.timeSpentSeconds >= 0
+        ? record.timeSpentSeconds
+        : 0;
+
+    return {
+      attemptId: record.id,
+      testId: record.test.id,
+      testSlug: record.test.slug,
+      testTitle: record.test.title,
+      testSource: record.test.source,
+      testTopic: record.test.topic,
+      testMode: record.test.mode as TestModeValue,
+      attemptMode: record.mode as TestModeValue,
+      passageNumber: record.passageNumber,
+      submitReason: record.submitReason as SubmitReasonValue,
+      score: safeScore,
+      totalQuestions: safeTotalQuestions,
+      accuracyPercent: safeAccuracy,
+      bandScore: safeBandScore,
+      isEstimatedBand: record.isEstimatedBand,
+      timeSpentSeconds: safeTimeSpent,
+      submittedAt: safeSubmittedDate.toISOString(),
+      submittedAtFormatted: formatSubmittedAtVi(safeSubmittedDate),
+      questionTypeBreakdown: breakdown,
+    };
+  });
+
+  const analytics = computeHistoryAnalytics(allMapped);
+  const attempts = filterAndSortHistoryAttempts(allMapped, query);
+
+  return {
+    attempts,
+    analytics,
+    totalCompletedCount: allMapped.length,
+    filteredCount: attempts.length,
   };
 }

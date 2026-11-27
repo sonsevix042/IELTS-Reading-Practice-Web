@@ -165,8 +165,8 @@ export function ResultOverviewClient({
 
   const retryHref =
     result.testMode === "FULL_TEST" && result.passageNumber !== null
-      ? `/practice/${result.testSlug}?passage=${result.passageNumber}`
-      : `/practice/${result.testSlug}`;
+      ? `/practice/${result.testSlug}?passage=${result.passageNumber}&retake=1`
+      : `/practice/${result.testSlug}?retake=1`;
 
   const modeLabel =
     result.testMode === "FULL_TEST" && result.passageNumber !== null

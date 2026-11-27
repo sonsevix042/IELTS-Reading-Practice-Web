@@ -1,8 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createAndGradeAttempt } from "@/lib/attempt-service";
+import {
+  createAndGradeAttempt,
+  listHistoryAttemptsFromDb,
+  parseListAttemptsSearchParams,
+} from "@/lib/attempt-service";
 import { MAX_ATTEMPT_PAYLOAD_BYTES } from "@/lib/ielts-types";
 
 export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  const parsed = parseListAttemptsSearchParams(request.nextUrl.searchParams);
+  if (!parsed.ok) {
+    return NextResponse.json(
+      {
+        error: "Tham số truy vấn lịch sử không hợp lệ.",
+        details: parsed.errors,
+      },
+      { status: 400 },
+    );
+  }
+
+  const data = await listHistoryAttemptsFromDb(parsed.query);
+  return NextResponse.json(data, { status: 200 });
+}
 
 export async function POST(request: NextRequest) {
   const contentLengthHeader = request.headers.get("content-length");

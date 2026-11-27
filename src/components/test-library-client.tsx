@@ -408,11 +408,13 @@ export function TestLibraryClient({
                         {isFull ? "Full Test" : "Passage lẻ"}
                       </Badge>
                       <Badge
+                        data-testid={`test-status-badge-${test.slug}`}
                         variant={
                           test.completionStatus === "COMPLETED"
                             ? "emerald"
                             : "neutral"
                         }
+                        className="tabular-nums"
                       >
                         {test.completionStatus === "COMPLETED"
                           ? `Đã làm${
@@ -480,6 +482,47 @@ export function TestLibraryClient({
                         ) : null}
                       </div>
                     </div>
+
+                    {test.completionStatus === "COMPLETED" ? (
+                      <div
+                        data-testid={`test-completion-summary-${test.slug}`}
+                        className="rounded-xl border border-[#B7DFCC] bg-[#ECF8F1]/60 px-3 py-2.5 text-xs text-[#1A2230] tabular-nums"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="font-semibold text-[#136F46]">
+                            {test.completedAttemptsCount} lần làm
+                          </span>
+                          {test.mode === "FULL_TEST" &&
+                          test.bestBandIsEstimated ? (
+                            <span className="rounded bg-[#FEF6E6] px-1.5 py-0.5 text-[11px] font-semibold text-[#9A5B0B]">
+                              Ước lượng
+                              {test.bestAttemptPassageNumber !== null
+                                ? ` P${test.bestAttemptPassageNumber}`
+                                : ""}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[#374151]">
+                          <span>
+                            Điểm cao nhất:{" "}
+                            <strong className="font-bold text-[#1A2230]">
+                              {test.bestScore !== null &&
+                              test.bestScoreTotalQuestions !== null
+                                ? `${test.bestScore}/${test.bestScoreTotalQuestions} câu`
+                                : "—"}
+                            </strong>
+                            {test.bestAccuracyPercent !== null
+                              ? ` (${test.bestAccuracyPercent.toFixed(1)}%)`
+                              : ""}
+                          </span>
+                          {test.bestBandScore !== null ? (
+                            <span className="font-bold text-[#0F5C5C]">
+                              Band {test.bestBandScore.toFixed(1)}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : null}
                   </CardContent>
 
                   <CardFooter className="flex-wrap gap-2">

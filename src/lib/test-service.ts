@@ -102,13 +102,40 @@ export async function listTestsFromDb(
       attempts: {
         where: { status: "COMPLETED" },
         select: {
+          mode: true,
+          passageNumber: true,
           score: true,
           totalQuestions: true,
+          accuracyPercent: true,
           bandScore: true,
+          isEstimatedBand: true,
+          submittedAt: true,
+          startedAt: true,
         },
       },
     },
   });
+
+  const compareBestAttempts = (
+    a: (typeof allRecords)[number]["attempts"][number],
+    b: (typeof allRecords)[number]["attempts"][number],
+  ): number => {
+    const aBand = typeof a.bandScore === "number" && Number.isFinite(a.bandScore) ? a.bandScore : -1;
+    const bBand = typeof b.bandScore === "number" && Number.isFinite(b.bandScore) ? b.bandScore : -1;
+    if (bBand !== aBand) return bBand - aBand;
+
+    const aAcc = Number.isFinite(a.accuracyPercent) ? a.accuracyPercent : -1;
+    const bAcc = Number.isFinite(b.accuracyPercent) ? b.accuracyPercent : -1;
+    if (bAcc !== aAcc) return bAcc - aAcc;
+
+    const aScore = typeof a.score === "number" && Number.isFinite(a.score) ? a.score : -1;
+    const bScore = typeof b.score === "number" && Number.isFinite(b.score) ? b.score : -1;
+    if (bScore !== aScore) return bScore - aScore;
+
+    const aMs = (a.submittedAt ?? a.startedAt).getTime();
+    const bMs = (b.submittedAt ?? b.startedAt).getTime();
+    return bMs - aMs;
+  };
 
   const topicsSet = new Set<string>();
   const allMapped: TestSummaryDTO[] = allRecords.map((record) => {
@@ -145,23 +172,55 @@ export async function listTestsFromDb(
     });
 
     const completedAttempts = record.attempts;
+    const completedAttemptsCount = completedAttempts.length;
     const completionStatus =
-      completedAttempts.length > 0 ? "COMPLETED" : "NOT_STARTED";
+      completedAttemptsCount > 0 ? "COMPLETED" : "NOT_STARTED";
 
-    let bestScore: number | null = null;
-    let bestBandScore: number | null = null;
-    for (const att of completedAttempts) {
-      if (typeof att.score === "number") {
-        bestScore =
-          bestScore === null ? att.score : Math.max(bestScore, att.score);
-      }
-      if (typeof att.bandScore === "number") {
-        bestBandScore =
-          bestBandScore === null
-            ? att.bandScore
-            : Math.max(bestBandScore, att.bandScore);
+    const officialFullAttempts =
+      record.mode === "FULL_TEST"
+        ? completedAttempts.filter(
+            (att) => att.mode === "FULL_TEST" && !att.isEstimatedBand,
+          )
+        : [];
+    const candidatePool =
+      officialFullAttempts.length > 0 ? officialFullAttempts : completedAttempts;
+
+    let bestAttempt: (typeof completedAttempts)[number] | null = null;
+    for (const att of candidatePool) {
+      if (!bestAttempt || compareBestAttempts(att, bestAttempt) < 0) {
+        bestAttempt = att;
       }
     }
+
+    const bestScore =
+      bestAttempt &&
+      typeof bestAttempt.score === "number" &&
+      Number.isFinite(bestAttempt.score)
+        ? bestAttempt.score
+        : null;
+    const bestScoreTotalQuestions =
+      bestAttempt &&
+      typeof bestAttempt.totalQuestions === "number" &&
+      Number.isFinite(bestAttempt.totalQuestions) &&
+      bestAttempt.totalQuestions > 0
+        ? bestAttempt.totalQuestions
+        : null;
+    const bestAccuracyPercent =
+      bestAttempt && Number.isFinite(bestAttempt.accuracyPercent)
+        ? bestAttempt.accuracyPercent
+        : null;
+    const bestBandScore =
+      bestAttempt &&
+      typeof bestAttempt.bandScore === "number" &&
+      Number.isFinite(bestAttempt.bandScore)
+        ? bestAttempt.bandScore
+        : null;
+    const bestBandIsEstimated = bestAttempt
+      ? Boolean(bestAttempt.isEstimatedBand)
+      : false;
+    const bestAttemptPassageNumber = bestAttempt
+      ? (bestAttempt.passageNumber ?? null)
+      : null;
 
     return {
       id: record.id,
@@ -177,8 +236,13 @@ export async function listTestsFromDb(
       passageCount: passages.length,
       questionTypes: Array.from(testQuestionTypes),
       completionStatus,
+      completedAttemptsCount,
       bestScore,
+      bestScoreTotalQuestions,
+      bestAccuracyPercent,
       bestBandScore,
+      bestBandIsEstimated,
+      bestAttemptPassageNumber,
       createdAt: record.createdAt.toISOString(),
       passages,
     };

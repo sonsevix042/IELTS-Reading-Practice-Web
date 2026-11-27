@@ -406,9 +406,12 @@ export function ReviewSplitWorkspace({
 
     if (!markEl) return;
 
+    const isTallMark =
+      markEl.getBoundingClientRect().height > container.clientHeight - 16;
+
     markEl.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
-      block: "center",
+      block: isTallMark ? "start" : "center",
     });
   }, [
     pendingEvidenceScroll,
@@ -430,12 +433,17 @@ export function ReviewSplitWorkspace({
       return;
     }
 
+    const container = questionsScrollRef.current;
     pendingQuestionScrollRef.current = null;
     setPendingQuestionScroll(null);
 
+    const isTallTarget =
+      container !== null &&
+      targetEl.getBoundingClientRect().height > container.clientHeight - 16;
+
     targetEl.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
-      block: "center",
+      block: isTallTarget ? "start" : "center",
     });
   }, [pendingQuestionScroll, reviewFilter, reviewMobileTab, isDesktop]);
 
@@ -702,7 +710,7 @@ export function ReviewSplitWorkspace({
                   : { color: themeTokens.inkMuted }
               }
               className={cn(
-                "relative inline-flex h-11 items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer",
+                "relative inline-flex h-10 items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer sm:h-11",
                 reviewMobileTab === "passage" &&
                   "after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current",
               )}
@@ -727,7 +735,7 @@ export function ReviewSplitWorkspace({
                   : { color: themeTokens.inkMuted }
               }
               className={cn(
-                "relative inline-flex h-11 items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer",
+                "relative inline-flex h-10 items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer sm:h-11",
                 reviewMobileTab === "questions" &&
                   "after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-current",
               )}

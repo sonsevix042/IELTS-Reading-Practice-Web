@@ -181,8 +181,13 @@ export interface TestSummaryDTO {
   passageCount: number;
   questionTypes: QuestionTypeValue[];
   completionStatus: "NOT_STARTED" | "COMPLETED";
+  completedAttemptsCount: number;
   bestScore: number | null;
+  bestScoreTotalQuestions: number | null;
+  bestAccuracyPercent: number | null;
   bestBandScore: number | null;
+  bestBandIsEstimated: boolean;
+  bestAttemptPassageNumber: number | null;
   createdAt: string;
   passages: PassageSummaryDTO[];
 }
@@ -443,4 +448,79 @@ export interface ImportPreviewDTO {
   passages: ImportPreviewPassageDTO[];
   slugConflict?: boolean;
   suggestedSlug?: string;
+}
+
+export const HISTORY_SORT_OPTIONS = [
+  "newest",
+  "oldest",
+  "highest_band",
+  "highest_score",
+] as const;
+export type HistorySortOption = (typeof HISTORY_SORT_OPTIONS)[number];
+
+export interface HistoryAttemptSummaryDTO {
+  attemptId: string;
+  testId: string;
+  testSlug: string;
+  testTitle: string;
+  testSource: string;
+  testTopic: string;
+  testMode: TestModeValue;
+  attemptMode: TestModeValue;
+  passageNumber: number | null;
+  submitReason: SubmitReasonValue;
+  score: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  bandScore: number;
+  isEstimatedBand: boolean;
+  timeSpentSeconds: number;
+  submittedAt: string;
+  submittedAtFormatted: string;
+  questionTypeBreakdown: QuestionTypeBreakdownItem[];
+}
+
+export interface BandTrendPointDTO {
+  attemptId: string;
+  index: number;
+  testSlug: string;
+  testTitle: string;
+  attemptMode: TestModeValue;
+  passageNumber: number | null;
+  bandScore: number;
+  isEstimatedBand: boolean;
+  score: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  submittedAt: string;
+  submittedAtFormatted: string;
+}
+
+export interface CumulativeQuestionTypeStatDTO extends QuestionTypeBreakdownItem {
+  attemptsCount: number;
+  isWeakest: boolean;
+  needsImprovement: boolean;
+}
+
+export interface HistoryAnalyticsDTO {
+  totalCompletedCount: number;
+  fullTestCount: number;
+  singlePassageCount: number;
+  officialBandCount: number;
+  estimatedBandCount: number;
+  averageBandScore: number | null;
+  highestBandScore: number | null;
+  highestOfficialBandScore: number | null;
+  averageAccuracyPercent: number | null;
+  weakestAccuracy: number | null;
+  weakestQuestionTypes: QuestionTypeValue[];
+  bandTrend: BandTrendPointDTO[];
+  cumulativeQuestionTypeStats: CumulativeQuestionTypeStatDTO[];
+}
+
+export interface HistoryAttemptsResponseDTO {
+  attempts: HistoryAttemptSummaryDTO[];
+  analytics: HistoryAnalyticsDTO;
+  totalCompletedCount: number;
+  filteredCount: number;
 }

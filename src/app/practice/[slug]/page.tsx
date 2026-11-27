@@ -8,7 +8,10 @@ export const dynamic = "force-dynamic";
 
 interface PracticePageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ passage?: string | string[] }>;
+  searchParams: Promise<{
+    passage?: string | string[];
+    retake?: string | string[];
+  }>;
 }
 
 export async function generateMetadata({
@@ -44,11 +47,18 @@ export default async function PracticeExamPage({
     test.passages.length,
   );
 
+  const rawRetake = Array.isArray(resolvedSearchParams.retake)
+    ? resolvedSearchParams.retake[0]
+    : resolvedSearchParams.retake;
+  const isRetake = rawRetake === "1" || rawRetake === "true";
+
   return (
     <PracticeWorkspace
+      key={`${test.slug}:${selectedPassageNumber ?? "full"}:${isRetake ? "retake" : "normal"}`}
       test={test}
       selectedPassageNumber={selectedPassageNumber}
       warning={warning}
+      isRetake={isRetake}
     />
   );
 }

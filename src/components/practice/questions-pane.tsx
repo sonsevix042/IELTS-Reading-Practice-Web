@@ -32,6 +32,7 @@ interface QuestionsPaneProps {
   flaggedQuestions: ReadonlySet<number>;
   answers: Record<number, string>;
   isSubmitted: boolean;
+  isReady?: boolean;
   onAnswerChange: (questionNumber: number, value: string) => void;
   onToggleMcqMulti: (group: SafeQuestionGroupDTO, optionKey: string) => void;
   onToggleFlag: (questionNumber: number) => void;
@@ -63,6 +64,7 @@ function renderInlineWithSlots(
   group: SafeQuestionGroupDTO,
   answers: Record<number, string>,
   activeQuestionNumber: number,
+  controlsDisabled: boolean,
   isSubmitted: boolean,
   themeTokens: ExamThemeTokens,
   onSelectQuestion: (questionNumber: number) => void,
@@ -133,7 +135,7 @@ function renderInlineWithSlots(
           <select
             data-testid={`slot-select-${qNum}`}
             aria-label={`Đáp án câu ${qNum}`}
-            disabled={isSubmitted}
+            disabled={controlsDisabled}
             value={currentValue}
             onFocus={() => onSelectQuestion(qNum)}
             onChange={(e) => {
@@ -141,7 +143,10 @@ function renderInlineWithSlots(
               onAnswerChange(qNum, e.target.value);
             }}
             style={getInputColors(themeTokens, { active: isActive })}
-            className="min-w-0 max-w-[160px] truncate rounded-md border px-2 py-1 text-xs font-semibold sm:max-w-[230px] disabled:cursor-not-allowed disabled:opacity-75"
+            className={cn(
+              "min-w-0 max-w-[160px] truncate rounded-md border px-2 py-1 text-xs font-semibold sm:max-w-[230px]",
+              isSubmitted && "cursor-not-allowed opacity-75",
+            )}
           >
             <option
               value=""
@@ -170,7 +175,7 @@ function renderInlineWithSlots(
             type="text"
             data-testid={`slot-input-${qNum}`}
             aria-label={`Đáp án câu ${qNum}`}
-            disabled={isSubmitted}
+            disabled={controlsDisabled}
             value={currentValue}
             placeholder={`Câu ${qNum}...`}
             onFocus={() => onSelectQuestion(qNum)}
@@ -179,7 +184,10 @@ function renderInlineWithSlots(
               onAnswerChange(qNum, e.target.value);
             }}
             style={getInputColors(themeTokens, { active: isActive, exceeded })}
-            className="min-w-[100px] w-32 max-w-full rounded-md border px-2 py-1 text-xs font-medium sm:w-44 sm:text-sm disabled:cursor-not-allowed disabled:opacity-75"
+            className={cn(
+              "min-w-[100px] w-32 max-w-full rounded-md border px-2 py-1 text-xs font-medium sm:w-44 sm:text-sm",
+              isSubmitted && "cursor-not-allowed opacity-75",
+            )}
           />
         )}
       </span>
@@ -192,6 +200,7 @@ function renderGroupBody(
   group: SafeQuestionGroupDTO,
   answers: Record<number, string>,
   activeQuestionNumber: number,
+  controlsDisabled: boolean,
   isSubmitted: boolean,
   themeTokens: ExamThemeTokens,
   onSelectQuestion: (questionNumber: number) => void,
@@ -226,6 +235,7 @@ function renderGroupBody(
                 group,
                 answers,
                 activeQuestionNumber,
+                controlsDisabled,
                 isSubmitted,
                 themeTokens,
                 onSelectQuestion,
@@ -295,6 +305,7 @@ function renderGroupBody(
                         group,
                         answers,
                         activeQuestionNumber,
+                        controlsDisabled,
                         isSubmitted,
                         themeTokens,
                         onSelectQuestion,
@@ -347,6 +358,7 @@ function renderPromptContent(
   currentValue: string,
   isActive: boolean,
   exceeded: boolean,
+  controlsDisabled: boolean,
   isSubmitted: boolean,
   themeTokens: ExamThemeTokens,
   onSelectQuestion: (questionNumber: number) => void,
@@ -376,7 +388,7 @@ function renderPromptContent(
         type="text"
         data-testid={`question-input-${q.questionNumber}`}
         aria-label={`Nhập đáp án câu ${q.questionNumber}`}
-        disabled={isSubmitted}
+        disabled={controlsDisabled}
         value={currentValue}
         placeholder={`Câu ${q.questionNumber}...`}
         onFocus={() => onSelectQuestion(q.questionNumber)}
@@ -385,7 +397,10 @@ function renderPromptContent(
           onAnswerChange(q.questionNumber, e.target.value);
         }}
         style={getInputColors(themeTokens, { active: isActive, exceeded })}
-        className="mx-1.5 my-0.5 inline-block min-w-[110px] w-40 max-w-full rounded-md border px-2.5 py-1 text-sm font-medium align-baseline sm:w-48 disabled:cursor-not-allowed disabled:opacity-75"
+        className={cn(
+          "mx-1.5 my-0.5 inline-block min-w-[110px] w-40 max-w-full rounded-md border px-2.5 py-1 text-sm font-medium align-baseline sm:w-48",
+          isSubmitted && "cursor-not-allowed opacity-75",
+        )}
       />
       <span>{after}</span>
     </p>
@@ -399,6 +414,7 @@ export function QuestionsPane({
   flaggedQuestions,
   answers,
   isSubmitted,
+  isReady = true,
   onAnswerChange,
   onToggleMcqMulti,
   onToggleFlag,
@@ -408,6 +424,7 @@ export function QuestionsPane({
   scrollContainerRef,
   onScrollPositionChange,
 }: QuestionsPaneProps) {
+  const controlsDisabled = isSubmitted || !isReady;
   const range = getPassageQuestionRange(passage);
   const passageStats = getPassageAnsweredCount(passage, answers);
   const flaggedCount = range.questionNumbers.filter((n) =>
@@ -680,7 +697,8 @@ export function QuestionsPane({
                         const isAtCap =
                           !isChecked &&
                           mcqMultiSelected.length >= mcqMultiLimit;
-                        const disabled = isSubmitted || isAtCap;
+                        const disabled = controlsDisabled || isAtCap;
+                        const dimDisabled = isSubmitted || isAtCap;
 
                         return (
                           <label
@@ -700,7 +718,7 @@ export function QuestionsPane({
                             }
                             className={cn(
                               "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs leading-snug transition-colors sm:text-sm",
-                              disabled
+                              dimDisabled
                                 ? "cursor-not-allowed opacity-65"
                                 : "cursor-pointer hover:opacity-90",
                             )}
@@ -738,6 +756,7 @@ export function QuestionsPane({
                       group,
                       answers,
                       activeQuestionNumber,
+                      controlsDisabled,
                       isSubmitted,
                       themeTokens,
                       onSelectQuestion,
@@ -822,6 +841,7 @@ export function QuestionsPane({
                                 currentValue,
                                 isActive,
                                 wordCheck?.exceeded ?? false,
+                                controlsDisabled,
                                 isSubmitted,
                                 themeTokens,
                                 onSelectQuestion,
@@ -863,7 +883,7 @@ export function QuestionsPane({
                                   type="text"
                                   data-testid={`question-input-${q.questionNumber}`}
                                   aria-label={`Nhập đáp án câu ${q.questionNumber}`}
-                                  disabled={isSubmitted}
+                                  disabled={controlsDisabled}
                                   value={currentValue}
                                   placeholder={`Nhập đáp án câu ${q.questionNumber}...`}
                                   onFocus={() =>
@@ -880,7 +900,11 @@ export function QuestionsPane({
                                     active: isActive,
                                     exceeded: wordCheck?.exceeded ?? false,
                                   })}
-                                  className="w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-75"
+                                  className={cn(
+                                    "w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-sm font-medium",
+                                    isSubmitted &&
+                                      "cursor-not-allowed opacity-75",
+                                  )}
                                 />
                               ) : null}
 
@@ -927,7 +951,7 @@ export function QuestionsPane({
                                         type="button"
                                         data-testid={`choice-${q.questionNumber}-${optValue}`}
                                         aria-pressed={isSelected}
-                                        disabled={isSubmitted}
+                                        disabled={controlsDisabled}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           onSelectQuestion(q.questionNumber);
@@ -952,7 +976,11 @@ export function QuestionsPane({
                                                 color: themeTokens.ink,
                                               }
                                         }
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold tracking-wide transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                        className={cn(
+                                          "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold tracking-wide transition-colors hover:opacity-90 cursor-pointer",
+                                          isSubmitted &&
+                                            "cursor-not-allowed opacity-65",
+                                        )}
                                       >
                                         {isSelected ? (
                                           <Check
@@ -985,7 +1013,7 @@ export function QuestionsPane({
                                         type="button"
                                         data-testid={`choice-${q.questionNumber}-${opt.key}`}
                                         aria-pressed={isSelected}
-                                        disabled={isSubmitted}
+                                        disabled={controlsDisabled}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           onSelectQuestion(q.questionNumber);
@@ -1010,7 +1038,11 @@ export function QuestionsPane({
                                                 color: themeTokens.ink,
                                               }
                                         }
-                                        className="flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left leading-snug transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                        className={cn(
+                                          "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left leading-snug transition-colors hover:opacity-90 cursor-pointer",
+                                          isSubmitted &&
+                                            "cursor-not-allowed opacity-65",
+                                        )}
                                       >
                                         <span className="font-bold">
                                           {opt.key}.
@@ -1093,7 +1125,7 @@ export function QuestionsPane({
                                         type="button"
                                         data-testid={`choice-${q.questionNumber}-${opt.key}`}
                                         aria-pressed={isSelected}
-                                        disabled={isSubmitted}
+                                        disabled={controlsDisabled}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           onSelectQuestion(q.questionNumber);
@@ -1118,7 +1150,11 @@ export function QuestionsPane({
                                                 color: themeTokens.ink,
                                               }
                                         }
-                                        className="inline-flex h-8 min-w-[36px] items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                        className={cn(
+                                          "inline-flex h-8 min-w-[36px] items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition-colors hover:opacity-90 cursor-pointer",
+                                          isSubmitted &&
+                                            "cursor-not-allowed opacity-65",
+                                        )}
                                       >
                                         {opt.key}
                                       </button>
@@ -1137,7 +1173,7 @@ export function QuestionsPane({
                                 <select
                                   data-testid={`question-select-${q.questionNumber}`}
                                   aria-label={`Chọn đáp án cho câu ${q.questionNumber}`}
-                                  disabled={isSubmitted}
+                                  disabled={controlsDisabled}
                                   value={currentValue}
                                   onFocus={() =>
                                     onSelectQuestion(q.questionNumber)
@@ -1152,7 +1188,11 @@ export function QuestionsPane({
                                   style={getInputColors(themeTokens, {
                                     active: isActive,
                                   })}
-                                  className="w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-xs font-medium sm:text-sm disabled:cursor-not-allowed disabled:opacity-75"
+                                  className={cn(
+                                    "w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-xs font-medium sm:text-sm",
+                                    isSubmitted &&
+                                      "cursor-not-allowed opacity-75",
+                                  )}
                                 >
                                   <option
                                     value=""
@@ -1199,7 +1239,7 @@ export function QuestionsPane({
                             type="button"
                             data-testid={`flag-question-${q.questionNumber}`}
                             aria-pressed={isFlagged}
-                            disabled={isSubmitted}
+                            disabled={controlsDisabled}
                             aria-label={
                               isFlagged
                                 ? `Bỏ gắn cờ câu ${q.questionNumber}`
@@ -1222,7 +1262,10 @@ export function QuestionsPane({
                                     color: themeTokens.inkMuted,
                                   }
                             }
-                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                            className={cn(
+                              "inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer",
+                              isSubmitted && "cursor-not-allowed opacity-60",
+                            )}
                           >
                             <Flag
                               className={cn(

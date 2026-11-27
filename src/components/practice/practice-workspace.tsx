@@ -73,6 +73,7 @@ interface PracticeWorkspaceProps {
   test: TestDetailDTO;
   selectedPassageNumber: number | null;
   warning: string | null;
+  isRetake?: boolean;
 }
 
 function subscribeDesktopMedia(onChange: () => void): () => void {
@@ -105,6 +106,7 @@ export function PracticeWorkspace({
   test,
   selectedPassageNumber,
   warning,
+  isRetake = false,
 }: PracticeWorkspaceProps) {
   const visiblePassages = useMemo(
     () =>
@@ -185,6 +187,7 @@ export function PracticeWorkspace({
   const highlightIdSeqRef = useRef(0);
   const remainingSecondsRef = useRef<number>(initialDurationSeconds);
   const pauseForResumeRef = useRef(false);
+  const retakeHandledRef = useRef(false);
   const submitLockRef = useRef(false);
   const autoSubmitTriggeredRef = useRef(false);
   const latestExamDataRef = useRef({
@@ -315,6 +318,26 @@ export function PracticeWorkspace({
   const submitAttemptToServerRef = useRef(submitAttemptToServer);
   submitAttemptToServerRef.current = submitAttemptToServer;
 
+  // Strip ?retake=1 early and clear scoped draft before paint (safe under React 19 Strict Mode)
+  useLayoutEffect(() => {
+    if (!isRetake || retakeHandledRef.current) {
+      return;
+    }
+    retakeHandledRef.current = true;
+    clearExamDraft(window.localStorage, draftStorageKey);
+    pauseForResumeRef.current = false;
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("retake")) {
+      url.searchParams.delete("retake");
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    }
+  }, [isRetake, draftStorageKey]);
+
   // Hydrate user preferences and check saved draft from localStorage after mount (SSR-safe)
   useEffect(() => {
     try {
@@ -335,6 +358,26 @@ export function PracticeWorkspace({
       // Ignore corrupt localStorage preference payloads
     }
 
+    if (isRetake) {
+      if (!retakeHandledRef.current) {
+        retakeHandledRef.current = true;
+        clearExamDraft(window.localStorage, draftStorageKey);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("retake")) {
+          url.searchParams.delete("retake");
+          window.history.replaceState(
+            null,
+            "",
+            `${url.pathname}${url.search}${url.hash}`,
+          );
+        }
+      }
+      pauseForResumeRef.current = false;
+      setPendingResumeDraft(null);
+      setDraftChecked(true);
+      return;
+    }
+
     const loadedDraft = loadExamDraft(
       window.localStorage,
       draftStorageKey,
@@ -349,7 +392,7 @@ export function PracticeWorkspace({
       pauseForResumeRef.current = false;
     }
     setDraftChecked(true);
-  }, [draftStorageKey, draftContext]);
+  }, [draftStorageKey, draftContext, isRetake]);
 
   // Anti-drift countdown timer anchored on Date.now() — pauses during Resume dialog / submission & auto-submits once at 00:00
   useEffect(() => {
@@ -764,6 +807,7 @@ export function PracticeWorkspace({
     <div
       data-testid="exam-workspace"
       data-exam-theme={theme}
+      data-hydrated={draftChecked ? "true" : "false"}
       data-submitted={isSubmitted ? "true" : "false"}
       style={{
         backgroundColor: themeTokens.shellBg,
@@ -894,6 +938,7 @@ export function PracticeWorkspace({
                 flaggedQuestions={flaggedQuestions}
                 answers={answers}
                 isSubmitted={isSubmitted}
+                isReady={draftChecked}
                 onAnswerChange={handleAnswerChange}
                 onToggleMcqMulti={handleToggleMcqMulti}
                 onToggleFlag={handleToggleFlag}
@@ -1017,6 +1062,7 @@ export function PracticeWorkspace({
                   flaggedQuestions={flaggedQuestions}
                   answers={answers}
                   isSubmitted={isSubmitted}
+                  isReady={draftChecked}
                   onAnswerChange={handleAnswerChange}
                   onToggleMcqMulti={handleToggleMcqMulti}
                   onToggleFlag={handleToggleFlag}

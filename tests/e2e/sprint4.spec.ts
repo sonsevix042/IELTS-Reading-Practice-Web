@@ -234,7 +234,7 @@ test.describe("Sprint 4 E2E Verification (TC-03 .. TC-08)", () => {
       // Verify retry link & back home link
       await expect(page.getByTestId("result-retry-link")).toHaveAttribute(
         "href",
-        "/practice/ancient-obsidian-maritime-networks",
+        "/practice/ancient-obsidian-maritime-networks?retake=1",
       );
       await page.getByTestId("result-retry-link").click();
       await expect(page).toHaveURL(
@@ -275,10 +275,10 @@ test.describe("Sprint 4 E2E Verification (TC-03 .. TC-08)", () => {
       await expect(page.getByTestId("result-question-row-1")).toHaveCount(0);
       await expect(page.getByTestId("result-question-row-27")).toHaveCount(0);
 
-      // Retry link preserves ?passage=2
+      // Retry link preserves ?passage=2 & ?retake=1
       await expect(page.getByTestId("result-retry-link")).toHaveAttribute(
         "href",
-        "/practice/academic-full-test-01?passage=2",
+        "/practice/academic-full-test-01?passage=2&retake=1",
       );
 
       await page.getByTestId("result-back-home-link").click();
