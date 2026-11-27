@@ -42,6 +42,16 @@ export interface ExamThemeTokens {
   accentInk: string;
   accentSoftBg: string;
   accentSoftBorder: string;
+  activeRing: string;
+  answeredBg: string;
+  answeredBorder: string;
+  answeredInk: string;
+  warningBg: string;
+  warningBorder: string;
+  warningInk: string;
+  inputBg: string;
+  inputBorder: string;
+  inputInk: string;
   flagBg: string;
   flagBorder: string;
   flagInk: string;
@@ -70,6 +80,16 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
     accentInk: "#FFFFFF",
     accentSoftBg: "#ECF4F3",
     accentSoftBorder: "#B8D8D6",
+    activeRing: "#0F5C5C",
+    answeredBg: "#E6F4EE",
+    answeredBorder: "#2D8A68",
+    answeredInk: "#115C42",
+    warningBg: "#FEF6E6",
+    warningBorder: "#D97706",
+    warningInk: "#92400E",
+    inputBg: "#FFFFFF",
+    inputBorder: "#CFCBC0",
+    inputInk: "#1A2230",
     flagBg: "#FEF6E6",
     flagBorder: "#D97706",
     flagInk: "#9A5B0B",
@@ -97,6 +117,16 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
     accentInk: "#FFFFFF",
     accentSoftBg: "#E6EFEA",
     accentSoftBorder: "#ADC9C3",
+    activeRing: "#0F5C5C",
+    answeredBg: "#E2EFE6",
+    answeredBorder: "#2C7D60",
+    answeredInk: "#10543C",
+    warningBg: "#FDEFC8",
+    warningBorder: "#C26D0A",
+    warningInk: "#7C4305",
+    inputBg: "#FFFDF7",
+    inputBorder: "#CDBE9E",
+    inputInk: "#2B241B",
     flagBg: "#FDEFC8",
     flagBorder: "#C26D0A",
     flagInk: "#7C4305",
@@ -124,6 +154,16 @@ export const EXAM_THEME_CONFIG: Record<ExamTheme, ExamThemeTokens> = {
     accentInk: "#FFFFFF",
     accentSoftBg: "#173035",
     accentSoftBorder: "#2D5F62",
+    activeRing: "#7ADFD6",
+    answeredBg: "#13382E",
+    answeredBorder: "#34D399",
+    answeredInk: "#A7F3D0",
+    warningBg: "#3B280D",
+    warningBorder: "#F59E0B",
+    warningInk: "#FDE68A",
+    inputBg: "#111720",
+    inputBorder: "#3D4756",
+    inputInk: "#E6EDF3",
     flagBg: "#332510",
     flagBorder: "#F59E0B",
     flagInk: "#FCD34D",

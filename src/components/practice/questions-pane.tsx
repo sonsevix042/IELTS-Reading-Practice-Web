@@ -1,17 +1,27 @@
 "use client";
 
-import { Flag } from "lucide-react";
+import { AlertCircle, ArrowUp, Check, Flag } from "lucide-react";
 import type { RefObject } from "react";
 import {
+  checkWordLimit,
   FONT_SIZE_CONFIG,
+  getMcqMultiOptionPool,
+  getMcqMultiSelectedKeys,
+  getPassageAnsweredCount,
   getPassageQuestionRange,
+  getSharedOptionUsageMap,
+  isQuestionAnswered,
   type ExamFontSize,
   type ExamThemeTokens,
 } from "@/lib/exam-workspace";
 import {
+  COMPLETION_QUESTION_TYPES,
+  MATCHING_OPTION_QUESTION_TYPES,
   QUESTION_TYPE_META,
   type GroupBody,
   type SafePassageDTO,
+  type SafeQuestionDTO,
+  type SafeQuestionGroupDTO,
 } from "@/lib/ielts-types";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +30,10 @@ interface QuestionsPaneProps {
   activeQuestionNumber: number;
   flashQuestionNumber: number | null;
   flaggedQuestions: ReadonlySet<number>;
+  answers: Record<number, string>;
+  isSubmitted: boolean;
+  onAnswerChange: (questionNumber: number, value: string) => void;
+  onToggleMcqMulti: (group: SafeQuestionGroupDTO, optionKey: string) => void;
   onToggleFlag: (questionNumber: number) => void;
   onSelectQuestion: (questionNumber: number) => void;
   themeTokens: ExamThemeTokens;
@@ -28,39 +42,146 @@ interface QuestionsPaneProps {
   onScrollPositionChange: (passageNumber: number, scrollTop: number) => void;
 }
 
+function getInputColors(
+  themeTokens: ExamThemeTokens,
+  options: { active?: boolean; exceeded?: boolean } = {},
+) {
+  return {
+    backgroundColor: themeTokens.inputBg,
+    borderColor: options.exceeded
+      ? themeTokens.warningBorder
+      : options.active
+        ? themeTokens.activeRing
+        : themeTokens.inputBorder,
+    color: themeTokens.inputInk,
+    colorScheme: themeTokens.colorScheme,
+  };
+}
+
 function renderInlineWithSlots(
   text: string,
-  themeTokens: ExamThemeTokens,
+  group: SafeQuestionGroupDTO,
+  answers: Record<number, string>,
   activeQuestionNumber: number,
+  isSubmitted: boolean,
+  themeTokens: ExamThemeTokens,
+  onSelectQuestion: (questionNumber: number) => void,
+  onAnswerChange: (questionNumber: number, value: string) => void,
 ) {
   const parts = text.split(/(\{\{q\d+\}\})/g);
+  const sharedOptions = group.sharedOptions ?? [];
+
   return parts.map((part, idx) => {
     const match = /^\{\{q(\d+)\}\}$/.exec(part);
     if (!match) {
       return <span key={idx}>{part}</span>;
     }
+
     const qNum = Number(match[1]);
     const isActive = qNum === activeQuestionNumber;
+    const currentValue = answers[qNum] ?? "";
+    const isAnswered = isQuestionAnswered(currentValue);
+    const wl = COMPLETION_QUESTION_TYPES.has(group.questionType)
+      ? checkWordLimit(currentValue, group.wordLimit)
+      : null;
+    const exceeded = wl?.exceeded ?? false;
+
     return (
       <span
         key={idx}
         data-slot-question={qNum}
-        style={
-          isActive
-            ? {
-                backgroundColor: themeTokens.accent,
-                borderColor: themeTokens.accent,
-                color: themeTokens.accentInk,
-              }
-            : {
-                backgroundColor: themeTokens.accentSoftBg,
-                borderColor: themeTokens.accentSoftBorder,
-                color: themeTokens.ink,
-              }
-        }
-        className="mx-1 inline-flex items-center rounded border px-2 py-0.5 text-xs font-bold tabular-nums align-baseline"
+        data-active={isActive ? "true" : "false"}
+        style={{
+          backgroundColor: isActive
+            ? themeTokens.accentSoftBg
+            : isAnswered
+              ? themeTokens.answeredBg
+              : themeTokens.mutedBg,
+          borderColor: exceeded
+            ? themeTokens.warningBorder
+            : isActive
+              ? themeTokens.activeRing
+              : isAnswered
+                ? themeTokens.answeredBorder
+                : themeTokens.border,
+        }}
+        className="mx-1 my-0.5 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border px-1.5 py-0.5 align-middle"
       >
-        Câu {qNum}
+        <span
+          style={
+            isActive
+              ? {
+                  backgroundColor: themeTokens.accent,
+                  color: themeTokens.accentInk,
+                }
+              : isAnswered
+                ? {
+                    backgroundColor: themeTokens.cardBg,
+                    color: themeTokens.answeredInk,
+                  }
+                : {
+                    backgroundColor: themeTokens.cardBg,
+                    color: themeTokens.ink,
+                  }
+          }
+          className="inline-flex h-5 min-w-[22px] shrink-0 items-center justify-center rounded px-1 text-[11px] font-bold tabular-nums"
+        >
+          {qNum}
+        </span>
+
+        {group.questionType === "SUMMARY_WORD_BANK" ? (
+          <select
+            data-testid={`slot-select-${qNum}`}
+            aria-label={`Đáp án câu ${qNum}`}
+            disabled={isSubmitted}
+            value={currentValue}
+            onFocus={() => onSelectQuestion(qNum)}
+            onChange={(e) => {
+              onSelectQuestion(qNum);
+              onAnswerChange(qNum, e.target.value);
+            }}
+            style={getInputColors(themeTokens, { active: isActive })}
+            className="min-w-0 max-w-[160px] truncate rounded-md border px-2 py-1 text-xs font-semibold sm:max-w-[230px] disabled:cursor-not-allowed disabled:opacity-75"
+          >
+            <option
+              value=""
+              style={{
+                backgroundColor: themeTokens.inputBg,
+                color: themeTokens.inputInk,
+              }}
+            >
+              -- Chọn --
+            </option>
+            {sharedOptions.map((opt) => (
+              <option
+                key={opt.key}
+                value={opt.key}
+                style={{
+                  backgroundColor: themeTokens.inputBg,
+                  color: themeTokens.inputInk,
+                }}
+              >
+                {opt.key} — {opt.text}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            type="text"
+            data-testid={`slot-input-${qNum}`}
+            aria-label={`Đáp án câu ${qNum}`}
+            disabled={isSubmitted}
+            value={currentValue}
+            placeholder={`Câu ${qNum}...`}
+            onFocus={() => onSelectQuestion(qNum)}
+            onChange={(e) => {
+              onSelectQuestion(qNum);
+              onAnswerChange(qNum, e.target.value);
+            }}
+            style={getInputColors(themeTokens, { active: isActive, exceeded })}
+            className="min-w-[100px] w-32 max-w-full rounded-md border px-2 py-1 text-xs font-medium sm:w-44 sm:text-sm disabled:cursor-not-allowed disabled:opacity-75"
+          />
+        )}
       </span>
     );
   });
@@ -68,98 +189,206 @@ function renderInlineWithSlots(
 
 function renderGroupBody(
   groupBody: GroupBody,
-  themeTokens: ExamThemeTokens,
+  group: SafeQuestionGroupDTO,
+  answers: Record<number, string>,
   activeQuestionNumber: number,
+  isSubmitted: boolean,
+  themeTokens: ExamThemeTokens,
+  onSelectQuestion: (questionNumber: number) => void,
+  onAnswerChange: (questionNumber: number, value: string) => void,
 ) {
-  if (groupBody.kind === "paragraphs") {
-    return (
-      <div
-        style={{
-          backgroundColor: themeTokens.surfaceBg,
-          borderColor: themeTokens.border,
-        }}
-        className="space-y-2.5 rounded-xl border p-3.5 text-sm leading-relaxed"
-      >
-        {groupBody.title ? (
-          <h4 className="font-semibold text-sm">{groupBody.title}</h4>
-        ) : null}
-        {groupBody.blocks.map((block, idx) => (
-          <p key={idx} className="leading-relaxed">
-            {renderInlineWithSlots(block, themeTokens, activeQuestionNumber)}
-          </p>
-        ))}
-      </div>
-    );
-  }
+  const exceededWarnings = COMPLETION_QUESTION_TYPES.has(group.questionType)
+    ? group.questions
+        .map((q) => ({
+          questionNumber: q.questionNumber,
+          check: checkWordLimit(answers[q.questionNumber] ?? "", group.wordLimit),
+        }))
+        .filter((item) => item.check.exceeded)
+    : [];
 
   return (
-    <div
-      tabIndex={0}
-      role="region"
-      aria-label={groupBody.title ?? "Bảng câu hỏi"}
-      style={{
-        backgroundColor: themeTokens.surfaceBg,
-        borderColor: themeTokens.border,
-      }}
-      className="max-w-full overflow-x-auto rounded-xl border"
-    >
-      {groupBody.title ? (
+    <div className="space-y-2.5">
+      {groupBody.kind === "paragraphs" ? (
         <div
           style={{
-            backgroundColor: themeTokens.mutedBg,
+            backgroundColor: themeTokens.surfaceBg,
             borderColor: themeTokens.border,
           }}
-          className="border-b px-3.5 py-2 text-xs font-bold"
+          className="space-y-2.5 rounded-xl border p-3.5 text-sm leading-relaxed"
         >
-          {groupBody.title}
+          {groupBody.title ? (
+            <h4 className="text-sm font-semibold">{groupBody.title}</h4>
+          ) : null}
+          {groupBody.blocks.map((block, idx) => (
+            <p key={idx} className="leading-relaxed">
+              {renderInlineWithSlots(
+                block,
+                group,
+                answers,
+                activeQuestionNumber,
+                isSubmitted,
+                themeTokens,
+                onSelectQuestion,
+                onAnswerChange,
+              )}
+            </p>
+          ))}
+        </div>
+      ) : (
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={groupBody.title ?? "Bảng câu hỏi"}
+          style={{
+            backgroundColor: themeTokens.surfaceBg,
+            borderColor: themeTokens.border,
+          }}
+          className="max-w-full overflow-x-auto rounded-xl border"
+        >
+          {groupBody.title ? (
+            <div
+              style={{
+                backgroundColor: themeTokens.mutedBg,
+                borderColor: themeTokens.border,
+              }}
+              className="border-b px-3.5 py-2 text-xs font-bold"
+            >
+              {groupBody.title}
+            </div>
+          ) : null}
+          <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr
+                style={{
+                  backgroundColor: themeTokens.mutedBg,
+                  borderColor: themeTokens.border,
+                }}
+                className="border-b"
+              >
+                {groupBody.headers.map((header, idx) => (
+                  <th
+                    key={idx}
+                    scope="col"
+                    style={{ borderColor: themeTokens.border }}
+                    className="border-r px-3 py-2 font-semibold last:border-r-0"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {groupBody.rows.map((row, rowIdx) => (
+                <tr
+                  key={rowIdx}
+                  style={{ borderColor: themeTokens.border }}
+                  className="border-b last:border-b-0"
+                >
+                  {row.map((cell, cellIdx) => (
+                    <td
+                      key={cellIdx}
+                      style={{ borderColor: themeTokens.border }}
+                      className="border-r px-3 py-2 align-top leading-relaxed last:border-r-0"
+                    >
+                      {renderInlineWithSlots(
+                        cell,
+                        group,
+                        answers,
+                        activeQuestionNumber,
+                        isSubmitted,
+                        themeTokens,
+                        onSelectQuestion,
+                        onAnswerChange,
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {exceededWarnings.length > 0 ? (
+        <div className="space-y-1.5">
+          {exceededWarnings.map((item) => (
+            <p
+              key={item.questionNumber}
+              role="status"
+              data-testid={`slot-word-limit-warning-${item.questionNumber}`}
+              style={{
+                backgroundColor: themeTokens.warningBg,
+                borderColor: themeTokens.warningBorder,
+                color: themeTokens.warningInk,
+              }}
+              className="flex items-start gap-2 rounded-lg border px-3 py-2 text-xs font-medium leading-snug"
+            >
+              <AlertCircle
+                className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                Câu {item.questionNumber}: Đã nhập {item.check.wordCount}/
+                {item.check.wordLimit} từ — vượt giới hạn{" "}
+                {item.check.wordLimit} từ (từ nối gạch ngang như well-known
+                tính 1 từ).
+              </span>
+            </p>
+          ))}
         </div>
       ) : null}
-      <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
-        <thead>
-          <tr
-            style={{
-              backgroundColor: themeTokens.mutedBg,
-              borderColor: themeTokens.border,
-            }}
-            className="border-b"
-          >
-            {groupBody.headers.map((header, idx) => (
-              <th
-                key={idx}
-                scope="col"
-                style={{ borderColor: themeTokens.border }}
-                className="border-r px-3 py-2 font-semibold last:border-r-0"
-              >
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {groupBody.rows.map((row, rowIdx) => (
-            <tr
-              key={rowIdx}
-              style={{ borderColor: themeTokens.border }}
-              className="border-b last:border-b-0"
-            >
-              {row.map((cell, cellIdx) => (
-                <td
-                  key={cellIdx}
-                  style={{ borderColor: themeTokens.border }}
-                  className="border-r px-3 py-2 align-top leading-relaxed last:border-r-0"
-                >
-                  {renderInlineWithSlots(
-                    cell,
-                    themeTokens,
-                    activeQuestionNumber,
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
+  );
+}
+
+function renderPromptContent(
+  q: SafeQuestionDTO,
+  group: SafeQuestionGroupDTO,
+  currentValue: string,
+  isActive: boolean,
+  exceeded: boolean,
+  isSubmitted: boolean,
+  themeTokens: ExamThemeTokens,
+  onSelectQuestion: (questionNumber: number) => void,
+  onAnswerChange: (questionNumber: number, value: string) => void,
+) {
+  const hasInlineBlank =
+    group.questionType === "FILL_BLANK" &&
+    !group.groupBody &&
+    /_{3,}/.test(q.prompt);
+
+  if (!hasInlineBlank) {
+    return <p className="leading-relaxed font-medium">{q.prompt}</p>;
+  }
+
+  const match = /_{3,}/.exec(q.prompt);
+  if (!match) {
+    return <p className="leading-relaxed font-medium">{q.prompt}</p>;
+  }
+
+  const before = q.prompt.slice(0, match.index);
+  const after = q.prompt.slice(match.index + match[0].length);
+
+  return (
+    <p className="leading-relaxed font-medium">
+      <span>{before}</span>
+      <input
+        type="text"
+        data-testid={`question-input-${q.questionNumber}`}
+        aria-label={`Nhập đáp án câu ${q.questionNumber}`}
+        disabled={isSubmitted}
+        value={currentValue}
+        placeholder={`Câu ${q.questionNumber}...`}
+        onFocus={() => onSelectQuestion(q.questionNumber)}
+        onChange={(e) => {
+          onSelectQuestion(q.questionNumber);
+          onAnswerChange(q.questionNumber, e.target.value);
+        }}
+        style={getInputColors(themeTokens, { active: isActive, exceeded })}
+        className="mx-1.5 my-0.5 inline-block min-w-[110px] w-40 max-w-full rounded-md border px-2.5 py-1 text-sm font-medium align-baseline sm:w-48 disabled:cursor-not-allowed disabled:opacity-75"
+      />
+      <span>{after}</span>
+    </p>
   );
 }
 
@@ -168,6 +397,10 @@ export function QuestionsPane({
   activeQuestionNumber,
   flashQuestionNumber,
   flaggedQuestions,
+  answers,
+  isSubmitted,
+  onAnswerChange,
+  onToggleMcqMulti,
   onToggleFlag,
   onSelectQuestion,
   themeTokens,
@@ -176,10 +409,30 @@ export function QuestionsPane({
   onScrollPositionChange,
 }: QuestionsPaneProps) {
   const range = getPassageQuestionRange(passage);
+  const passageStats = getPassageAnsweredCount(passage, answers);
   const flaggedCount = range.questionNumbers.filter((n) =>
     flaggedQuestions.has(n),
   ).length;
   const questionFontPx = Math.min(FONT_SIZE_CONFIG[fontSize].px - 1, 18);
+
+  const jumpToSlot = (qNum: number) => {
+    onSelectQuestion(qNum);
+    const root = scrollContainerRef.current ?? document;
+    const slotEl = root.querySelector<HTMLElement>(
+      `[data-slot-question="${qNum}"]`,
+    );
+    if (!slotEl) return;
+    slotEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!isSubmitted) {
+      const control = slotEl.querySelector<HTMLElement>("input, select");
+      control?.focus({ preventScroll: true });
+    }
+  };
+
+  const jumpToMcqMultiGroup = (startQ: number) => {
+    const groupEl = document.getElementById(`mcq-multi-group-${startQ}`);
+    groupEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
     <section
@@ -195,7 +448,7 @@ export function QuestionsPane({
           backgroundColor: themeTokens.cardBg,
           borderColor: themeTokens.border,
         }}
-        className="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
       >
         <div className="flex items-center gap-2 font-bold tabular-nums">
           <span>
@@ -203,12 +456,15 @@ export function QuestionsPane({
             {range.endQuestion})
           </span>
         </div>
-        <span
+        <div
           style={{ color: themeTokens.inkMuted }}
-          className="font-medium tabular-nums"
+          className="flex items-center gap-3 font-medium tabular-nums"
         >
-          Đã gắn cờ: {flaggedCount} câu
-        </span>
+          <span>
+            Đã làm: {passageStats.answered}/{passageStats.total} câu
+          </span>
+          <span>Đã gắn cờ: {flaggedCount} câu</span>
+        </div>
       </div>
 
       <div
@@ -225,6 +481,26 @@ export function QuestionsPane({
         <div className="mx-auto max-w-3xl space-y-5 pb-10">
           {passage.questionGroups.map((group) => {
             const typeMeta = QUESTION_TYPE_META[group.questionType];
+            const isMatchingGroup = MATCHING_OPTION_QUESTION_TYPES.has(
+              group.questionType,
+            );
+            const isCompletionGroup = COMPLETION_QUESTION_TYPES.has(
+              group.questionType,
+            );
+            const usageMap = getSharedOptionUsageMap(group, answers);
+            const mcqMultiPool =
+              group.questionType === "MCQ_MULTI"
+                ? getMcqMultiOptionPool(group)
+                : [];
+            const mcqMultiSelected =
+              group.questionType === "MCQ_MULTI"
+                ? getMcqMultiSelectedKeys(group, answers)
+                : [];
+            const mcqMultiLimit = Math.max(
+              1,
+              group.multiSelectCount ?? group.questions.length,
+            );
+
             return (
               <section
                 key={group.id}
@@ -259,23 +535,35 @@ export function QuestionsPane({
                   </p>
 
                   {group.wordLimitLabel ? (
-                    <p
-                      style={{
-                        backgroundColor:
-                          themeTokens.id === "dark" ? "#3B1B23" : "#F8ECEE",
-                        borderColor:
-                          themeTokens.id === "dark" ? "#8C3B4A" : "#E5C6CA",
-                        color:
-                          themeTokens.id === "dark" ? "#FECDD3" : "#8C2D38",
-                      }}
-                      className="inline-block rounded-md border px-2.5 py-1 text-xs font-bold tracking-wide"
-                    >
-                      {group.wordLimitLabel}
-                    </p>
+                    <div className="space-y-1">
+                      <p
+                        style={{
+                          backgroundColor:
+                            themeTokens.id === "dark" ? "#3B1B23" : "#F8ECEE",
+                          borderColor:
+                            themeTokens.id === "dark" ? "#8C3B4A" : "#E5C6CA",
+                          color:
+                            themeTokens.id === "dark" ? "#FECDD3" : "#8C2D38",
+                        }}
+                        className="inline-block rounded-md border px-2.5 py-1 text-xs font-bold tracking-wide"
+                      >
+                        {group.wordLimitLabel}
+                      </p>
+                      <p
+                        style={{ color: themeTokens.inkMuted }}
+                        className="text-[11px] leading-snug"
+                      >
+                        Quy tắc đếm từ chuẩn IELTS: tách theo khoảng trắng sau
+                        trim; từ nối gạch ngang như <em>well-known</em> tính 1
+                        từ.
+                      </p>
+                    </div>
                   ) : null}
                 </div>
 
-                {group.sharedOptions && group.sharedOptions.length > 0 ? (
+                {group.sharedOptions &&
+                group.sharedOptions.length > 0 &&
+                group.questionType !== "MCQ_MULTI" ? (
                   <div
                     style={{
                       backgroundColor: themeTokens.surfaceBg,
@@ -287,35 +575,173 @@ export function QuestionsPane({
                       style={{ color: themeTokens.inkMuted }}
                       className="mb-2 text-[11px] font-bold uppercase tracking-wider"
                     >
-                      Danh sách lựa chọn ({group.sharedOptions.length})
+                      {group.questionType === "SUMMARY_WORD_BANK"
+                        ? `Word Bank (${group.sharedOptions.length})`
+                        : `Danh sách lựa chọn (${group.sharedOptions.length})`}
                     </p>
-                    <ul className="grid grid-cols-1 gap-1.5 text-xs sm:text-sm">
-                      {group.sharedOptions.map((opt) => (
-                        <li
-                          key={opt.key}
-                          className="flex items-start gap-2 leading-relaxed"
-                        >
-                          <span
-                            style={{
-                              backgroundColor: themeTokens.mutedBg,
-                              borderColor: themeTokens.border,
-                            }}
-                            className="inline-flex min-w-[26px] shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-bold"
+                    <ul
+                      className={cn(
+                        "grid gap-1.5 text-xs sm:text-sm",
+                        group.questionType === "SUMMARY_WORD_BANK" ||
+                          group.questionType === "MATCHING_INFORMATION"
+                          ? "grid-cols-1 sm:grid-cols-2"
+                          : "grid-cols-1",
+                      )}
+                    >
+                      {group.sharedOptions.map((opt) => {
+                        const usedBy =
+                          usageMap.get(opt.key.trim().toUpperCase()) ?? [];
+                        const isUsed = usedBy.length > 0;
+                        return (
+                          <li
+                            key={opt.key}
+                            data-option-key={opt.key}
+                            data-option-used={isUsed ? "true" : "false"}
+                            style={
+                              isUsed && isMatchingGroup
+                                ? {
+                                    backgroundColor: themeTokens.accentSoftBg,
+                                    borderColor: themeTokens.accentSoftBorder,
+                                  }
+                                : {
+                                    borderColor: "transparent",
+                                  }
+                            }
+                            className="flex flex-wrap items-start justify-between gap-2 rounded-lg border px-2 py-1 leading-relaxed transition-colors"
                           >
-                            {opt.key}
-                          </span>
-                          <span className="min-w-0 flex-1">{opt.text}</span>
-                        </li>
-                      ))}
+                            <div className="flex min-w-0 flex-1 items-start gap-2">
+                              <span
+                                style={{
+                                  backgroundColor: themeTokens.mutedBg,
+                                  borderColor: themeTokens.border,
+                                }}
+                                className="inline-flex min-w-[26px] shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-bold"
+                              >
+                                {opt.key}
+                              </span>
+                              <span className="min-w-0 flex-1">{opt.text}</span>
+                            </div>
+
+                            {isUsed && isMatchingGroup ? (
+                              <span
+                                style={{
+                                  backgroundColor: themeTokens.cardBg,
+                                  borderColor: themeTokens.accentSoftBorder,
+                                  color:
+                                    themeTokens.id === "dark"
+                                      ? "#7ADFD6"
+                                      : themeTokens.accent,
+                                }}
+                                className="shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+                              >
+                                Đã dùng: Câu {usedBy.join(", ")}
+                              </span>
+                            ) : null}
+                          </li>
+                        );
+                      })}
                     </ul>
+                  </div>
+                ) : null}
+
+                {group.questionType === "MCQ_MULTI" && mcqMultiPool.length > 0 ? (
+                  <div
+                    id={`mcq-multi-group-${group.startQuestion}`}
+                    style={{
+                      backgroundColor: themeTokens.surfaceBg,
+                      borderColor: themeTokens.border,
+                    }}
+                    className="space-y-3 rounded-xl border p-3.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold tabular-nums">
+                        Chọn đúng {mcqMultiLimit} đáp án (
+                        {mcqMultiSelected.length}/{mcqMultiLimit} đã chọn)
+                      </span>
+                      {mcqMultiSelected.length >= mcqMultiLimit ? (
+                        <span
+                          style={{
+                            color:
+                              themeTokens.id === "dark"
+                                ? "#7ADFD6"
+                                : themeTokens.accent,
+                          }}
+                          className="text-[11px] font-semibold"
+                        >
+                          Đã chọn đủ {mcqMultiLimit}/{mcqMultiLimit} — bỏ chọn 1
+                          phương án để thay đổi
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-2">
+                      {mcqMultiPool.map((opt) => {
+                        const isChecked = mcqMultiSelected.includes(opt.key);
+                        const isAtCap =
+                          !isChecked &&
+                          mcqMultiSelected.length >= mcqMultiLimit;
+                        const disabled = isSubmitted || isAtCap;
+
+                        return (
+                          <label
+                            key={opt.key}
+                            style={
+                              isChecked
+                                ? {
+                                    backgroundColor: themeTokens.answeredBg,
+                                    borderColor: themeTokens.answeredBorder,
+                                    color: themeTokens.answeredInk,
+                                  }
+                                : {
+                                    backgroundColor: themeTokens.cardBg,
+                                    borderColor: themeTokens.border,
+                                    color: themeTokens.ink,
+                                  }
+                            }
+                            className={cn(
+                              "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs leading-snug transition-colors sm:text-sm",
+                              disabled
+                                ? "cursor-not-allowed opacity-65"
+                                : "cursor-pointer hover:opacity-90",
+                            )}
+                          >
+                            <input
+                              type="checkbox"
+                              data-testid={`mcq-multi-${group.startQuestion}-${opt.key}`}
+                              checked={isChecked}
+                              disabled={disabled}
+                              onChange={() => {
+                                onSelectQuestion(group.startQuestion);
+                                onToggleMcqMulti(group, opt.key);
+                              }}
+                              style={{
+                                accentColor:
+                                  themeTokens.id === "dark"
+                                    ? "#2DD4BF"
+                                    : themeTokens.accent,
+                                colorScheme: themeTokens.colorScheme,
+                              }}
+                              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                            />
+                            <span className="font-bold">{opt.key}.</span>
+                            <span className="min-w-0 flex-1">{opt.text}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
                 ) : null}
 
                 {group.groupBody
                   ? renderGroupBody(
                       group.groupBody,
-                      themeTokens,
+                      group,
+                      answers,
                       activeQuestionNumber,
+                      isSubmitted,
+                      themeTokens,
+                      onSelectQuestion,
+                      onAnswerChange,
                     )
                   : null}
 
@@ -324,6 +750,16 @@ export function QuestionsPane({
                     const isActive = activeQuestionNumber === q.questionNumber;
                     const isFlagged = flaggedQuestions.has(q.questionNumber);
                     const isFlashing = flashQuestionNumber === q.questionNumber;
+                    const currentValue = answers[q.questionNumber] ?? "";
+                    const isAnswered = isQuestionAnswered(currentValue);
+                    const wordCheck = isCompletionGroup
+                      ? checkWordLimit(currentValue, group.wordLimit)
+                      : null;
+                    const hasGroupSlot = Boolean(group.groupBody);
+                    const hasInlinePromptBlank =
+                      group.questionType === "FILL_BLANK" &&
+                      !group.groupBody &&
+                      /_{3,}/.test(q.prompt);
 
                     return (
                       <div
@@ -332,6 +768,7 @@ export function QuestionsPane({
                         data-question-number={q.questionNumber}
                         data-active={isActive ? "true" : "false"}
                         data-flagged={isFlagged ? "true" : "false"}
+                        data-answered={isAnswered ? "true" : "false"}
                         data-flash={isFlashing ? "true" : "false"}
                         onClick={() => onSelectQuestion(q.questionNumber)}
                         style={{
@@ -341,10 +778,12 @@ export function QuestionsPane({
                           borderColor: isFlashing
                             ? themeTokens.flagBorder
                             : isActive
-                              ? themeTokens.accent
-                              : isFlagged
-                                ? themeTokens.flagBorder
-                                : themeTokens.border,
+                              ? themeTokens.activeRing
+                              : isAnswered
+                                ? themeTokens.answeredBorder
+                                : isFlagged
+                                  ? themeTokens.flagBorder
+                                  : themeTokens.border,
                           fontSize: `${questionFontPx}px`,
                         }}
                         className={cn(
@@ -361,58 +800,397 @@ export function QuestionsPane({
                                       backgroundColor: themeTokens.accent,
                                       color: themeTokens.accentInk,
                                     }
-                                  : {
-                                      backgroundColor: themeTokens.mutedBg,
-                                      color: themeTokens.ink,
-                                    }
+                                  : isAnswered
+                                    ? {
+                                        backgroundColor: themeTokens.answeredBg,
+                                        color: themeTokens.answeredInk,
+                                      }
+                                    : {
+                                        backgroundColor: themeTokens.mutedBg,
+                                        color: themeTokens.ink,
+                                      }
                               }
                               className="mt-0.5 inline-flex h-6 min-w-[28px] shrink-0 items-center justify-center rounded-md px-1.5 text-xs font-bold tabular-nums"
                             >
                               {q.questionNumber}
                             </span>
 
-                            <div className="min-w-0 flex-1 space-y-2">
-                              <p className="leading-relaxed font-medium">
-                                {q.prompt}
-                              </p>
+                            <div className="min-w-0 flex-1 space-y-2.5">
+                              {renderPromptContent(
+                                q,
+                                group,
+                                currentValue,
+                                isActive,
+                                wordCheck?.exceeded ?? false,
+                                isSubmitted,
+                                themeTokens,
+                                onSelectQuestion,
+                                onAnswerChange,
+                              )}
 
-                              {q.options && q.options.length > 0 ? (
-                                <ul className="space-y-1.5 pt-1 text-xs sm:text-sm">
-                                  {q.options.map((opt) => (
-                                    <li
-                                      key={opt.key}
-                                      style={{
-                                        backgroundColor: themeTokens.cardBg,
-                                        borderColor: themeTokens.border,
-                                      }}
-                                      className="flex items-start gap-2 rounded-lg border px-2.5 py-1.5 leading-snug"
-                                    >
-                                      <span className="font-bold">
-                                        {opt.key}.
-                                      </span>
-                                      <span className="min-w-0 flex-1">
-                                        {opt.text}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ul>
+                              {hasGroupSlot ? (
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                  <span style={{ color: themeTokens.inkMuted }}>
+                                    Đồng bộ trực tiếp với ô Câu{" "}
+                                    {q.questionNumber} phía trên
+                                  </span>
+                                  <button
+                                    type="button"
+                                    data-testid={`jump-to-slot-${q.questionNumber}`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      jumpToSlot(q.questionNumber);
+                                    }}
+                                    style={{
+                                      color:
+                                        themeTokens.id === "dark"
+                                          ? "#7ADFD6"
+                                          : themeTokens.accent,
+                                    }}
+                                    className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline cursor-pointer"
+                                  >
+                                    <ArrowUp
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>Lên ô Câu {q.questionNumber}</span>
+                                  </button>
+                                </div>
                               ) : null}
 
-                              {group.questionType === "TFNG" ? (
+                              {isCompletionGroup && !hasInlinePromptBlank ? (
+                                <input
+                                  type="text"
+                                  data-testid={`question-input-${q.questionNumber}`}
+                                  aria-label={`Nhập đáp án câu ${q.questionNumber}`}
+                                  disabled={isSubmitted}
+                                  value={currentValue}
+                                  placeholder={`Nhập đáp án câu ${q.questionNumber}...`}
+                                  onFocus={() =>
+                                    onSelectQuestion(q.questionNumber)
+                                  }
+                                  onChange={(e) => {
+                                    onSelectQuestion(q.questionNumber);
+                                    onAnswerChange(
+                                      q.questionNumber,
+                                      e.target.value,
+                                    );
+                                  }}
+                                  style={getInputColors(themeTokens, {
+                                    active: isActive,
+                                    exceeded: wordCheck?.exceeded ?? false,
+                                  })}
+                                  className="w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-75"
+                                />
+                              ) : null}
+
+                              {wordCheck?.exceeded ? (
                                 <p
-                                  style={{ color: themeTokens.inkMuted }}
-                                  className="text-xs font-medium"
+                                  role="status"
+                                  data-testid={`word-limit-warning-${q.questionNumber}`}
+                                  style={{
+                                    backgroundColor: themeTokens.warningBg,
+                                    borderColor: themeTokens.warningBorder,
+                                    color: themeTokens.warningInk,
+                                  }}
+                                  className="flex items-start gap-2 rounded-lg border px-3 py-2 text-xs font-medium leading-snug"
                                 >
-                                  Phương án: TRUE · FALSE · NOT GIVEN
+                                  <AlertCircle
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    Đã nhập {wordCheck.wordCount}/
+                                    {wordCheck.wordLimit} từ — vượt giới hạn{" "}
+                                    {wordCheck.wordLimit} từ (từ nối gạch ngang
+                                    như well-known tính 1 từ).
+                                  </span>
                                 </p>
                               ) : null}
-                              {group.questionType === "YNNG" ? (
-                                <p
-                                  style={{ color: themeTokens.inkMuted }}
-                                  className="text-xs font-medium"
+
+                              {group.questionType === "TFNG" ||
+                              group.questionType === "YNNG" ? (
+                                <div
+                                  role="group"
+                                  aria-label={`Chọn đáp án cho câu ${q.questionNumber}`}
+                                  className="flex flex-wrap gap-2"
                                 >
-                                  Phương án: YES · NO · NOT GIVEN
-                                </p>
+                                  {(group.questionType === "TFNG"
+                                    ? (["TRUE", "FALSE", "NOT GIVEN"] as const)
+                                    : (["YES", "NO", "NOT GIVEN"] as const)
+                                  ).map((optValue) => {
+                                    const isSelected =
+                                      currentValue.toUpperCase() === optValue;
+                                    return (
+                                      <button
+                                        key={optValue}
+                                        type="button"
+                                        data-testid={`choice-${q.questionNumber}-${optValue}`}
+                                        aria-pressed={isSelected}
+                                        disabled={isSubmitted}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onSelectQuestion(q.questionNumber);
+                                          onAnswerChange(
+                                            q.questionNumber,
+                                            isSelected ? "" : optValue,
+                                          );
+                                        }}
+                                        style={
+                                          isSelected
+                                            ? {
+                                                backgroundColor:
+                                                  themeTokens.accent,
+                                                borderColor:
+                                                  themeTokens.activeRing,
+                                                color: themeTokens.accentInk,
+                                              }
+                                            : {
+                                                backgroundColor:
+                                                  themeTokens.cardBg,
+                                                borderColor: themeTokens.border,
+                                                color: themeTokens.ink,
+                                              }
+                                        }
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold tracking-wide transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                      >
+                                        {isSelected ? (
+                                          <Check
+                                            className="h-3.5 w-3.5"
+                                            aria-hidden="true"
+                                          />
+                                        ) : null}
+                                        <span>{optValue}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : null}
+
+                              {group.questionType === "MCQ_SINGLE" &&
+                              q.options &&
+                              q.options.length > 0 ? (
+                                <div
+                                  role="group"
+                                  aria-label={`Chọn phương án cho câu ${q.questionNumber}`}
+                                  className="space-y-1.5 pt-0.5 text-xs sm:text-sm"
+                                >
+                                  {q.options.map((opt) => {
+                                    const isSelected =
+                                      currentValue.toUpperCase() ===
+                                      opt.key.toUpperCase();
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        data-testid={`choice-${q.questionNumber}-${opt.key}`}
+                                        aria-pressed={isSelected}
+                                        disabled={isSubmitted}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onSelectQuestion(q.questionNumber);
+                                          onAnswerChange(
+                                            q.questionNumber,
+                                            isSelected ? "" : opt.key,
+                                          );
+                                        }}
+                                        style={
+                                          isSelected
+                                            ? {
+                                                backgroundColor:
+                                                  themeTokens.answeredBg,
+                                                borderColor:
+                                                  themeTokens.answeredBorder,
+                                                color: themeTokens.answeredInk,
+                                              }
+                                            : {
+                                                backgroundColor:
+                                                  themeTokens.cardBg,
+                                                borderColor: themeTokens.border,
+                                                color: themeTokens.ink,
+                                              }
+                                        }
+                                        className="flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left leading-snug transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                      >
+                                        <span className="font-bold">
+                                          {opt.key}.
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                          {opt.text}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : null}
+
+                              {group.questionType === "MCQ_MULTI" ? (
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                  <span
+                                    style={
+                                      isAnswered
+                                        ? {
+                                            backgroundColor:
+                                              themeTokens.answeredBg,
+                                            borderColor:
+                                              themeTokens.answeredBorder,
+                                            color: themeTokens.answeredInk,
+                                          }
+                                        : {
+                                            backgroundColor: themeTokens.cardBg,
+                                            borderColor: themeTokens.border,
+                                            color: themeTokens.inkMuted,
+                                          }
+                                    }
+                                    className="inline-flex items-center rounded-md border px-2 py-0.5 font-semibold"
+                                  >
+                                    {isAnswered
+                                      ? `Phương án gán: ${currentValue}`
+                                      : "Chưa chọn đáp án"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    data-testid={`jump-to-mcq-multi-${q.questionNumber}`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      jumpToMcqMultiGroup(group.startQuestion);
+                                    }}
+                                    style={{
+                                      color:
+                                        themeTokens.id === "dark"
+                                          ? "#7ADFD6"
+                                          : themeTokens.accent,
+                                    }}
+                                    className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline cursor-pointer"
+                                  >
+                                    <ArrowUp
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      Lên cụm chọn đáp án{" "}
+                                      {group.startQuestion}–{group.endQuestion}
+                                    </span>
+                                  </button>
+                                </div>
+                              ) : null}
+
+                              {group.questionType === "MATCHING_INFORMATION" &&
+                              group.sharedOptions &&
+                              group.sharedOptions.length > 0 ? (
+                                <div
+                                  role="group"
+                                  aria-label={`Chọn đoạn văn cho câu ${q.questionNumber}`}
+                                  className="flex flex-wrap gap-1.5"
+                                >
+                                  {group.sharedOptions.map((opt) => {
+                                    const isSelected =
+                                      currentValue.toUpperCase() ===
+                                      opt.key.toUpperCase();
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        data-testid={`choice-${q.questionNumber}-${opt.key}`}
+                                        aria-pressed={isSelected}
+                                        disabled={isSubmitted}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onSelectQuestion(q.questionNumber);
+                                          onAnswerChange(
+                                            q.questionNumber,
+                                            isSelected ? "" : opt.key,
+                                          );
+                                        }}
+                                        style={
+                                          isSelected
+                                            ? {
+                                                backgroundColor:
+                                                  themeTokens.accent,
+                                                borderColor:
+                                                  themeTokens.activeRing,
+                                                color: themeTokens.accentInk,
+                                              }
+                                            : {
+                                                backgroundColor:
+                                                  themeTokens.cardBg,
+                                                borderColor: themeTokens.border,
+                                                color: themeTokens.ink,
+                                              }
+                                        }
+                                        className="inline-flex h-8 min-w-[36px] items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition-colors hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-65"
+                                      >
+                                        {opt.key}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : null}
+
+                              {(group.questionType === "MATCHING_HEADINGS" ||
+                                group.questionType === "MATCHING_FEATURES" ||
+                                group.questionType ===
+                                  "MATCHING_SENTENCE_ENDINGS" ||
+                                group.questionType === "SUMMARY_WORD_BANK") &&
+                              group.sharedOptions &&
+                              group.sharedOptions.length > 0 ? (
+                                <select
+                                  data-testid={`question-select-${q.questionNumber}`}
+                                  aria-label={`Chọn đáp án cho câu ${q.questionNumber}`}
+                                  disabled={isSubmitted}
+                                  value={currentValue}
+                                  onFocus={() =>
+                                    onSelectQuestion(q.questionNumber)
+                                  }
+                                  onChange={(e) => {
+                                    onSelectQuestion(q.questionNumber);
+                                    onAnswerChange(
+                                      q.questionNumber,
+                                      e.target.value,
+                                    );
+                                  }}
+                                  style={getInputColors(themeTokens, {
+                                    active: isActive,
+                                  })}
+                                  className="w-full min-w-0 max-w-full rounded-lg border px-3 py-2 text-xs font-medium sm:text-sm disabled:cursor-not-allowed disabled:opacity-75"
+                                >
+                                  <option
+                                    value=""
+                                    style={{
+                                      backgroundColor: themeTokens.inputBg,
+                                      color: themeTokens.inputInk,
+                                    }}
+                                  >
+                                    {group.questionType === "MATCHING_HEADINGS"
+                                      ? "-- Chọn tiêu đề --"
+                                      : group.questionType ===
+                                          "SUMMARY_WORD_BANK"
+                                        ? "-- Chọn từ --"
+                                        : "-- Chọn phương án --"}
+                                  </option>
+                                  {group.sharedOptions.map((opt) => {
+                                    const otherUsers = (
+                                      usageMap.get(
+                                        opt.key.trim().toUpperCase(),
+                                      ) ?? []
+                                    ).filter((n) => n !== q.questionNumber);
+                                    return (
+                                      <option
+                                        key={opt.key}
+                                        value={opt.key}
+                                        style={{
+                                          backgroundColor: themeTokens.inputBg,
+                                          color: themeTokens.inputInk,
+                                        }}
+                                      >
+                                        {opt.key} — {opt.text}
+                                        {otherUsers.length > 0
+                                          ? ` (đã dùng: Câu ${otherUsers.join(", ")})`
+                                          : ""}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
                               ) : null}
                             </div>
                           </div>
@@ -421,6 +1199,7 @@ export function QuestionsPane({
                             type="button"
                             data-testid={`flag-question-${q.questionNumber}`}
                             aria-pressed={isFlagged}
+                            disabled={isSubmitted}
                             aria-label={
                               isFlagged
                                 ? `Bỏ gắn cờ câu ${q.questionNumber}`
@@ -443,7 +1222,7 @@ export function QuestionsPane({
                                     color: themeTokens.inkMuted,
                                   }
                             }
-                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer"
+                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <Flag
                               className={cn(

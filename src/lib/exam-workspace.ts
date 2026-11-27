@@ -1,5 +1,6 @@
 import type { SafePassageDTO, TestModeValue } from "./ielts-types";
 
+export * from "./exam-questions";
 export * from "./exam-theme";
 export * from "./exam-timer";
 export * from "./highlight-engine";

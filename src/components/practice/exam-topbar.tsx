@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Eye, EyeOff, Send } from "lucide-react";
 import Link from "next/link";
 import {
   EXAM_FONT_SIZES,
@@ -27,6 +27,9 @@ interface ExamTopbarProps {
   timerSeverity: TimerSeverity;
   showSeconds: boolean;
   onToggleShowSeconds: () => void;
+  isSubmitted: boolean;
+  onOpenSubmitConfirm: () => void;
+  onOpenReceipt: () => void;
 }
 
 function getTimerBadgeStyles(
@@ -64,6 +67,9 @@ export function ExamTopbar({
   timerSeverity,
   showSeconds,
   onToggleShowSeconds,
+  isSubmitted,
+  onOpenSubmitConfirm,
+  onOpenReceipt,
 }: ExamTopbarProps) {
   const modeLabel =
     mode === "FULL_TEST" && selectedPassageNumber !== null
@@ -198,34 +204,67 @@ export function ExamTopbar({
             </div>
           </div>
 
-          <div
-            data-testid="exam-timer"
-            data-timer-state={timerSeverity}
-            style={timerStyle}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5"
-          >
-            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span
-              data-testid="exam-timer-display"
-              className="font-mono text-xs font-bold tracking-tight tabular-nums sm:text-sm"
+          <div className="flex items-center gap-2">
+            <div
+              data-testid="exam-timer"
+              data-timer-state={timerSeverity}
+              style={timerStyle}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5"
             >
-              {formattedTime}
-            </span>
-            <button
-              type="button"
-              data-testid="toggle-timer-seconds"
-              aria-pressed={!showSeconds}
-              aria-label={showSeconds ? "Ẩn phần giây" : "Hiện phần giây"}
-              title={showSeconds ? "Ẩn phần giây" : "Hiện phần giây"}
-              onClick={onToggleShowSeconds}
-              className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded transition-opacity hover:opacity-75 cursor-pointer"
-            >
-              {showSeconds ? (
-                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-            </button>
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span
+                data-testid="exam-timer-display"
+                className="font-mono text-xs font-bold tracking-tight tabular-nums sm:text-sm"
+              >
+                {formattedTime}
+              </span>
+              <button
+                type="button"
+                data-testid="toggle-timer-seconds"
+                aria-pressed={!showSeconds}
+                aria-label={showSeconds ? "Ẩn phần giây" : "Hiện phần giây"}
+                title={showSeconds ? "Ẩn phần giây" : "Hiện phần giây"}
+                onClick={onToggleShowSeconds}
+                className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded transition-opacity hover:opacity-75 cursor-pointer"
+              >
+                {showSeconds ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            {isSubmitted ? (
+              <button
+                type="button"
+                data-testid="view-receipt-btn"
+                onClick={onOpenReceipt}
+                style={{
+                  backgroundColor: themeTokens.answeredBg,
+                  borderColor: themeTokens.answeredBorder,
+                  color: themeTokens.answeredInk,
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Đã nộp · Biên nhận</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="submit-exam-btn"
+                onClick={onOpenSubmitConfirm}
+                style={{
+                  backgroundColor: themeTokens.accent,
+                  color: themeTokens.accentInk,
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer"
+              >
+                <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Nộp bài</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

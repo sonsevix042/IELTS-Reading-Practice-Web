@@ -3,16 +3,15 @@
 import {
   AlertTriangle,
   BookOpen,
-  Clock,
+  CheckCircle2,
   GripVertical,
   HelpCircle,
+  RotateCcw,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -24,23 +23,38 @@ import type { ParagraphSelectionSlice } from "@/lib/dom-selection";
 import {
   addOrUpdateHighlight,
   changeHighlightColor,
+  clearExamDraft,
   clearPassageHighlights,
+  computeSubmissionSummary,
   EXAM_THEME_CONFIG,
   findPassageByQuestionNumber,
   formatCountdown,
+  getExamDraftScopeKey,
+  getExamDraftStorageKey,
   getInitialDurationSeconds,
   getInitialQuestionNumber,
+  getMaxHighlightSequence,
   getTimerSeverity,
+  hasMeaningfulDraftProgress,
   isValidExamFontSize,
   isValidExamTheme,
+  loadExamDraft,
   removeHighlight,
+  saveExamDraft,
+  toggleMcqMultiSelection,
+  type ExamDraftPayload,
   type ExamFontSize,
   type ExamTheme,
   type HighlightColor,
   type TextHighlight,
 } from "@/lib/exam-workspace";
-import type { TestDetailDTO } from "@/lib/ielts-types";
+import type { SafeQuestionGroupDTO, TestDetailDTO } from "@/lib/ielts-types";
 import { cn } from "@/lib/utils";
+import {
+  ResumeDraftDialog,
+  SubmissionReceiptDialog,
+  SubmitConfirmDialog,
+} from "./exam-dialogs";
 import { ExamTopbar } from "./exam-topbar";
 import { PassagePane } from "./passage-pane";
 import { QuestionPalette } from "./question-palette";
@@ -134,6 +148,7 @@ export function PracticeWorkspace({
   const [showSeconds, setShowSeconds] = useState<boolean>(true);
 
   const [highlights, setHighlights] = useState<TextHighlight[]>([]);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
   const [flaggedQuestions, setFlaggedQuestions] = useState<Set<number>>(
     () => new Set(),
   );
@@ -147,7 +162,16 @@ export function PracticeWorkspace({
   const [remainingSeconds, setRemainingSeconds] = useState<number>(
     initialDurationSeconds,
   );
-  const [expiredModalDismissed, setExpiredModalDismissed] = useState(false);
+  const [draftChecked, setDraftChecked] = useState(false);
+  const [pendingResumeDraft, setPendingResumeDraft] =
+    useState<ExamDraftPayload | null>(null);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitReason, setSubmitReason] = useState<"manual" | "expired" | null>(
+    null,
+  );
+  const [receiptDialogDismissed, setReceiptDialogDismissed] = useState(false);
+  const [submittedElapsedSeconds, setSubmittedElapsedSeconds] = useState(0);
 
   const passageScrollRef = useRef<HTMLDivElement>(null);
   const questionsScrollRef = useRef<HTMLDivElement>(null);
@@ -155,10 +179,11 @@ export function PracticeWorkspace({
     Record<number, { passage: number; questions: number }>
   >({});
   const pendingScrollQuestionRef = useRef<number | null>(null);
+  const prevPassageRef = useRef<number>(initialPassageNumber);
   const isRestoringScrollRef = useRef(false);
   const highlightIdSeqRef = useRef(0);
-  const expiredDialogRef = useRef<HTMLDialogElement>(null);
-  const expiredTitleId = useId();
+  const remainingSecondsRef = useRef<number>(initialDurationSeconds);
+  const pauseForResumeRef = useRef(false);
 
   const themeTokens = EXAM_THEME_CONFIG[theme];
 
@@ -171,33 +196,88 @@ export function PracticeWorkspace({
     selectedPassageNumber === null &&
     visiblePassages.length > 1;
 
-  // Hydrate user preferences from localStorage after mount (SSR-safe)
+  const scopeKey = getExamDraftScopeKey(selectedPassageNumber);
+  const draftStorageKey = getExamDraftStorageKey(
+    test.slug,
+    selectedPassageNumber,
+  );
+  const draftContext = useMemo(
+    () => ({
+      testSlug: test.slug,
+      scopeKey,
+      maxDurationSeconds: initialDurationSeconds,
+      visiblePassages,
+    }),
+    [test.slug, scopeKey, initialDurationSeconds, visiblePassages],
+  );
+
+  const submissionSummary = useMemo(
+    () =>
+      computeSubmissionSummary(visiblePassages, answers, flaggedQuestions),
+    [visiblePassages, answers, flaggedQuestions],
+  );
+
+  const isTimerPaused = pendingResumeDraft !== null || isSubmitted;
+
+  // Hydrate user preferences and check saved draft from localStorage after mount (SSR-safe)
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(EXAM_PREFS_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as StoredExamPrefs;
-      if (isValidExamFontSize(parsed.fontSize)) {
-        setFontSize(parsed.fontSize);
-      }
-      if (isValidExamTheme(parsed.theme)) {
-        setTheme(parsed.theme);
-      }
-      if (typeof parsed.showSeconds === "boolean") {
-        setShowSeconds(parsed.showSeconds);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoredExamPrefs;
+        if (isValidExamFontSize(parsed.fontSize)) {
+          setFontSize(parsed.fontSize);
+        }
+        if (isValidExamTheme(parsed.theme)) {
+          setTheme(parsed.theme);
+        }
+        if (typeof parsed.showSeconds === "boolean") {
+          setShowSeconds(parsed.showSeconds);
+        }
       }
     } catch {
-      // Ignore corrupt localStorage payloads
+      // Ignore corrupt localStorage preference payloads
     }
-  }, []);
 
-  // Anti-drift countdown timer anchored on Date.now()
+    const loadedDraft = loadExamDraft(
+      window.localStorage,
+      draftStorageKey,
+      draftContext,
+    );
+    if (loadedDraft && hasMeaningfulDraftProgress(loadedDraft)) {
+      pauseForResumeRef.current = true;
+      remainingSecondsRef.current = loadedDraft.remainingSeconds;
+      setRemainingSeconds(loadedDraft.remainingSeconds);
+      setPendingResumeDraft(loadedDraft);
+    } else {
+      pauseForResumeRef.current = false;
+    }
+    setDraftChecked(true);
+  }, [draftStorageKey, draftContext]);
+
+  // Anti-drift countdown timer anchored on Date.now() — pauses during Resume dialog & freezes upon submit
   useEffect(() => {
-    const endTimeMs = Date.now() + initialDurationSeconds * 1000;
+    if (isTimerPaused || pauseForResumeRef.current) {
+      return;
+    }
+
+    const endTimeMs = Date.now() + remainingSecondsRef.current * 1000;
+    let expiredHandled = false;
 
     const syncRemaining = () => {
       const next = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+      remainingSecondsRef.current = next;
       setRemainingSeconds(next);
+
+      if (next === 0 && !expiredHandled) {
+        expiredHandled = true;
+        clearExamDraft(window.localStorage, draftStorageKey);
+        setSubmitConfirmOpen(false);
+        setIsSubmitted(true);
+        setSubmitReason("expired");
+        setSubmittedElapsedSeconds(initialDurationSeconds);
+        setReceiptDialogDismissed(false);
+      }
     };
 
     syncRemaining();
@@ -214,72 +294,53 @@ export function PracticeWorkspace({
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [initialDurationSeconds]);
+  }, [isTimerPaused, draftStorageKey, initialDurationSeconds]);
 
-  // Open expired modal once when remainingSeconds hits 0
+  // Auto-save active draft cleanly to localStorage once initial check completes
   useEffect(() => {
-    const dialog = expiredDialogRef.current;
-    if (!dialog) return;
-
-    if (remainingSeconds === 0 && !expiredModalDismissed) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [remainingSeconds, expiredModalDismissed]);
-
-  useEffect(() => {
-    const dialog = expiredDialogRef.current;
-    if (!dialog) return;
-
-    const handleClose = () => {
-      dialog.returnValue = "";
-      setExpiredModalDismissed(true);
-    };
-
-    dialog.addEventListener("close", handleClose);
-
-    let pressedOutside = false;
-    let removeFallback: (() => void) | null = null;
-
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const isOutside = (e: PointerEvent) => {
-        const rect = dialog.getBoundingClientRect();
-        return (
-          e.clientX < rect.left ||
-          e.clientX > rect.right ||
-          e.clientY < rect.top ||
-          e.clientY > rect.bottom
-        );
-      };
-      const onPointerDown = (e: PointerEvent) => {
-        pressedOutside = isOutside(e);
-      };
-      const onPointerUp = (e: PointerEvent) => {
-        if (pressedOutside && isOutside(e) && dialog.open) {
-          dialog.close();
-        }
-        pressedOutside = false;
-      };
-      dialog.addEventListener("pointerdown", onPointerDown);
-      dialog.addEventListener("pointerup", onPointerUp);
-      removeFallback = () => {
-        dialog.removeEventListener("pointerdown", onPointerDown);
-        dialog.removeEventListener("pointerup", onPointerUp);
-      };
+    if (!draftChecked || pendingResumeDraft !== null || isSubmitted) {
+      return;
     }
 
-    return () => {
-      dialog.removeEventListener("close", handleClose);
-      if (removeFallback) removeFallback();
+    const payload: ExamDraftPayload = {
+      version: 1,
+      testSlug: test.slug,
+      scopeKey,
+      answers,
+      flaggedQuestions: Array.from(flaggedQuestions).sort((a, b) => a - b),
+      highlights,
+      remainingSeconds,
+      activePassageNumber,
+      activeQuestionNumber,
+      updatedAt: new Date().toISOString(),
     };
-  }, []);
+
+    if (hasMeaningfulDraftProgress(payload)) {
+      saveExamDraft(window.localStorage, draftStorageKey, payload);
+    } else {
+      clearExamDraft(window.localStorage, draftStorageKey);
+    }
+  }, [
+    draftChecked,
+    pendingResumeDraft,
+    isSubmitted,
+    test.slug,
+    scopeKey,
+    draftStorageKey,
+    answers,
+    flaggedQuestions,
+    highlights,
+    remainingSeconds,
+    activePassageNumber,
+    activeQuestionNumber,
+  ]);
 
   // Restore scrollTop synchronously before paint on layout/passage/tab changes
   useLayoutEffect(() => {
     isRestoringScrollRef.current = true;
+    const passageChanged = prevPassageRef.current !== activePassageNumber;
+    prevPassageRef.current = activePassageNumber;
+
     const saved = scrollPositionsRef.current[activePassageNumber] ?? {
       passage: 0,
       questions: 0,
@@ -290,7 +351,7 @@ export function PracticeWorkspace({
     }
     if (
       questionsScrollRef.current &&
-      pendingScrollQuestionRef.current === null
+      (passageChanged || pendingScrollQuestionRef.current === null)
     ) {
       questionsScrollRef.current.scrollTop = saved.questions;
     }
@@ -423,17 +484,103 @@ export function PracticeWorkspace({
     setHighlights((prev) => clearPassageHighlights(prev, activePassageNumber));
   }, [activePassageNumber]);
 
-  const handleToggleFlag = useCallback((questionNumber: number) => {
-    setFlaggedQuestions((prev) => {
-      const next = new Set(prev);
-      if (next.has(questionNumber)) {
-        next.delete(questionNumber);
-      } else {
-        next.add(questionNumber);
-      }
-      return next;
-    });
-  }, []);
+  const handleAnswerChange = useCallback(
+    (questionNumber: number, value: string) => {
+      if (isSubmitted) return;
+      setAnswers((prev) => ({
+        ...prev,
+        [questionNumber]: value,
+      }));
+    },
+    [isSubmitted],
+  );
+
+  const handleToggleMcqMulti = useCallback(
+    (group: SafeQuestionGroupDTO, optionKey: string) => {
+      if (isSubmitted) return;
+      setAnswers((prev) =>
+        toggleMcqMultiSelection(group, prev, optionKey, isSubmitted),
+      );
+    },
+    [isSubmitted],
+  );
+
+  const handleToggleFlag = useCallback(
+    (questionNumber: number) => {
+      if (isSubmitted) return;
+      setFlaggedQuestions((prev) => {
+        const next = new Set(prev);
+        if (next.has(questionNumber)) {
+          next.delete(questionNumber);
+        } else {
+          next.add(questionNumber);
+        }
+        return next;
+      });
+    },
+    [isSubmitted],
+  );
+
+  const handleContinueDraft = useCallback(() => {
+    if (!pendingResumeDraft) return;
+    pauseForResumeRef.current = false;
+    setAnswers(pendingResumeDraft.answers);
+    setFlaggedQuestions(new Set(pendingResumeDraft.flaggedQuestions));
+    setHighlights(pendingResumeDraft.highlights);
+    highlightIdSeqRef.current = Math.max(
+      highlightIdSeqRef.current,
+      getMaxHighlightSequence(pendingResumeDraft.highlights),
+    );
+    remainingSecondsRef.current = pendingResumeDraft.remainingSeconds;
+    setRemainingSeconds(pendingResumeDraft.remainingSeconds);
+    setActivePassageNumber(pendingResumeDraft.activePassageNumber);
+    setActiveQuestionNumber(pendingResumeDraft.activeQuestionNumber);
+    setPendingResumeDraft(null);
+  }, [pendingResumeDraft]);
+
+  const handleRestartSession = useCallback(() => {
+    pauseForResumeRef.current = false;
+    clearExamDraft(window.localStorage, draftStorageKey);
+    scrollPositionsRef.current = {};
+    pendingScrollQuestionRef.current = null;
+    setPendingScrollQuestion(null);
+    setAnswers({});
+    setFlaggedQuestions(new Set());
+    setHighlights([]);
+    remainingSecondsRef.current = initialDurationSeconds;
+    setRemainingSeconds(initialDurationSeconds);
+    setActivePassageNumber(initialPassageNumber);
+    setActiveQuestionNumber(initialQuestionNumber);
+    setSubmitConfirmOpen(false);
+    setIsSubmitted(false);
+    setSubmitReason(null);
+    setReceiptDialogDismissed(false);
+    setSubmittedElapsedSeconds(0);
+    setPendingResumeDraft(null);
+
+    if (passageScrollRef.current) {
+      passageScrollRef.current.scrollTop = 0;
+    }
+    if (questionsScrollRef.current) {
+      questionsScrollRef.current.scrollTop = 0;
+    }
+  }, [
+    draftStorageKey,
+    initialDurationSeconds,
+    initialPassageNumber,
+    initialQuestionNumber,
+  ]);
+
+  const handleConfirmManualSubmit = useCallback(() => {
+    clearExamDraft(window.localStorage, draftStorageKey);
+    setSubmitConfirmOpen(false);
+    setIsSubmitted(true);
+    setSubmitReason("manual");
+    setSubmittedElapsedSeconds(
+      Math.max(0, initialDurationSeconds - remainingSecondsRef.current),
+    );
+    setReceiptDialogDismissed(false);
+  }, [draftStorageKey, initialDurationSeconds]);
 
   const flushCurrentScrollPositions = useCallback(() => {
     const current = scrollPositionsRef.current[activePassageNumber] ?? {
@@ -505,12 +652,12 @@ export function PracticeWorkspace({
   const timerSeverity = getTimerSeverity(remainingSeconds);
   const formattedTime = formatCountdown(remainingSeconds, showSeconds);
   const popoverDismissKey = `${isDesktop}-${activePassage.passageNumber}-${mobileTab}`;
-  const closedByProps = { closedby: "any" } as Record<string, string>;
 
   return (
     <div
       data-testid="exam-workspace"
       data-exam-theme={theme}
+      data-submitted={isSubmitted ? "true" : "false"}
       style={{
         backgroundColor: themeTokens.shellBg,
         color: themeTokens.ink,
@@ -531,6 +678,9 @@ export function PracticeWorkspace({
         timerSeverity={timerSeverity}
         showSeconds={showSeconds}
         onToggleShowSeconds={handleToggleShowSeconds}
+        isSubmitted={isSubmitted}
+        onOpenSubmitConfirm={() => setSubmitConfirmOpen(true)}
+        onOpenReceipt={() => setReceiptDialogDismissed(false)}
       />
 
       {warning && !warningDismissed ? (
@@ -560,6 +710,56 @@ export function PracticeWorkspace({
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
+        </div>
+      ) : null}
+
+      {isSubmitted && receiptDialogDismissed ? (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="submitted-status-banner"
+          style={{
+            backgroundColor: themeTokens.answeredBg,
+            borderColor: themeTokens.answeredBorder,
+            color: themeTokens.answeredInk,
+          }}
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs sm:px-5"
+        >
+          <div className="flex min-w-0 items-center gap-2 font-semibold">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Bài làm đã được nộp ({submissionSummary.answeredCount}/
+              {submissionSummary.totalQuestions} câu) và đã khóa chỉnh sửa.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="banner-view-receipt-btn"
+              onClick={() => setReceiptDialogDismissed(false)}
+              style={{
+                backgroundColor: themeTokens.cardBg,
+                borderColor: themeTokens.answeredBorder,
+                color: themeTokens.answeredInk,
+              }}
+              className="inline-flex h-7 items-center rounded-md border px-2.5 text-xs font-bold cursor-pointer hover:opacity-90"
+            >
+              Xem biên nhận
+            </button>
+            <button
+              type="button"
+              data-testid="banner-restart-btn"
+              onClick={handleRestartSession}
+              style={{
+                backgroundColor: themeTokens.accent,
+                color: themeTokens.accentInk,
+              }}
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-xs font-bold cursor-pointer hover:opacity-90"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Bắt đầu lượt mới</span>
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -632,6 +832,10 @@ export function PracticeWorkspace({
                 activeQuestionNumber={activeQuestionNumber}
                 flashQuestionNumber={flashQuestionNumber}
                 flaggedQuestions={flaggedQuestions}
+                answers={answers}
+                isSubmitted={isSubmitted}
+                onAnswerChange={handleAnswerChange}
+                onToggleMcqMulti={handleToggleMcqMulti}
                 onToggleFlag={handleToggleFlag}
                 onSelectQuestion={setActiveQuestionNumber}
                 themeTokens={themeTokens}
@@ -751,6 +955,10 @@ export function PracticeWorkspace({
                   activeQuestionNumber={activeQuestionNumber}
                   flashQuestionNumber={flashQuestionNumber}
                   flaggedQuestions={flaggedQuestions}
+                  answers={answers}
+                  isSubmitted={isSubmitted}
+                  onAnswerChange={handleAnswerChange}
+                  onToggleMcqMulti={handleToggleMcqMulti}
                   onToggleFlag={handleToggleFlag}
                   onSelectQuestion={setActiveQuestionNumber}
                   themeTokens={themeTokens}
@@ -768,77 +976,44 @@ export function PracticeWorkspace({
         passages={visiblePassages}
         activeQuestionNumber={activeQuestionNumber}
         flaggedQuestions={flaggedQuestions}
+        answers={answers}
         onJumpToQuestion={handleJumpToQuestion}
         themeTokens={themeTokens}
       />
 
-      <dialog
-        ref={expiredDialogRef}
-        aria-labelledby={expiredTitleId}
-        data-testid="timer-expired-dialog"
-        {...closedByProps}
-        style={{
-          backgroundColor: themeTokens.cardBg,
-          borderColor: themeTokens.border,
-          color: themeTokens.ink,
-        }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border p-6 shadow-xl open:flex open:flex-col open:gap-4"
-      >
-        <div className="flex items-start gap-3">
-          <div
-            style={{
-              backgroundColor:
-                theme === "dark" ? "#3D1820" : "#FDECEC",
-              color: theme === "dark" ? "#FECACA" : "#991B1B",
-            }}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-          >
-            <Clock className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="space-y-1.5">
-            <h2 id={expiredTitleId} className="text-base font-bold sm:text-lg">
-              Đã hết thời gian làm bài (00:00)
-            </h2>
-            <p
-              style={{ color: themeTokens.inkMuted }}
-              className="text-xs leading-relaxed sm:text-sm"
-            >
-              Thời lượng đếm ngược của phiên luyện tập đã kết thúc. Bạn có thể
-              đóng thông báo để tiếp tục rà soát lại bài đọc và câu hỏi, hoặc
-              quay lại Kho đề.
-            </p>
-          </div>
-        </div>
+      {pendingResumeDraft ? (
+        <ResumeDraftDialog
+          draft={pendingResumeDraft}
+          totalQuestions={submissionSummary.totalQuestions}
+          themeTokens={themeTokens}
+          onContinue={handleContinueDraft}
+          onRestart={handleRestartSession}
+        />
+      ) : null}
 
-        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            autoFocus
-            data-testid="expired-modal-dismiss"
-            onClick={() => expiredDialogRef.current?.close()}
-            style={{
-              backgroundColor: themeTokens.surfaceBg,
-              borderColor: themeTokens.border,
-              color: themeTokens.ink,
-            }}
-            className="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85 cursor-pointer"
-          >
-            Đóng &amp; xem lại đề
-          </button>
+      {submitConfirmOpen && !isSubmitted ? (
+        <SubmitConfirmDialog
+          open={true}
+          summary={submissionSummary}
+          formattedRemainingTime={formattedTime}
+          themeTokens={themeTokens}
+          onCancel={() => setSubmitConfirmOpen(false)}
+          onConfirm={handleConfirmManualSubmit}
+        />
+      ) : null}
 
-          <Link
-            href="/"
-            data-testid="expired-modal-home"
-            style={{
-              backgroundColor: themeTokens.accent,
-              color: themeTokens.accentInk,
-            }}
-            className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90"
-          >
-            Quay lại Kho đề
-          </Link>
-        </div>
-      </dialog>
+      {isSubmitted && submitReason !== null ? (
+        <SubmissionReceiptDialog
+          key={submitReason}
+          open={!receiptDialogDismissed}
+          submitReason={submitReason}
+          summary={submissionSummary}
+          elapsedSeconds={submittedElapsedSeconds}
+          themeTokens={themeTokens}
+          onDismiss={() => setReceiptDialogDismissed(true)}
+          onRestart={handleRestartSession}
+        />
+      ) : null}
     </div>
   );
 }
