@@ -260,6 +260,128 @@ export interface ImportPreviewPassageDTO {
   questionTypes: QuestionTypeValue[];
 }
 
+export const SUBMIT_REASONS = ["MANUAL", "EXPIRED"] as const;
+export type SubmitReasonValue = (typeof SUBMIT_REASONS)[number];
+
+export const MAX_ATTEMPT_PAYLOAD_BYTES = 1024 * 1024;
+
+export type QuestionGradingStatus = "CORRECT" | "INCORRECT" | "UNANSWERED";
+
+export interface GradedQuestionDetail {
+  questionNumber: number;
+  passageNumber: number;
+  questionType: QuestionTypeValue;
+  wordLimit: number | null;
+  wordCount: number;
+  exceededWordLimit: boolean;
+  userAnswer: string;
+  acceptedAnswers: string[];
+  groupAcceptedAnswers: string[] | null;
+  isCorrect: boolean;
+  isUnanswered: boolean;
+  isFlagged: boolean;
+  status: QuestionGradingStatus;
+}
+
+export interface PassageBreakdownItem {
+  passageNumber: number;
+  passageTitle: string;
+  startQuestion: number;
+  endQuestion: number;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  accuracyPercent: number;
+}
+
+export interface QuestionTypeBreakdownItem {
+  questionType: QuestionTypeValue;
+  label: string;
+  shortLabel: string;
+  categoryVi: string;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  accuracyPercent: number;
+}
+
+export interface GradedAttemptResult {
+  score: number;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  flaggedCount: number;
+  accuracyPercent: number;
+  bandScore: number;
+  isEstimatedBand: boolean;
+  equivalentScore40: number;
+  questions: GradedQuestionDetail[];
+  passageBreakdown: PassageBreakdownItem[];
+  questionTypeBreakdown: QuestionTypeBreakdownItem[];
+}
+
+export interface AttemptHighlightItem {
+  id: string;
+  passageNumber: number;
+  paragraphIndex: number;
+  startOffset: number;
+  endOffset: number;
+  color: "yellow" | "mint" | "rose";
+}
+
+export interface AttemptResultDTO {
+  attemptId: string;
+  testId: string;
+  testSlug: string;
+  testTitle: string;
+  testSource: string;
+  testTopic: string;
+  testMode: TestModeValue;
+  attemptMode: TestModeValue;
+  passageNumber: number | null;
+  durationSeconds: number;
+  effectiveDurationSeconds: number;
+  submitReason: SubmitReasonValue;
+  timeSpentSeconds: number;
+  submittedAt: string;
+  submittedAtFormatted: string;
+  score: number;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  flaggedCount: number;
+  accuracyPercent: number;
+  bandScore: number;
+  isEstimatedBand: boolean;
+  equivalentScore40: number;
+  questions: GradedQuestionDetail[];
+  passageBreakdown: PassageBreakdownItem[];
+  questionTypeBreakdown: QuestionTypeBreakdownItem[];
+  flaggedQuestions: number[];
+  highlights: AttemptHighlightItem[];
+}
+
+export interface SubmitAttemptRequestDTO {
+  testSlug: string;
+  mode?: TestModeValue;
+  passageNumber?: number | null;
+  submitReason?: "manual" | "expired" | SubmitReasonValue;
+  timeSpentSeconds: number;
+  answers: Record<string, string>;
+  flaggedQuestions?: number[];
+  highlights?: AttemptHighlightItem[];
+}
+
+export interface SubmitAttemptResponseDTO {
+  ok: true;
+  attemptId: string;
+  result: AttemptResultDTO;
+}
+
 export interface ImportPreviewDTO {
   slug: string;
   title: string;

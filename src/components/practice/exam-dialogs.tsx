@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  CheckCircle2,
+  AlertCircle,
   Clock,
-  FileCheck2,
   History,
+  Loader2,
   RotateCcw,
   Send,
 } from "lucide-react";
@@ -253,6 +253,8 @@ export function ResumeDraftDialog({
 
 interface SubmitConfirmDialogProps {
   open: boolean;
+  isSubmitting: boolean;
+  submitError: string | null;
   summary: SubmissionSummary;
   formattedRemainingTime: string;
   themeTokens: ExamThemeTokens;
@@ -262,6 +264,8 @@ interface SubmitConfirmDialogProps {
 
 export function SubmitConfirmDialog({
   open,
+  isSubmitting,
+  submitError,
   summary,
   formattedRemainingTime,
   themeTokens,
@@ -273,11 +277,14 @@ export function SubmitConfirmDialog({
   const descId = useId();
 
   useModalDialogSync(dialogRef, open, {
-    allowLightDismiss: true,
+    allowLightDismiss: !isSubmitting,
     onDismiss: onCancel,
+    preventCancel: isSubmitting,
   });
 
-  const closedByProps = { closedby: "any" } as Record<string, string>;
+  const closedByProps = {
+    closedby: isSubmitting ? "none" : "any",
+  } as Record<string, string>;
 
   return (
     <dialog
@@ -285,6 +292,11 @@ export function SubmitConfirmDialog({
       aria-labelledby={titleId}
       aria-describedby={descId}
       data-testid="submit-confirm-dialog"
+      onCancel={(e) => {
+        if (isSubmitting) {
+          e.preventDefault();
+        }
+      }}
       {...closedByProps}
       style={{
         backgroundColor: themeTokens.cardBg,
@@ -301,19 +313,24 @@ export function SubmitConfirmDialog({
           }}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
         >
-          <Send className="h-5 w-5" aria-hidden="true" />
+          {isSubmitting ? (
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="h-5 w-5" aria-hidden="true" />
+          )}
         </div>
         <div className="space-y-1.5">
           <h2 id={titleId} className="text-base font-bold sm:text-lg">
-            Xác nhận nộp bài?
+            {isSubmitting ? "Đang chấm điểm bài làm..." : "Xác nhận nộp bài?"}
           </h2>
           <p
             id={descId}
             style={{ color: themeTokens.inkMuted }}
             className="text-xs leading-relaxed sm:text-sm"
           >
-            Sau khi nộp, các ô nhập và lựa chọn đáp án sẽ được khóa để ghi nhận
-            bài làm của bạn.
+            {isSubmitting
+              ? "Hệ thống đang đối chiếu đáp án chuẩn IELTS và quy đổi Band Score. Vui lòng chờ trong giây lát."
+              : "Sau khi nộp, bài làm sẽ được chấm điểm chuẩn IELTS và chuyển tới trang tổng quan kết quả."}
           </p>
         </div>
       </div>
@@ -384,123 +401,140 @@ export function SubmitConfirmDialog({
         </p>
       ) : null}
 
+      {submitError && !isSubmitting ? (
+        <div
+          role="alert"
+          data-testid="submit-error-alert"
+          style={{
+            backgroundColor: themeTokens.id === "dark" ? "#3D1820" : "#FDECEC",
+            borderColor: themeTokens.id === "dark" ? "#F87171" : "#E5A0A4",
+            color: themeTokens.id === "dark" ? "#FECACA" : "#991B1B",
+          }}
+          className="flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium leading-relaxed"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-semibold">{submitError}</p>
+            <p className="opacity-90">
+              Đáp án và bản nháp tự động trên trình duyệt vẫn được giữ nguyên.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
         <button
           type="button"
           autoFocus
+          disabled={isSubmitting}
           data-testid="submit-confirm-cancel"
-          onClick={() => dialogRef.current?.close()}
+          onClick={() => {
+            if (!isSubmitting) {
+              dialogRef.current?.close();
+            }
+          }}
           style={{
             backgroundColor: themeTokens.surfaceBg,
             borderColor: themeTokens.border,
             color: themeTokens.ink,
           }}
-          className="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+          className="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           Quay lại làm tiếp
         </button>
 
         <button
           type="button"
+          disabled={isSubmitting}
           data-testid="submit-confirm-proceed"
           onClick={onConfirm}
           style={{
             backgroundColor: themeTokens.accent,
             color: themeTokens.accentInk,
           }}
-          className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
         >
-          Xác nhận nộp bài
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Đang chấm điểm...</span>
+            </>
+          ) : submitError ? (
+            <span>Thử nộp lại</span>
+          ) : (
+            <span>Xác nhận nộp bài</span>
+          )}
         </button>
       </div>
     </dialog>
   );
 }
 
-interface SubmissionReceiptDialogProps {
+interface TimerExpiredDialogProps {
   open: boolean;
-  submitReason: "manual" | "expired";
+  isSubmitting: boolean;
+  submitError: string | null;
   summary: SubmissionSummary;
-  elapsedSeconds: number;
   themeTokens: ExamThemeTokens;
-  onDismiss: () => void;
-  onRestart: () => void;
+  onRetry: () => void;
 }
 
-export function SubmissionReceiptDialog({
+export function TimerExpiredDialog({
   open,
-  submitReason,
+  isSubmitting,
+  submitError,
   summary,
-  elapsedSeconds,
   themeTokens,
-  onDismiss,
-  onRestart,
-}: SubmissionReceiptDialogProps) {
+  onRetry,
+}: TimerExpiredDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
 
   useModalDialogSync(dialogRef, open, {
-    allowLightDismiss: true,
-    onDismiss,
+    allowLightDismiss: false,
+    preventCancel: true,
   });
 
-  const closedByProps = { closedby: "any" } as Record<string, string>;
-  const isExpired = submitReason === "expired";
-  const elapsedFormatted = formatCountdown(elapsedSeconds, true);
+  const closedByProps = { closedby: "none" } as Record<string, string>;
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={descId}
-      data-testid={
-        isExpired ? "timer-expired-dialog" : "submission-receipt-dialog"
-      }
+      data-testid="timer-expired-dialog"
+      onCancel={(e) => e.preventDefault()}
       {...closedByProps}
       style={{
         backgroundColor: themeTokens.cardBg,
         borderColor: themeTokens.border,
         color: themeTokens.ink,
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border p-5 shadow-xl sm:p-6 open:flex open:flex-col open:gap-4"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border p-5 shadow-xl sm:p-6 open:flex open:flex-col open:gap-4"
     >
       <div className="flex items-start gap-3">
         <div
           style={{
-            backgroundColor: isExpired
-              ? themeTokens.id === "dark"
-                ? "#3D1820"
-                : "#FDECEC"
-              : themeTokens.answeredBg,
-            color: isExpired
-              ? themeTokens.id === "dark"
-                ? "#FECACA"
-                : "#991B1B"
-              : themeTokens.answeredInk,
+            backgroundColor: themeTokens.id === "dark" ? "#3D1820" : "#FDECEC",
+            color: themeTokens.id === "dark" ? "#FECACA" : "#991B1B",
           }}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
         >
-          {isExpired ? (
-            <Clock className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-          )}
+          <Clock className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
           <h2 id={titleId} className="text-base font-bold sm:text-lg">
-            {isExpired
-              ? "Đã hết thời gian làm bài (00:00)"
-              : "Đã ghi nhận bài làm"}
+            Đã hết thời gian làm bài (00:00)
           </h2>
           <p
             id={descId}
             style={{ color: themeTokens.inkMuted }}
             className="text-xs leading-relaxed sm:text-sm"
           >
-            {isExpired
-              ? "Hết thời gian đếm ngược: hệ thống đã tự động khóa các ô trả lời và thu bài làm của bạn."
-              : "Bài làm của bạn đã được ghi nhận và khóa chỉnh sửa an toàn."}
+            {submitError && !isSubmitting
+              ? "Hết giờ và các ô trả lời đã được khóa, nhưng hệ thống gặp sự cố khi gửi bài lên máy chủ."
+              : "Hệ thống đã tự động khóa các ô trả lời và đang tự động thu bài & chấm điểm..."}
           </p>
         </div>
       </div>
@@ -531,91 +565,85 @@ export function SubmissionReceiptDialog({
             {summary.unansweredCount} câu
           </strong>
         </div>
-        <div>
-          <span style={{ color: themeTokens.inkMuted }} className="block text-[11px]">
-            Số câu gắn cờ
-          </span>
-          <strong
-            style={{ color: themeTokens.flagInk }}
-            className="font-bold tabular-nums"
+      </div>
+
+      {!submitError || isSubmitting ? (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            backgroundColor: themeTokens.accentSoftBg,
+            borderColor: themeTokens.accentSoftBorder,
+            color: themeTokens.ink,
+          }}
+          className="flex items-center gap-2.5 rounded-xl border p-3 text-xs font-medium"
+        >
+          <Loader2
+            className="h-4 w-4 shrink-0 animate-spin"
+            style={{
+              color: themeTokens.id === "dark" ? "#7ADFD6" : themeTokens.accent,
+            }}
+            aria-hidden="true"
+          />
+          <span>Đang tự động thu bài &amp; chấm điểm chuẩn IELTS...</span>
+        </div>
+      ) : (
+        <>
+          <div
+            role="alert"
+            data-testid="expired-submit-error"
+            style={{
+              backgroundColor: themeTokens.id === "dark" ? "#3D1820" : "#FDECEC",
+              borderColor: themeTokens.id === "dark" ? "#F87171" : "#E5A0A4",
+              color: themeTokens.id === "dark" ? "#FECACA" : "#991B1B",
+            }}
+            className="flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium leading-relaxed"
           >
-            {summary.flaggedCount} câu
-          </strong>
-        </div>
-        <div>
-          <span style={{ color: themeTokens.inkMuted }} className="block text-[11px]">
-            Thời gian làm bài
-          </span>
-          <strong className="font-mono font-bold tabular-nums">
-            {elapsedFormatted}
-          </strong>
-        </div>
-      </div>
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="font-semibold">{submitError}</p>
+              <p className="opacity-90">
+                Toàn bộ đáp án và bản nháp trên trình duyệt vẫn được bảo toàn để
+                bạn thử nộp lại.
+              </p>
+            </div>
+          </div>
 
-      <div
-        style={{
-          backgroundColor: themeTokens.accentSoftBg,
-          borderColor: themeTokens.accentSoftBorder,
-          color: themeTokens.ink,
-        }}
-        className="flex items-start gap-2.5 rounded-xl border p-3 text-xs leading-relaxed"
-      >
-        <FileCheck2
-          className="mt-0.5 h-4 w-4 shrink-0"
-          style={{
-            color: themeTokens.id === "dark" ? "#7ADFD6" : themeTokens.accent,
-          }}
-          aria-hidden="true"
-        />
-        <p>
-          Tính năng <strong>Chấm điểm tự động chuẩn IELTS, quy đổi Band Score &amp; Xem dẫn chứng chi tiết</strong> sẽ được kết nối hoàn chỉnh ở{" "}
-          <strong>Sprint 4</strong>. Hiện tại bạn có thể đóng biên nhận để rà soát lại bài vừa nộp.
-        </p>
-      </div>
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+            <Link
+              href="/"
+              data-testid="expired-modal-home"
+              style={{
+                backgroundColor: themeTokens.surfaceBg,
+                borderColor: themeTokens.border,
+                color: themeTokens.ink,
+              }}
+              className="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85"
+            >
+              Quay lại Kho đề
+            </Link>
 
-      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:flex-wrap sm:justify-end">
-        <button
-          type="button"
-          autoFocus
-          data-testid={isExpired ? "expired-modal-dismiss" : "receipt-dismiss-btn"}
-          onClick={() => dialogRef.current?.close()}
-          style={{
-            backgroundColor: themeTokens.surfaceBg,
-            borderColor: themeTokens.border,
-            color: themeTokens.ink,
-          }}
-          className="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85 cursor-pointer"
-        >
-          Đóng &amp; xem lại đề
-        </button>
-
-        <button
-          type="button"
-          data-testid={isExpired ? "expired-modal-restart" : "receipt-restart-btn"}
-          onClick={onRestart}
-          style={{
-            backgroundColor: themeTokens.surfaceBg,
-            borderColor: themeTokens.border,
-            color: themeTokens.ink,
-          }}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-semibold transition-opacity hover:opacity-85 cursor-pointer"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Bắt đầu lượt mới</span>
-        </button>
-
-        <Link
-          href="/"
-          data-testid={isExpired ? "expired-modal-home" : "receipt-home-link"}
-          style={{
-            backgroundColor: themeTokens.accent,
-            color: themeTokens.accentInk,
-          }}
-          className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90"
-        >
-          Quay lại Kho đề
-        </Link>
-      </div>
+            <button
+              type="button"
+              autoFocus
+              disabled={isSubmitting}
+              data-testid="expired-retry-submit-btn"
+              onClick={onRetry}
+              style={{
+                backgroundColor: themeTokens.accent,
+                color: themeTokens.accentInk,
+              }}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Thử nộp lại</span>
+            </button>
+          </div>
+        </>
+      )}
     </dialog>
   );
 }

@@ -3,12 +3,11 @@
 import {
   AlertTriangle,
   BookOpen,
-  CheckCircle2,
   GripVertical,
   HelpCircle,
-  RotateCcw,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -52,8 +51,8 @@ import type { SafeQuestionGroupDTO, TestDetailDTO } from "@/lib/ielts-types";
 import { cn } from "@/lib/utils";
 import {
   ResumeDraftDialog,
-  SubmissionReceiptDialog,
   SubmitConfirmDialog,
+  TimerExpiredDialog,
 } from "./exam-dialogs";
 import { ExamTopbar } from "./exam-topbar";
 import { PassagePane } from "./passage-pane";
@@ -165,13 +164,15 @@ export function PracticeWorkspace({
   const [draftChecked, setDraftChecked] = useState(false);
   const [pendingResumeDraft, setPendingResumeDraft] =
     useState<ExamDraftPayload | null>(null);
+  const router = useRouter();
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [expiredError, setExpiredError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitReason, setSubmitReason] = useState<"manual" | "expired" | null>(
     null,
   );
-  const [receiptDialogDismissed, setReceiptDialogDismissed] = useState(false);
-  const [submittedElapsedSeconds, setSubmittedElapsedSeconds] = useState(0);
 
   const passageScrollRef = useRef<HTMLDivElement>(null);
   const questionsScrollRef = useRef<HTMLDivElement>(null);
@@ -184,6 +185,14 @@ export function PracticeWorkspace({
   const highlightIdSeqRef = useRef(0);
   const remainingSecondsRef = useRef<number>(initialDurationSeconds);
   const pauseForResumeRef = useRef(false);
+  const submitLockRef = useRef(false);
+  const autoSubmitTriggeredRef = useRef(false);
+  const latestExamDataRef = useRef({
+    answers,
+    flaggedQuestions,
+    highlights,
+  });
+  latestExamDataRef.current = { answers, flaggedQuestions, highlights };
 
   const themeTokens = EXAM_THEME_CONFIG[theme];
 
@@ -217,7 +226,94 @@ export function PracticeWorkspace({
     [visiblePassages, answers, flaggedQuestions],
   );
 
-  const isTimerPaused = pendingResumeDraft !== null || isSubmitted;
+  const isTimerPaused =
+    pendingResumeDraft !== null ||
+    isSubmitted ||
+    isSubmitting ||
+    (submitConfirmOpen && submitError !== null);
+
+  const submitAttemptToServer = useCallback(
+    async (reason: "manual" | "expired", timeSpentSeconds: number) => {
+      if (submitLockRef.current) {
+        return;
+      }
+      submitLockRef.current = true;
+      setIsSubmitting(true);
+      if (reason === "manual") {
+        setSubmitError(null);
+      } else {
+        setExpiredError(null);
+      }
+
+      const currentData = latestExamDataRef.current;
+      const attemptMode =
+        selectedPassageNumber !== null || test.mode === "SINGLE_PASSAGE"
+          ? "SINGLE_PASSAGE"
+          : "FULL_TEST";
+
+      try {
+        const res = await fetch("/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: test.slug,
+            mode: attemptMode,
+            passageNumber: selectedPassageNumber,
+            submitReason: reason,
+            timeSpentSeconds,
+            answers: currentData.answers,
+            flaggedQuestions: Array.from(currentData.flaggedQuestions).sort(
+              (a, b) => a - b,
+            ),
+            highlights: currentData.highlights,
+          }),
+        });
+
+        let payload: { attemptId?: string; error?: string } | null = null;
+        try {
+          payload = (await res.json()) as {
+            attemptId?: string;
+            error?: string;
+          };
+        } catch {
+          payload = null;
+        }
+
+        if (!res.ok || !payload?.attemptId) {
+          const message =
+            payload?.error ??
+            "Không thể chấm điểm lúc này. Vui lòng thử nộp lại.";
+          submitLockRef.current = false;
+          setIsSubmitting(false);
+          if (reason === "manual") {
+            setSubmitError(message);
+          } else {
+            setExpiredError(message);
+          }
+          return;
+        }
+
+        clearExamDraft(window.localStorage, draftStorageKey);
+        setIsSubmitted(true);
+        setSubmitReason(reason);
+        router.push(`/result/${payload.attemptId}`);
+      } catch {
+        const fallbackMsg =
+          "Lỗi kết nối máy chủ khi gửi bài. Vui lòng kiểm tra mạng và thử nộp lại.";
+        submitLockRef.current = false;
+        setIsSubmitting(false);
+        if (reason === "manual") {
+          setSubmitError(fallbackMsg);
+        } else {
+          setExpiredError(fallbackMsg);
+        }
+      }
+    },
+    [draftStorageKey, router, selectedPassageNumber, test.mode, test.slug],
+  );
+
+  const submitAttemptToServerRef = useRef(submitAttemptToServer);
+  submitAttemptToServerRef.current = submitAttemptToServer;
 
   // Hydrate user preferences and check saved draft from localStorage after mount (SSR-safe)
   useEffect(() => {
@@ -255,28 +351,33 @@ export function PracticeWorkspace({
     setDraftChecked(true);
   }, [draftStorageKey, draftContext]);
 
-  // Anti-drift countdown timer anchored on Date.now() — pauses during Resume dialog & freezes upon submit
+  // Anti-drift countdown timer anchored on Date.now() — pauses during Resume dialog / submission & auto-submits once at 00:00
   useEffect(() => {
     if (isTimerPaused || pauseForResumeRef.current) {
       return;
     }
 
     const endTimeMs = Date.now() + remainingSecondsRef.current * 1000;
-    let expiredHandled = false;
 
     const syncRemaining = () => {
       const next = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
       remainingSecondsRef.current = next;
       setRemainingSeconds(next);
 
-      if (next === 0 && !expiredHandled) {
-        expiredHandled = true;
-        clearExamDraft(window.localStorage, draftStorageKey);
+      if (
+        next === 0 &&
+        !autoSubmitTriggeredRef.current &&
+        !submitLockRef.current
+      ) {
+        autoSubmitTriggeredRef.current = true;
         setSubmitConfirmOpen(false);
+        setSubmitError(null);
         setIsSubmitted(true);
         setSubmitReason("expired");
-        setSubmittedElapsedSeconds(initialDurationSeconds);
-        setReceiptDialogDismissed(false);
+        void submitAttemptToServerRef.current(
+          "expired",
+          initialDurationSeconds,
+        );
       }
     };
 
@@ -294,11 +395,16 @@ export function PracticeWorkspace({
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [isTimerPaused, draftStorageKey, initialDurationSeconds]);
+  }, [isTimerPaused, initialDurationSeconds]);
 
   // Auto-save active draft cleanly to localStorage once initial check completes
   useEffect(() => {
-    if (!draftChecked || pendingResumeDraft !== null || isSubmitted) {
+    if (
+      !draftChecked ||
+      pendingResumeDraft !== null ||
+      isSubmitted ||
+      isSubmitting
+    ) {
       return;
     }
 
@@ -324,6 +430,7 @@ export function PracticeWorkspace({
     draftChecked,
     pendingResumeDraft,
     isSubmitted,
+    isSubmitting,
     test.slug,
     scopeKey,
     draftStorageKey,
@@ -540,6 +647,8 @@ export function PracticeWorkspace({
 
   const handleRestartSession = useCallback(() => {
     pauseForResumeRef.current = false;
+    submitLockRef.current = false;
+    autoSubmitTriggeredRef.current = false;
     clearExamDraft(window.localStorage, draftStorageKey);
     scrollPositionsRef.current = {};
     pendingScrollQuestionRef.current = null;
@@ -552,10 +661,11 @@ export function PracticeWorkspace({
     setActivePassageNumber(initialPassageNumber);
     setActiveQuestionNumber(initialQuestionNumber);
     setSubmitConfirmOpen(false);
+    setIsSubmitting(false);
+    setSubmitError(null);
+    setExpiredError(null);
     setIsSubmitted(false);
     setSubmitReason(null);
-    setReceiptDialogDismissed(false);
-    setSubmittedElapsedSeconds(0);
     setPendingResumeDraft(null);
 
     if (passageScrollRef.current) {
@@ -572,15 +682,12 @@ export function PracticeWorkspace({
   ]);
 
   const handleConfirmManualSubmit = useCallback(() => {
-    clearExamDraft(window.localStorage, draftStorageKey);
-    setSubmitConfirmOpen(false);
-    setIsSubmitted(true);
-    setSubmitReason("manual");
-    setSubmittedElapsedSeconds(
-      Math.max(0, initialDurationSeconds - remainingSecondsRef.current),
+    const timeSpentSeconds = Math.max(
+      0,
+      initialDurationSeconds - remainingSecondsRef.current,
     );
-    setReceiptDialogDismissed(false);
-  }, [draftStorageKey, initialDurationSeconds]);
+    void submitAttemptToServer("manual", timeSpentSeconds);
+  }, [initialDurationSeconds, submitAttemptToServer]);
 
   const flushCurrentScrollPositions = useCallback(() => {
     const current = scrollPositionsRef.current[activePassageNumber] ?? {
@@ -679,8 +786,11 @@ export function PracticeWorkspace({
         showSeconds={showSeconds}
         onToggleShowSeconds={handleToggleShowSeconds}
         isSubmitted={isSubmitted}
-        onOpenSubmitConfirm={() => setSubmitConfirmOpen(true)}
-        onOpenReceipt={() => setReceiptDialogDismissed(false)}
+        isSubmitting={isSubmitting}
+        onOpenSubmitConfirm={() => {
+          setSubmitError(null);
+          setSubmitConfirmOpen(true);
+        }}
       />
 
       {warning && !warningDismissed ? (
@@ -710,56 +820,6 @@ export function PracticeWorkspace({
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
-        </div>
-      ) : null}
-
-      {isSubmitted && receiptDialogDismissed ? (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="submitted-status-banner"
-          style={{
-            backgroundColor: themeTokens.answeredBg,
-            borderColor: themeTokens.answeredBorder,
-            color: themeTokens.answeredInk,
-          }}
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs sm:px-5"
-        >
-          <div className="flex min-w-0 items-center gap-2 font-semibold">
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Bài làm đã được nộp ({submissionSummary.answeredCount}/
-              {submissionSummary.totalQuestions} câu) và đã khóa chỉnh sửa.
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="banner-view-receipt-btn"
-              onClick={() => setReceiptDialogDismissed(false)}
-              style={{
-                backgroundColor: themeTokens.cardBg,
-                borderColor: themeTokens.answeredBorder,
-                color: themeTokens.answeredInk,
-              }}
-              className="inline-flex h-7 items-center rounded-md border px-2.5 text-xs font-bold cursor-pointer hover:opacity-90"
-            >
-              Xem biên nhận
-            </button>
-            <button
-              type="button"
-              data-testid="banner-restart-btn"
-              onClick={handleRestartSession}
-              style={{
-                backgroundColor: themeTokens.accent,
-                color: themeTokens.accentInk,
-              }}
-              className="inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-xs font-bold cursor-pointer hover:opacity-90"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Bắt đầu lượt mới</span>
-            </button>
-          </div>
         </div>
       ) : null}
 
@@ -991,27 +1051,34 @@ export function PracticeWorkspace({
         />
       ) : null}
 
-      {submitConfirmOpen && !isSubmitted ? (
+      {submitConfirmOpen && submitReason !== "expired" ? (
         <SubmitConfirmDialog
           open={true}
+          isSubmitting={isSubmitting}
+          submitError={submitError}
           summary={submissionSummary}
           formattedRemainingTime={formattedTime}
           themeTokens={themeTokens}
-          onCancel={() => setSubmitConfirmOpen(false)}
+          onCancel={() => {
+            if (!isSubmitting) {
+              setSubmitError(null);
+              setSubmitConfirmOpen(false);
+            }
+          }}
           onConfirm={handleConfirmManualSubmit}
         />
       ) : null}
 
-      {isSubmitted && submitReason !== null ? (
-        <SubmissionReceiptDialog
-          key={submitReason}
-          open={!receiptDialogDismissed}
-          submitReason={submitReason}
+      {isSubmitted && submitReason === "expired" ? (
+        <TimerExpiredDialog
+          open={true}
+          isSubmitting={isSubmitting}
+          submitError={expiredError}
           summary={submissionSummary}
-          elapsedSeconds={submittedElapsedSeconds}
           themeTokens={themeTokens}
-          onDismiss={() => setReceiptDialogDismissed(true)}
-          onRestart={handleRestartSession}
+          onRetry={() => {
+            void submitAttemptToServer("expired", initialDurationSeconds);
+          }}
         />
       ) : null}
     </div>

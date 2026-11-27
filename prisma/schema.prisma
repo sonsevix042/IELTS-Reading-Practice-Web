@@ -33,6 +33,11 @@ enum AttemptStatus {
   COMPLETED
 }
 
+enum SubmitReason {
+  MANUAL
+  EXPIRED
+}
+
 model Test {
   id              String    @id @default(cuid())
   slug            String    @unique
@@ -104,16 +109,27 @@ model Question {
 }
 
 model Attempt {
-  id             String        @id @default(cuid())
-  testId         String
-  mode           TestMode
-  passageNumber  Int?
-  status         AttemptStatus @default(IN_PROGRESS)
-  score          Int?
-  totalQuestions Int
-  bandScore      Float?
-  startedAt      DateTime      @default(now())
-  submittedAt    DateTime?
+  id                String        @id @default(cuid())
+  testId            String
+  mode              TestMode
+  passageNumber     Int?
+  status            AttemptStatus @default(IN_PROGRESS)
+  submitReason      SubmitReason  @default(MANUAL)
+  score             Int?
+  totalQuestions    Int
+  accuracyPercent   Float         @default(0)
+  bandScore         Float?
+  isEstimatedBand   Boolean       @default(false)
+  timeSpentSeconds  Int           @default(0)
+  answersJson       String        @default("{}")
+  flaggedJson       String        @default("[]")
+  highlightsJson    String        @default("[]")
+  gradedDetailsJson String        @default("[]")
+  startedAt         DateTime      @default(now())
+  submittedAt       DateTime?
 
   test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId, submittedAt])
+  @@index([status, submittedAt])
 }

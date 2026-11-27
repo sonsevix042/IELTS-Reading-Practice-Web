@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Clock, Eye, EyeOff, Send } from "lucide-react";
+import { ArrowLeft, Clock, Eye, EyeOff, Loader2, Send } from "lucide-react";
 import Link from "next/link";
 import {
   EXAM_FONT_SIZES,
@@ -28,8 +28,8 @@ interface ExamTopbarProps {
   showSeconds: boolean;
   onToggleShowSeconds: () => void;
   isSubmitted: boolean;
+  isSubmitting: boolean;
   onOpenSubmitConfirm: () => void;
-  onOpenReceipt: () => void;
 }
 
 function getTimerBadgeStyles(
@@ -68,8 +68,8 @@ export function ExamTopbar({
   showSeconds,
   onToggleShowSeconds,
   isSubmitted,
+  isSubmitting,
   onOpenSubmitConfirm,
-  onOpenReceipt,
 }: ExamTopbarProps) {
   const modeLabel =
     mode === "FULL_TEST" && selectedPassageNumber !== null
@@ -235,36 +235,32 @@ export function ExamTopbar({
               </button>
             </div>
 
-            {isSubmitted ? (
-              <button
-                type="button"
-                data-testid="view-receipt-btn"
-                onClick={onOpenReceipt}
-                style={{
-                  backgroundColor: themeTokens.answeredBg,
-                  borderColor: themeTokens.answeredBorder,
-                  color: themeTokens.answeredInk,
-                }}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Đã nộp · Biên nhận</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="submit-exam-btn"
-                onClick={onOpenSubmitConfirm}
-                style={{
-                  backgroundColor: themeTokens.accent,
-                  color: themeTokens.accentInk,
-                }}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer"
-              >
-                <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Nộp bài</span>
-              </button>
-            )}
+            <button
+              type="button"
+              data-testid="submit-exam-btn"
+              disabled={isSubmitting || isSubmitted}
+              onClick={onOpenSubmitConfirm}
+              style={{
+                backgroundColor: themeTokens.accent,
+                color: themeTokens.accentInk,
+              }}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-65 cursor-pointer"
+            >
+              {isSubmitting || isSubmitted ? (
+                <>
+                  <Loader2
+                    className="h-3.5 w-3.5 shrink-0 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Đang chấm điểm...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Nộp bài</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>

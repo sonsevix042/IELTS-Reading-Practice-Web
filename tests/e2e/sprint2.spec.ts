@@ -1,4 +1,20 @@
+import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
+
+const TEST_ENV = {
+  ...process.env,
+  DATABASE_URL: "file:./test.db",
+};
+
+function clearTestDbAttempts() {
+  execSync(
+    'npx tsx -e "import { PrismaClient } from \'@prisma/client\'; const p = new PrismaClient(); p.attempt.deleteMany().then(() => p.$disconnect());"',
+    {
+      stdio: "pipe",
+      env: TEST_ENV,
+    },
+  );
+}
 
 function attachTelemetry(page: Page, allowStatusCodes: number[] = []) {
   const consoleErrors: string[] = [];
@@ -105,6 +121,13 @@ async function dragSelectParagraphSlice(
 }
 
 test.describe("Sprint 2 E2E Verification (TC-02 .. TC-09)", () => {
+  test.beforeAll(() => {
+    clearTestDbAttempts();
+  });
+
+  test.afterAll(() => {
+    clearTestDbAttempts();
+  });
   test("TC-02: Desktop 100dvh shell, single landmarks, resizable split-screen, and independent scrolling", async ({
     page,
   }) => {
@@ -582,68 +605,75 @@ test.describe("Sprint 2 E2E Verification (TC-02 .. TC-09)", () => {
     telemetry.assertHealthy();
   });
 
-  test("TC-07: Countdown timer, hide/show seconds, thresholds (<10m, <2m, 00:00), and single-open expired modal", async ({
+  test("TC-07: Countdown timer, hide/show seconds, thresholds (<10m, <2m, 00:00), and single auto-submit to result", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const telemetry = attachTelemetry(page);
 
-    await page.clock.install();
-    await page.goto("/practice/ancient-obsidian-maritime-networks");
+    try {
+      await page.clock.install();
+      await page.goto("/practice/ancient-obsidian-maritime-networks");
 
-    const timerBox = page.getByTestId("exam-timer");
-    const timerText = page.getByTestId("exam-timer-display");
-    const toggleBtn = page.getByTestId("toggle-timer-seconds");
+      const timerBox = page.getByTestId("exam-timer");
+      const timerText = page.getByTestId("exam-timer-display");
+      const toggleBtn = page.getByTestId("toggle-timer-seconds");
 
-    await expect(timerText).toHaveText("20:00");
-    await expect(timerBox).toHaveAttribute("data-timer-state", "normal");
+      await expect(timerText).toHaveText("20:00");
+      await expect(timerBox).toHaveAttribute("data-timer-state", "normal");
 
-    // Toggle hide/show seconds
-    await toggleBtn.click();
-    await expect(timerText).toHaveText("20 phút");
-    await toggleBtn.click();
-    await expect(timerText).toHaveText("20:00");
+      // Toggle hide/show seconds
+      await toggleBtn.click();
+      await expect(timerText).toHaveText("20 phút");
+      await toggleBtn.click();
+      await expect(timerText).toHaveText("20:00");
 
-    // Fast-forward 10m10s -> 09:50 left (< 10m -> warning)
-    await page.clock.fastForward(610_000);
-    await expect(timerBox).toHaveAttribute("data-timer-state", "warning");
-    await expect(timerText).toHaveText("09:50");
+      // Fast-forward 10m10s -> 09:50 left (< 10m -> warning)
+      await page.clock.fastForward(610_000);
+      await expect(timerBox).toHaveAttribute("data-timer-state", "warning");
+      await expect(timerText).toHaveText("09:50");
 
-    // Fast-forward 8m10s more -> 01:40 left (< 2m -> critical)
-    await page.clock.fastForward(490_000);
-    await expect(timerBox).toHaveAttribute("data-timer-state", "critical");
-    await expect(timerText).toHaveText("01:40");
+      // Fast-forward 8m10s more -> 01:40 left (< 2m -> critical)
+      await page.clock.fastForward(490_000);
+      await expect(timerBox).toHaveAttribute("data-timer-state", "critical");
+      await expect(timerText).toHaveText("01:40");
 
-    // Hide seconds at 01:40 -> "2 phút", at 00:20 -> "< 1 phút"
-    await toggleBtn.click();
-    await expect(timerText).toHaveText("2 phút");
-    await page.clock.fastForward(80_000);
-    await expect(timerText).toHaveText("< 1 phút");
+      // Hide seconds at 01:40 -> "2 phút", at 00:20 -> "< 1 phút"
+      await toggleBtn.click();
+      await expect(timerText).toHaveText("2 phút");
+      await page.clock.fastForward(80_000);
+      await expect(timerText).toHaveText("< 1 phút");
 
-    // Fast-forward to 00:00 -> expired + "00:00" even when seconds hidden + modal opens once
-    await page.clock.fastForward(25_000);
-    await expect(timerBox).toHaveAttribute("data-timer-state", "expired");
-    await expect(timerText).toHaveText("00:00");
+      let attemptPostCount = 0;
+      page.on("request", (req) => {
+        if (
+          req.method() === "POST" &&
+          req.url().endsWith("/api/attempts")
+        ) {
+          attemptPostCount += 1;
+        }
+      });
 
-    const expiredModal = page.getByTestId("timer-expired-dialog");
-    await expect(expiredModal).toBeVisible();
+      // Fast-forward to 00:00 -> expired auto-submit triggers ONCE & redirects to /result/[attemptId]
+      await page.clock.fastForward(25_000);
+      await expect(page).toHaveURL(/\/result\/[a-z0-9-]+$/i, {
+        timeout: 15000,
+      });
+      await expect(page.getByTestId("result-expired-notice")).toBeVisible();
+      await expect(page.getByTestId("result-time-spent")).toHaveText("20:00");
 
-    // Dismiss modal -> stays closed across more ticks
-    await page.getByTestId("expired-modal-dismiss").click();
-    await expect(expiredModal).toBeHidden();
-    await page.clock.fastForward(5_000);
-    await expect(expiredModal).toBeHidden();
-    await expect(timerBox).toHaveAttribute("data-timer-state", "expired");
+      // Further clock ticks do not trigger duplicate POST /api/attempts
+      await page.clock.fastForward(5_000);
+      expect(attemptPostCount).toBe(1);
 
-    // Revisit and verify expired modal "Quay lại Kho đề" link navigates to /
-    await page.goto("/practice/ancient-obsidian-maritime-networks");
-    await expect(timerText).toHaveText("20:00");
-    await page.clock.fastForward(1_205_000);
-    await expect(expiredModal).toBeVisible();
-    await page.getByTestId("expired-modal-home").click();
-    await expect(page).toHaveURL(/\/$/);
+      // Navigate back to test library from result page
+      await page.getByTestId("result-back-home-link").click();
+      await expect(page).toHaveURL(/\/$/);
 
-    telemetry.assertHealthy();
+      telemetry.assertHealthy();
+    } finally {
+      clearTestDbAttempts();
+    }
   });
 
   test("TC-08: Question flagging, unique IDs, simultaneous Active+Flagged, and cross-passage/tab palette jumps", async ({

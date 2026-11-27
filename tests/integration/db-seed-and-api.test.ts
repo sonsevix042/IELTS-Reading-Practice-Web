@@ -15,6 +15,8 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
   let importTest: typeof import("@/app/api/tests/import/route").POST;
   let getTestBySlug: typeof import("@/app/api/tests/[slug]/route").GET;
   let deleteTestBySlug: typeof import("@/app/api/tests/[slug]/route").DELETE;
+  let submitAttempt: typeof import("@/app/api/attempts/route").POST;
+  let getAttemptById: typeof import("@/app/api/attempts/[attemptId]/route").GET;
   let IELTS_READING_JSON_TEMPLATE: typeof import("@/lib/test-template").IELTS_READING_JSON_TEMPLATE;
 
   beforeAll(async () => {
@@ -38,11 +40,16 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
     ({ GET: getTestBySlug, DELETE: deleteTestBySlug } = await import(
       "@/app/api/tests/[slug]/route"
     ));
+    ({ POST: submitAttempt } = await import("@/app/api/attempts/route"));
+    ({ GET: getAttemptById } = await import(
+      "@/app/api/attempts/[attemptId]/route"
+    ));
     ({ IELTS_READING_JSON_TEMPLATE } = await import("@/lib/test-template"));
   });
 
   afterAll(async () => {
     if (prisma) {
+      await prisma.attempt.deleteMany();
       await prisma.$disconnect();
     }
   });
@@ -256,5 +263,346 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       new Request("http://localhost:3100/api/tests/zero-leak-check-temp"),
       { params: Promise.resolve({ slug: "zero-leak-check-temp" }) },
     );
+  });
+
+  it("TC-05 (Sprint 4): enforces POST /api/attempts validation (413, 400, 404, 201), GET /api/attempts/[id] (200, 404) & preserves Zero Answer Leakage", async () => {
+    const createdAttemptIds: string[] = [];
+
+    try {
+      // 1. > 1MB payload -> 413
+      const hugeAttemptBody = " ".repeat(1024 * 1024 + 64);
+      const hugeRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: hugeAttemptBody,
+        }),
+      );
+      expect(hugeRes.status).toBe(413);
+
+      // 2. Empty, malformed JSON, non-object ([], null, primitive) -> 400 (never 500)
+      for (const badJson of ["", "{broken", "[]", "null", '"hello"', "42"]) {
+        const res = await submitAttempt(
+          new NextRequest("http://localhost:3100/api/attempts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: badJson,
+          }),
+        );
+        expect(res.status).toBe(400);
+      }
+
+      // 3. Bounds & cross-field violations -> 400
+      const tooManyAnswerKeys: Record<string, string> = {};
+      for (let i = 1; i <= 101; i += 1) {
+        tooManyAnswerKeys[String(i)] = "A";
+      }
+
+      const invalidPayloads: unknown[] = [
+        // negative timeSpentSeconds
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: -1,
+          answers: {},
+        },
+        // answer string > 1000 chars
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: 10,
+          answers: { "1": "x".repeat(1001) },
+        },
+        // > 100 answer keys
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: 10,
+          answers: tooManyAnswerKeys,
+        },
+        // highlight with startOffset >= endOffset
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: 10,
+          answers: {},
+          highlights: [
+            {
+              id: "hl-1",
+              passageNumber: 1,
+              paragraphIndex: 0,
+              startOffset: 10,
+              endOffset: 10,
+              color: "yellow",
+            },
+          ],
+        },
+        // highlight with invalid color
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: 10,
+          answers: {},
+          highlights: [
+            {
+              id: "hl-1",
+              passageNumber: 1,
+              paragraphIndex: 0,
+              startOffset: 0,
+              endOffset: 5,
+              color: "purple",
+            },
+          ],
+        },
+        // > 500 highlights
+        {
+          testSlug: "academic-full-test-01",
+          timeSpentSeconds: 10,
+          answers: {},
+          highlights: Array.from({ length: 501 }, (_, idx) => ({
+            id: `hl-${idx}`,
+            passageNumber: 1,
+            paragraphIndex: 0,
+            startOffset: 0,
+            endOffset: 2,
+            color: "yellow",
+          })),
+        },
+        // Cross-check: FULL_TEST mode with passageNumber=2
+        {
+          testSlug: "academic-full-test-01",
+          mode: "FULL_TEST",
+          passageNumber: 2,
+          timeSpentSeconds: 10,
+          answers: {},
+        },
+        // Cross-check: SINGLE_PASSAGE mode on FULL_TEST without passageNumber
+        {
+          testSlug: "academic-full-test-01",
+          mode: "SINGLE_PASSAGE",
+          passageNumber: null,
+          timeSpentSeconds: 10,
+          answers: {},
+        },
+        // Out of range passageNumber on FULL_TEST
+        {
+          testSlug: "academic-full-test-01",
+          mode: "SINGLE_PASSAGE",
+          passageNumber: 99,
+          timeSpentSeconds: 10,
+          answers: {},
+        },
+        // Invalid passageNumber=2 on SINGLE_PASSAGE test
+        {
+          testSlug: "ancient-obsidian-maritime-networks",
+          mode: "SINGLE_PASSAGE",
+          passageNumber: 2,
+          timeSpentSeconds: 10,
+          answers: {},
+        },
+        // FULL_TEST mode on SINGLE_PASSAGE test
+        {
+          testSlug: "ancient-obsidian-maritime-networks",
+          mode: "FULL_TEST",
+          passageNumber: null,
+          timeSpentSeconds: 10,
+          answers: {},
+        },
+      ];
+
+      for (const payload of invalidPayloads) {
+        const res = await submitAttempt(
+          new NextRequest("http://localhost:3100/api/attempts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }),
+        );
+        expect(res.status).toBe(400);
+      }
+
+      // 4. Non-existent testSlug -> 404
+      const missingTestRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "khong-ton-tai-slug",
+            timeSpentSeconds: 20,
+            answers: {},
+          }),
+        }),
+      );
+      expect(missingTestRes.status).toBe(404);
+
+      // 5. Valid Case A: FULL_TEST (40 questions, isEstimatedBand: false)
+      const fullRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "FULL_TEST",
+            passageNumber: null,
+            submitReason: "manual",
+            timeSpentSeconds: 300,
+            answers: {
+              "1": "true",
+              "7": "  lUminous  bActeria ",
+              "8": "very bright counter-illumination light", // exceeds wordLimit=2 -> WRONG
+              "12": "10 minutes",
+              "23": "C",
+              "24": "A", // reversed MCQ_MULTI -> 2/2
+            },
+            flaggedQuestions: [1, 8],
+            highlights: [
+              {
+                id: "hl-1",
+                passageNumber: 1,
+                paragraphIndex: 0,
+                startOffset: 0,
+                endOffset: 10,
+                color: "yellow",
+              },
+            ],
+          }),
+        }),
+      );
+      expect(fullRes.status).toBe(201);
+      const fullJson = (await fullRes.json()) as {
+        attemptId: string;
+        result: {
+          attemptMode: string;
+          passageNumber: number | null;
+          score: number;
+          totalQuestions: number;
+          bandScore: number;
+          isEstimatedBand: boolean;
+        };
+      };
+      createdAttemptIds.push(fullJson.attemptId);
+      expect(fullJson.result.attemptMode).toBe("FULL_TEST");
+      expect(fullJson.result.passageNumber).toBeNull();
+      expect(fullJson.result.score).toBe(5);
+      expect(fullJson.result.totalQuestions).toBe(40);
+      expect(fullJson.result.bandScore).toBe(2.5);
+      expect(fullJson.result.isEstimatedBand).toBe(false);
+
+      // 6. Valid Case B: SINGLE_PASSAGE from FULL_TEST (?passage=2)
+      const p2Res = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: 2,
+            submitReason: "expired",
+            timeSpentSeconds: 1200,
+            answers: {
+              "1": "TRUE", // outside Passage 2 -> must be ignored
+              "14": "ii",
+              "23": "C",
+              "24": "E",
+            },
+            flaggedQuestions: [14],
+          }),
+        }),
+      );
+      expect(p2Res.status).toBe(201);
+      const p2Json = (await p2Res.json()) as {
+        attemptId: string;
+        result: {
+          attemptMode: string;
+          passageNumber: number | null;
+          score: number;
+          totalQuestions: number;
+          isEstimatedBand: boolean;
+          submitReason: string;
+          passageBreakdown: Array<{ passageNumber: number }>;
+        };
+      };
+      createdAttemptIds.push(p2Json.attemptId);
+      expect(p2Json.result.attemptMode).toBe("SINGLE_PASSAGE");
+      expect(p2Json.result.passageNumber).toBe(2);
+      expect(p2Json.result.score).toBe(2);
+      expect(p2Json.result.totalQuestions).toBe(13);
+      expect(p2Json.result.isEstimatedBand).toBe(true);
+      expect(p2Json.result.submitReason).toBe("EXPIRED");
+      expect(p2Json.result.passageBreakdown.map((p) => p.passageNumber)).toEqual([
+        2,
+      ]);
+
+      // 7. Valid Case C: Standalone SINGLE_PASSAGE (passageNumber: 1 normalizes to null)
+      const singleRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "ancient-obsidian-maritime-networks",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: 1,
+            submitReason: "manual",
+            timeSpentSeconds: 90,
+            answers: { "1": "C", "10": "neutron activation" },
+          }),
+        }),
+      );
+      expect(singleRes.status).toBe(201);
+      const singleJson = (await singleRes.json()) as {
+        attemptId: string;
+        result: {
+          attemptMode: string;
+          passageNumber: number | null;
+          score: number;
+          totalQuestions: number;
+          isEstimatedBand: boolean;
+        };
+      };
+      createdAttemptIds.push(singleJson.attemptId);
+      expect(singleJson.result.attemptMode).toBe("SINGLE_PASSAGE");
+      expect(singleJson.result.passageNumber).toBeNull();
+      expect(singleJson.result.score).toBe(2);
+      expect(singleJson.result.totalQuestions).toBe(13);
+      expect(singleJson.result.isEstimatedBand).toBe(true);
+
+      // 8. GET /api/attempts/[attemptId] -> 200 & 404
+      const fetchRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${fullJson.attemptId}`),
+        { params: Promise.resolve({ attemptId: fullJson.attemptId }) },
+      );
+      expect(fetchRes.status).toBe(200);
+      const fetchJson = (await fetchRes.json()) as {
+        result: { attemptId: string; score: number };
+      };
+      expect(fetchJson.result.attemptId).toBe(fullJson.attemptId);
+      expect(fetchJson.result.score).toBe(5);
+
+      const missingAttemptRes = await getAttemptById(
+        new Request("http://localhost:3100/api/attempts/missing-attempt-id"),
+        { params: Promise.resolve({ attemptId: "missing-attempt-id" }) },
+      );
+      expect(missingAttemptRes.status).toBe(404);
+
+      // 9. Zero Answer Leakage check on /api/tests & /api/tests/[slug] EVEN WITH COMPLETED attempts
+      const listText = await (
+        await getTests(new NextRequest("http://localhost:3100/api/tests"))
+      ).text();
+      const detailText = await (
+        await getTestBySlug(
+          new Request("http://localhost:3100/api/tests/academic-full-test-01"),
+          { params: Promise.resolve({ slug: "academic-full-test-01" }) },
+        )
+      ).text();
+
+      for (const payloadText of [listText, detailText]) {
+        expect(payloadText).not.toContain("acceptedAnswers");
+        expect(payloadText).not.toContain("acceptedAnswersJson");
+        expect(payloadText).not.toContain('"explanation"');
+        expect(payloadText).not.toContain("evidenceQuote");
+        expect(payloadText).not.toContain("evidenceParagraphLabel");
+      }
+    } finally {
+      if (createdAttemptIds.length > 0) {
+        await prisma.attempt.deleteMany({
+          where: { id: { in: createdAttemptIds } },
+        });
+      }
+    }
   });
 });

@@ -1,4 +1,20 @@
+import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
+
+const TEST_ENV = {
+  ...process.env,
+  DATABASE_URL: "file:./test.db",
+};
+
+function clearTestDbAttempts() {
+  execSync(
+    'npx tsx -e "import { PrismaClient } from \'@prisma/client\'; const p = new PrismaClient(); p.attempt.deleteMany().then(() => p.$disconnect());"',
+    {
+      stdio: "pipe",
+      env: TEST_ENV,
+    },
+  );
+}
 
 function attachTelemetry(page: Page, allowStatusCodes: number[] = []) {
   const consoleErrors: string[] = [];
@@ -103,6 +119,13 @@ async function dragSelectParagraphSlice(
 }
 
 test.describe("Sprint 3 E2E Verification (TC-02 .. TC-08)", () => {
+  test.beforeAll(() => {
+    clearTestDbAttempts();
+  });
+
+  test.afterAll(() => {
+    clearTestDbAttempts();
+  });
   test("TC-02: Completion types (TABLE, SUMMARY, FILL_BLANK with/without groupBody, SHORT_ANSWER), 2-way slot sync, and IELTS word-limit warnings", async ({
     page,
   }) => {
@@ -584,97 +607,100 @@ test.describe("Sprint 3 E2E Verification (TC-02 .. TC-08)", () => {
     telemetry.assertHealthy();
   });
 
-  test("TC-07: Manual submit receipt, frozen timer, post-submit permissions, and 00:00 auto-submit isolation", async ({
+  test("TC-07: Manual submit flow, draft cleanup, single POST /api/attempts, and 00:00 auto-submit to /result/[attemptId]", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const telemetry = attachTelemetry(page);
 
-    await page.clock.install();
-    await page.goto("/practice/ancient-obsidian-maritime-networks");
+    try {
+      let attemptPostCount = 0;
+      page.on("request", (req) => {
+        if (
+          req.method() === "POST" &&
+          req.url().endsWith("/api/attempts")
+        ) {
+          attemptPostCount += 1;
+        }
+      });
 
-    // Answer 5 questions & flag 2
-    await page.getByTestId("choice-1-C").click();
-    await page.getByTestId("choice-2-B").click();
-    await page.getByTestId("choice-3-F").click();
-    await page.getByTestId("choice-4-A").click();
-    await page.getByTestId("choice-5-E").click();
-    await page.getByTestId("flag-question-1").click();
-    await page.getByTestId("flag-question-6").click();
-    await page.clock.fastForward(60_000); // 19:00 left
+      await page.clock.install();
+      await page.goto("/practice/ancient-obsidian-maritime-networks");
 
-    await page.getByTestId("submit-exam-btn").click();
-    await expect(page.getByTestId("submit-confirm-dialog")).toBeVisible();
-    await expect(page.getByTestId("submit-summary-answered")).toHaveText(
-      "5/13 câu",
-    );
-    await expect(page.getByTestId("submit-summary-unanswered")).toHaveText(
-      "8 câu",
-    );
-    await expect(page.getByTestId("submit-summary-flagged")).toHaveText(
-      "2 câu",
-    );
+      // Answer 5 questions (Q1..Q5 correct) & flag 2
+      await page.getByTestId("choice-1-C").click();
+      await page.getByTestId("choice-2-B").click();
+      await page.getByTestId("choice-3-F").click();
+      await page.getByTestId("choice-4-A").click();
+      await page.getByTestId("choice-5-E").click();
+      await page.getByTestId("flag-question-1").click();
+      await page.getByTestId("flag-question-6").click();
+      await page.clock.fastForward(60_000); // 19:00 left
 
-    // Cancel -> answer Q6 -> proceed
-    await page.getByTestId("submit-confirm-cancel").click();
-    await page.getByTestId("question-select-6").selectOption("B");
-    await page.getByTestId("submit-exam-btn").click();
-    await page.getByTestId("submit-confirm-proceed").click();
+      await page.getByTestId("submit-exam-btn").click();
+      await expect(page.getByTestId("submit-confirm-dialog")).toBeVisible();
+      await expect(page.getByTestId("submit-summary-answered")).toHaveText(
+        "5/13 câu",
+      );
+      await expect(page.getByTestId("submit-summary-unanswered")).toHaveText(
+        "8 câu",
+      );
+      await expect(page.getByTestId("submit-summary-flagged")).toHaveText(
+        "2 câu",
+      );
 
-    const receiptDialog = page.getByTestId("submission-receipt-dialog");
-    await expect(receiptDialog).toBeVisible();
-    await expect(receiptDialog).toContainText("6/13 câu");
-    await expect(receiptDialog).toContainText("7 câu");
-    await expect(receiptDialog).toContainText("01:00");
-    await expect(page.getByTestId("expired-modal-restart")).toHaveCount(0);
+      // Cancel -> answer Q6 (B = correct) -> proceed -> POST /api/attempts (201) -> /result/[attemptId]
+      await page.getByTestId("submit-confirm-cancel").click();
+      await page.getByTestId("question-select-6").selectOption("B");
+      await page.getByTestId("submit-exam-btn").click();
+      await page.getByTestId("submit-confirm-proceed").click();
 
-    // Timer is completely frozen after manual submit (does not expire into timer-expired-dialog)
-    await page.clock.fastForward(1_300_000);
-    await expect(page.getByTestId("exam-timer-display")).toHaveText("19:00");
-    await expect(page.getByTestId("timer-expired-dialog")).toHaveCount(0);
+      await expect(page).toHaveURL(/\/result\/[a-z0-9-]+$/i, {
+        timeout: 15000,
+      });
+      expect(attemptPostCount).toBe(1);
+      await expect(page.getByTestId("result-manual-notice")).toBeVisible();
+      await expect(page.getByTestId("result-raw-score")).toHaveText("6/13");
+      await expect(page.getByText("6 Đúng", { exact: true })).toBeVisible();
+      await expect(page.getByText("0 Sai", { exact: true })).toBeVisible();
+      await expect(page.getByText("7 Bỏ trống", { exact: true })).toBeVisible();
+      await expect(page.getByTestId("result-time-spent")).toHaveText("01:00");
 
-    // Dismiss receipt -> answer inputs disabled, navigation/font/theme unlocked
-    await page.getByTestId("receipt-dismiss-btn").click();
-    await expect(page.getByTestId("submitted-status-banner")).toBeVisible();
-    await expect(page.getByTestId("slot-input-10")).toBeDisabled();
-    await expect(page.getByTestId("question-select-6")).toBeDisabled();
-    await expect(page.getByTestId("choice-1-C")).toBeDisabled();
-    await expect(page.getByTestId("flag-question-1")).toBeDisabled();
-    await expect(page.getByTestId("view-receipt-btn")).toBeVisible();
+      // Retry -> localStorage draft was cleared so NO ResumeDraftDialog & clean 20:00
+      await page.getByTestId("result-retry-link").click();
+      await expect(page).toHaveURL(
+        /\/practice\/ancient-obsidian-maritime-networks$/,
+      );
+      await expect(page.getByTestId("resume-draft-dialog")).toHaveCount(0);
+      await expect(page.getByTestId("exam-timer-display")).toHaveText("20:00");
+      await expect(page.getByTestId("slot-input-10")).toBeEnabled();
+      await expect(page.getByTestId("slot-input-10")).toHaveValue("");
 
-    await page.getByTestId("palette-question-10").click();
-    await expect(page.locator("#question-10")).toBeInViewport();
-    await page.getByTestId("font-size-L").click();
-    await page.getByTestId("exam-theme-warm").click();
+      // Expired 00:00 auto-submit flow
+      await page.getByTestId("choice-1-C").click();
+      await page.getByTestId("slot-input-10").fill("neutron activation");
+      await page.clock.fastForward(1_205_000);
 
-    // Reload -> draft was cleared so no Resume dialog
-    await page.reload();
-    await expect(page.getByTestId("resume-draft-dialog")).toHaveCount(0);
+      await expect(page).toHaveURL(/\/result\/[a-z0-9-]+$/i, {
+        timeout: 15000,
+      });
+      expect(attemptPostCount).toBe(2);
+      await expect(page.getByTestId("result-expired-notice")).toBeVisible();
+      await expect(page.getByTestId("result-raw-score")).toHaveText("2/13");
+      await expect(page.getByTestId("result-time-spent")).toHaveText("20:00");
 
-    // Expired 00:00 auto-submit flow
-    await page.getByTestId("choice-1-C").click();
-    await page.getByTestId("slot-input-10").fill("neutron activation");
-    await page.clock.fastForward(1_205_000);
+      // Retry again -> clean unlocked 20:00 session (no leftover draft)
+      await page.getByTestId("result-retry-link").click();
+      await expect(page.getByTestId("resume-draft-dialog")).toHaveCount(0);
+      await expect(page.getByTestId("exam-timer-display")).toHaveText("20:00");
+      await expect(page.getByTestId("slot-input-10")).toBeEnabled();
+      await expect(page.getByTestId("slot-input-10")).toHaveValue("");
 
-    const expiredDialog = page.getByTestId("timer-expired-dialog");
-    await expect(expiredDialog).toBeVisible();
-    await expect(page.getByTestId("receipt-restart-btn")).toHaveCount(0);
-    await expect(page.getByTestId("expired-modal-restart")).toBeVisible();
-    await expect(page.getByTestId("slot-input-10")).toBeDisabled();
-
-    await page.getByTestId("expired-modal-dismiss").click();
-    await expect(expiredDialog).toBeHidden();
-    await page.clock.fastForward(5_000);
-    await expect(expiredDialog).toBeHidden();
-
-    // Restart from banner -> clean 20:00 unlocked session
-    await page.getByTestId("banner-restart-btn").click();
-    await expect(page.getByTestId("exam-timer-display")).toHaveText("20:00");
-    await expect(page.getByTestId("slot-input-10")).toBeEnabled();
-    await expect(page.getByTestId("slot-input-10")).toHaveValue("");
-
-    await page.evaluate(() => window.localStorage.clear());
-    telemetry.assertHealthy();
+      await page.evaluate(() => window.localStorage.clear());
+      telemetry.assertHealthy();
+    } finally {
+      clearTestDbAttempts();
+    }
   });
 
   test("TC-08: Desktop & Mobile overflow check, 3-theme WCAG AA contrast audit, and Zero Answer Leakage", async ({
