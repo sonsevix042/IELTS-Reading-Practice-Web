@@ -1,0 +1,199 @@
+{
+  "slug": "ancient-obsidian-maritime-networks",
+  "title": "Ancient Obsidian Networks and Prehistoric Maritime Exchange",
+  "source": "IELTS Studio Single Passage Series",
+  "topic": "Archaeology & History",
+  "mode": "SINGLE_PASSAGE",
+  "durationSeconds": 1200,
+  "description": "Bài đọc học thuật về mạng lưới trao đổi đá vỏ chai núi lửa thời tiền sử tại Địa Trung Hải và Thái Bình Dương, rèn luyện Matching Information, Matching Sentence Endings và Summary Completion.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "Obsidian Over Open Water: Tracing Prehistoric Maritime Networks",
+      "subtitle": "How volcanic glass revealed some of humanity's earliest sea voyages",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Long before written ledgers or bronze coinage existed, human communities separated by treacherous stretches of open ocean were already bound together by networks of material exchange. Among the most informative relics of these early contacts is obsidian, a dense, black volcanic glass formed when silica-rich lava cools too rapidly for crystals to grow. When struck with controlled force, obsidian fractures along predictable conchoidal planes, yielding cutting edges substantially sharper than modern surgical steel. Because volcanoes capable of producing tool-grade obsidian are geologically scarce, any fragment uncovered at an archaeological site far from an active volcanic belt raises an immediate question about how it arrived."
+        },
+        {
+          "label": "B",
+          "content": "Until the mid-twentieth century, tracing prehistoric stone tools back to their exact geological sources depended largely on visual inspection of colour, translucency, and surface banding—criteria that frequently misled scholars when two distant volcanoes yielded nearly indistinguishable rock. That impasse ended in the 1960s when geochemists adapted neutron activation analysis and X-ray fluorescence spectrometry to archaeological specimens. Every volcanic eruption solidifies a distinct chemical fingerprint composed of trace elements such as rubidium, strontium, zirconium, and barium. Even a flake smaller than a fingernail preserves these elemental ratios intact across millennia, allowing researchers to pinpoint the exact quarry outcrop with statistical certainty."
+        },
+        {
+          "label": "C",
+          "content": "One of the earliest triumphs of geochemical sourcing occurred in the Aegean Sea, where excavations at Franchthi Cave on the Greek mainland revealed obsidian blades inside sediment layers dated to approximately 13,000 years ago. Trace-element testing demonstrated that every single piece originated on the Cycladic island of Melos, roughly 120 kilometres across open water. Because sea levels at the end of the last Ice Age remained substantially lower than today, intermediate islands shortened parts of the route, yet reaching Melos still demanded deliberate seafaring across deep marine channels at least 25 kilometres wide. Crucially, these crossings took place millennia before the advent of settled farming villages in Europe, proving that hunter-gatherer groups possessed sophisticated watercraft and navigational knowledge."
+        },
+        {
+          "label": "D",
+          "content": "An even more astonishing maritime network emerged across the western Pacific roughly 3,300 years ago among communities associated with Lapita pottery. Obsidian quarried at Talasea on the island of New Britain has been recovered from coastal settlements extending across more than 3,000 kilometres of ocean, from Sabah in Borneo to Fiji in the central Pacific. Unlike small-scale coastal foraging trips, moving heavy volcanic cores across vast, empty ocean horizons required double-hulled outrigger canoes capable of carrying both provisions and families. Yet archaeologists noticed a striking pattern: once Lapita colonists established permanent villages on remote archipelagos, the sheer volume of imported Talasea obsidian dropped sharply, even though occasional pieces continued to arrive as heirlooms."
+        },
+        {
+          "label": "E",
+          "content": "Why prehistoric mariners invested immense labour and risk to transport volcanic glass when local flint or chert was readily available has sparked decades of debate. Early economic models assumed obsidian travelled purely for its superior mechanical sharpness in harvesting crops or dressing hides. However, microwear studies examining microscopic scratches on Pacific obsidian flakes reveal that many remote specimens show almost no edge damage from heavy woodworking or butchery. Instead, several archaeologists argue that distant obsidian served primarily as a visible badge of ancestral ties and social prestige—a tangible link back to an ancestral homeland across unfamiliar waters."
+        },
+        {
+          "label": "F",
+          "content": "By the late second millennium BCE, both Aegean and Pacific obsidian exchange systems underwent profound transformation, though for markedly different reasons. In the Mediterranean, the expansion of tin-bronze metallurgy gradually displaced stone blades for everyday agricultural and military tools, relegating obsidian to specialized ritual knives and ornamental mirrors. Conversely, in Island Melanesia, communities located thousands of kilometres from New Britain continued to prize small obsidian flakes well into the historic period for body scarification and tattooing instruments, where extreme edge fineness remained unmatched even by early iron implements."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MATCHING_INFORMATION",
+          "startQuestion": 1,
+          "endQuestion": 5,
+          "instruction": "Questions 1–5: Reading Passage 1 has six paragraphs, A–F. Which paragraph contains the following information? Choose the correct letter, A–F.",
+          "sharedOptions": [
+            { "key": "A", "text": "Paragraph A" },
+            { "key": "B", "text": "Paragraph B" },
+            { "key": "C", "text": "Paragraph C" },
+            { "key": "D", "text": "Paragraph D" },
+            { "key": "E", "text": "Paragraph E" },
+            { "key": "F", "text": "Paragraph F" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "Evidence that ancient people crossed deep sea channels earlier than the spread of European agriculture.",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn C chỉ ra các mảnh đá vỏ chai Melos tại hang Franchthi (~13,000 năm trước) đòi hỏi vượt kênh biển sâu ít nhất 25 km, diễn ra hàng thiên niên kỷ trước khi xuất hiện làng nông nghiệp định cư ở châu Âu.",
+              "evidenceQuote": "Crucially, these crossings took place millennia before the advent of settled farming villages in Europe, proving that hunter-gatherer groups possessed sophisticated watercraft and navigational knowledge.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "An explanation of why visual methods failed to distinguish between volcanic glass from separate locations.",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn B giải thích việc quan sát màu sắc, độ mờ và vân bề mặt từng gây nhầm lẫn khi hai ngọn núi lửa ở xa nhau tạo ra loại đá gần như không thể phân biệt bằng mắt thường.",
+              "evidenceQuote": "Until the mid-twentieth century, tracing prehistoric stone tools back to their exact geological sources depended largely on visual inspection of colour, translucency, and surface banding—criteria that frequently misled scholars when two distant volcanoes yielded nearly indistinguishable rock.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "A contrast between how bronze and early iron affected continued demand for obsidian in two regions.",
+              "acceptedAnswers": ["F"],
+              "explanation": "Đoạn F đối chiếu Địa Trung Hải (đồng thiếc thay thế lưỡi đá trong nông nghiệp/quân sự) với Island Melanesia (tiếp tục dùng mảnh obsidian để xăm và rạch da vì sắc hơn cả sắt sơ khai).",
+              "evidenceQuote": "Conversely, in Island Melanesia, communities located thousands of kilometres from New Britain continued to prize small obsidian flakes well into the historic period for body scarification and tattooing instruments, where extreme edge fineness remained unmatched even by early iron implements.",
+              "evidenceParagraphLabel": "F"
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "A physical description of how volcanic glass forms and why its edges become unusually sharp.",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn A mô tả obsidian hình thành khi dung nham giàu silica nguội quá nhanh khiến tinh thể không kịp mọc, và khi đập vỡ tạo mặt gãy vỏ sò (conchoidal planes) sắc hơn thép phẫu thuật.",
+              "evidenceQuote": "When struck with controlled force, obsidian fractures along predictable conchoidal planes, yielding cutting edges substantially sharper than modern surgical steel.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "Microscopic evidence suggesting that long-distance obsidian was rarely used for heavy practical chores.",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn E nêu nghiên cứu vết mòn vi mô (microwear studies) cho thấy nhiều mẫu obsidian ở vùng xa gần như không có vết xước cạnh do đẽo gỗ hoặc mổ thịt nặng.",
+              "evidenceQuote": "However, microwear studies examining microscopic scratches on Pacific obsidian flakes reveal that many remote specimens show almost no edge damage from heavy woodworking or butchery.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        },
+        {
+          "questionType": "MATCHING_SENTENCE_ENDINGS",
+          "startQuestion": 6,
+          "endQuestion": 9,
+          "instruction": "Questions 6–9: Complete each sentence with the correct ending, A–G, below.",
+          "sharedOptions": [
+            { "key": "A", "text": "declined noticeably once permanent settlements took root on distant islands." },
+            { "key": "B", "text": "could be traced to an exact quarry thanks to stable ratios of trace elements." },
+            { "key": "C", "text": "replaced flint completely across every coastal Mediterranean village." },
+            { "key": "D", "text": "remained limited to decorative mirrors and ceremonial blades." },
+            { "key": "E", "text": "may have symbolised ancestral connection and social standing." },
+            { "key": "F", "text": "required no navigational skill because land bridges connected the islands." },
+            { "key": "G", "text": "depended on double-hulled outrigger canoes to cross open Pacific horizons." }
+          ],
+          "questions": [
+            {
+              "questionNumber": 6,
+              "prompt": "Small obsidian chips discovered millennia after being worked",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn B khẳng định ngay cả mảnh vỡ nhỏ hơn móng tay vẫn giữ nguyên tỷ lệ nguyên tố vi lượng qua hàng thiên niên kỷ, giúp xác định chính xác mỏ đá gốc.",
+              "evidenceQuote": "Even a flake smaller than a fingernail preserves these elemental ratios intact across millennia, allowing researchers to pinpoint the exact quarry outcrop with statistical certainty.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 7,
+              "prompt": "The total quantity of Talasea obsidian transported into remote Pacific communities",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn D cho biết khi người Lapita lập làng cố định ở các quần đảo xa, lượng obsidian Talasea nhập khẩu giảm mạnh.",
+              "evidenceQuote": "Yet archaeologists noticed a striking pattern: once Lapita colonists established permanent villages on remote archipelagos, the sheer volume of imported Talasea obsidian dropped sharply, even though occasional pieces continued to arrive as heirlooms.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 8,
+              "prompt": "According to some Pacific researchers, obsidian brought across vast distances",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn E nêu lập luận rằng obsidian ở xa đóng vai trò như huy hiệu thể hiện mối gắn kết tổ tiên và uy tín xã hội.",
+              "evidenceQuote": "Instead, several archaeologists argue that distant obsidian served primarily as a visible badge of ancestral ties and social prestige—a tangible link back to an ancestral homeland across unfamiliar waters.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "During the decline of Mediterranean stone blades, obsidian use in that region",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn F nêu đồng thiếc ở Địa Trung Hải đẩy obsidian sang các ứng dụng chuyên biệt như dao nghi lễ và gương trang trí.",
+              "evidenceQuote": "In the Mediterranean, the expansion of tin-bronze metallurgy gradually displaced stone blades for everyday agricultural and military tools, relegating obsidian to specialized ritual knives and ornamental mirrors.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_COMPLETION",
+          "startQuestion": 10,
+          "endQuestion": 13,
+          "instruction": "Questions 10–13: Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "wordLimit": 2,
+          "wordLimitLabel": "NO MORE THAN TWO WORDS",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Tracing Ancient Seafaring Through Volcanic Glass",
+            "blocks": [
+              "In the 1960s, archaeologists began using laboratory techniques such as {{q10}} analysis and X-ray fluorescence to identify the chemical signatures of ancient obsidian artefacts. At Franchthi Cave on the Greek mainland, researchers matched 13,000-year-old blades to the Cycladic island of {{q11}}, showing that pre-agricultural groups already travelled across deep sea channels.",
+              "Much later, Lapita seafarers carried volcanic cores from Talasea across thousands of kilometres of ocean using {{q12}} canoes. While early scholars credited obsidian's popularity to its cutting efficiency, microscopic inspection revealed minimal {{q13}} on many distant Pacific flakes, pointing instead to social and symbolic value."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 10,
+              "prompt": "Summary blank 10: type of analysis paired with X-ray fluorescence",
+              "acceptedAnswers": ["neutron activation"],
+              "explanation": "Đoạn B đề cập hai kỹ thuật là neutron activation analysis và X-ray fluorescence spectrometry.",
+              "evidenceQuote": "That impasse ended in the 1960s when geochemists adapted neutron activation analysis and X-ray fluorescence spectrometry to archaeological specimens.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 11,
+              "prompt": "Summary blank 11: Cycladic island source for Franchthi Cave blades",
+              "acceptedAnswers": ["Melos"],
+              "explanation": "Đoạn C ghi rõ toàn bộ mảnh tại Franchthi Cave bắt nguồn từ đảo Cycladic tên là Melos.",
+              "evidenceQuote": "Trace-element testing demonstrated that every single piece originated on the Cycladic island of Melos, roughly 120 kilometres across open water.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "Summary blank 12: type of outrigger canoes used by Lapita seafarers",
+              "acceptedAnswers": ["double-hulled outrigger", "outrigger"],
+              "explanation": "Đoạn D mô tả loại thuyền vượt đại dương là double-hulled outrigger canoes (hoặc outrigger canoes).",
+              "evidenceQuote": "Unlike small-scale coastal foraging trips, moving heavy volcanic cores across vast, empty ocean horizons required double-hulled outrigger canoes capable of carrying both provisions and families.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "Summary blank 13: physical sign missing on distant Pacific obsidian flakes",
+              "acceptedAnswers": ["edge damage"],
+              "explanation": "Đoạn E cho biết nhiều mẫu ở vùng xa hầu như không có dấu hiệu edge damage từ việc chặt gỗ hay mổ thịt.",
+              "evidenceQuote": "However, microwear studies examining microscopic scratches on Pacific obsidian flakes reveal that many remote specimens show almost no edge damage from heavy woodworking or butchery.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

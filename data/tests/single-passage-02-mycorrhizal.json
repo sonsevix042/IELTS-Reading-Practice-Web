@@ -1,0 +1,192 @@
+{
+  "slug": "mycorrhizal-forest-communication",
+  "title": "Subterranean Exchange: Mycorrhizal Networks in Boreal Forests",
+  "source": "IELTS Studio Single Passage Series",
+  "topic": "Botany & Ecology",
+  "mode": "SINGLE_PASSAGE",
+  "durationSeconds": 1200,
+  "description": "Bài đọc học thuật về mạng lưới nấm rễ cộng sinh dưới lòng đất rừng phương Bắc và tranh luận khoa học xung quanh khái niệm trao đổi tài nguyên giữa cây rừng.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "Beneath the Canopy: Rethinking Mycorrhizal Forest Networks",
+      "subtitle": "From isotope tracing breakthroughs to modern ecological scrutiny",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Step onto the floor of a temperate woodland and the soil beneath your boots appears motionless and inert. Yet just centimetres below the leaf litter lies an intricate biological lattice formed not by roots alone, but by thread-like fungal filaments called hyphae. More than ninety percent of terrestrial plant species form symbiotic partnerships with these fungi, known collectively as mycorrhizae. Because fungal hyphae are orders of magnitude finer than plant root hairs, they penetrate microscopic soil pores to extract scarce phosphorus and nitrogen, trading those mineral nutrients to host trees in return for photosynthesized carbon sugars."
+        },
+        {
+          "label": "B",
+          "content": "For much of the twentieth century, ecologists viewed mycorrhizal relationships purely as isolated one-to-one bargains between an individual tree and its fungal partner. That paradigm shifted dramatically in 1997 when forest ecologist Suzanne Simard and her colleagues reported the results of a field experiment in British Columbia. Using two distinct carbon isotopes—radioactive carbon-14 and stable carbon-13—the researchers traced sugar molecules moving from sunlit paper birch trees into shaded Douglas fir seedlings growing nearby. Crucially, the transfer occurred primarily through shared ectomycorrhizal networks linking both species underground, and it increased when the fir seedlings stood in deeper shade."
+        },
+        {
+          "label": "C",
+          "content": "Subsequent greenhouse and field studies expanded this picture beyond carbon and minerals to include chemical distress signals. When Douglas fir saplings were defoliated by spruce budworms or subjected to mechanical wounding, neighbouring ponderosa pine seedlings connected by common mycorrhizal hyphae began producing defensive enzymes before any insects reached them. By contrast, control seedlings separated from the fungal web by fine nylon mesh—small enough to block hyphae while allowing water and dissolved molecules to pass—mounted far weaker biochemical responses, indicating that the fungal conduits actively accelerated signal transmission."
+        },
+        {
+          "label": "D",
+          "content": "Out of these findings emerged the evocative metaphor of the 'wood wide web', along with the concept of towering 'mother trees' that selectively nurture their own shaded offspring through underground carbon subsidies. Popular books, documentaries, and environmental campaigns quickly embraced the image of forests as cooperative communities guided by maternal care. Yet in 2023, biologists Justine Karst, Melanie Jones, and Jason Hoeksema published a rigorous meta-analysis in Nature Ecology & Evolution cautioning that popular narratives had raced far ahead of empirical consensus."
+        },
+        {
+          "label": "E",
+          "content": "Karst and her co-authors audited hundreds of published studies and identified three methodological gaps in how common mycorrhizal networks are interpreted. First, researchers rarely verify with direct DNA mapping that individual fungal strands physically remain unbroken between two adult trees in wild forests rather than simply occupying overlapping soil patches. Second, even when labelled carbon travels from one tree to another, it often remains inside fungal tissue in the receiving root rather than entering the host plant's metabolic stream. Third, positive experimental outcomes were cited nearly twice as often as neutral or negative results, creating a distorted impression of universal tree altruism."
+        },
+        {
+          "label": "F",
+          "content": "None of this criticism dismisses the vital role mycorrhizal fungi play in forest health or resilience. Even sceptical ecologists acknowledge that fungal diversity underpins soil structure, drought tolerance, and seedling survival after wildfires. Rather, contemporary forest science increasingly treats mycorrhizal webs as dynamic biological markets governed by fungal self-interest: fungi allocate nutrients preferentially toward hosts offering the highest carbon return, while trees still compete fiercely for light and moisture above ground. Recognizing both cooperation and competition promises smarter silviculture practices—such as retaining legacy root systems during selective logging—grounded in measured evidence rather than romantic myth."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MATCHING_HEADINGS",
+          "startQuestion": 1,
+          "endQuestion": 5,
+          "instruction": "Questions 1–5: Reading Passage 1 has six paragraphs, A–F. Choose the correct heading for Paragraphs B–F from the list of headings below (i–viii).",
+          "sharedOptions": [
+            { "key": "i", "text": "Warnings transmitted across shared fungal threads" },
+            { "key": "ii", "text": "Rebalancing forest management around both competition and symbiosis" },
+            { "key": "iii", "text": "Why early isotope experiments failed to detect carbon movement" },
+            { "key": "iv", "text": "A landmark field study revealing inter-species carbon transfer" },
+            { "key": "v", "text": "Three scientific weaknesses in popular network claims" },
+            { "key": "vi", "text": "How popular metaphors outpaced experimental certainty" },
+            { "key": "vii", "text": "Commercial fertilizers replacing native woodland fungi" },
+            { "key": "viii", "text": "Fungal dominance over deciduous tree species" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "Paragraph B",
+              "acceptedAnswers": ["iv"],
+              "explanation": "Đoạn B thuật lại thí nghiệm năm 1997 của Suzanne Simard dùng đồng vị carbon-14 và carbon-13 chứng minh sự truyền đường giữa bạch dương và linh sam qua mạng lưới nấm rễ.",
+              "evidenceQuote": "Using two distinct carbon isotopes—radioactive carbon-14 and stable carbon-13—the researchers traced sugar molecules moving from sunlit paper birch trees into shaded Douglas fir seedlings growing nearby.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "Paragraph C",
+              "acceptedAnswers": ["i"],
+              "explanation": "Đoạn C trình bày nghiên cứu về tín hiệu hóa học cảnh báo sâu bệnh lan truyền qua sợi nấm chung giúp cây hàng xóm tạo enzyme phòng vệ.",
+              "evidenceQuote": "Subsequent greenhouse and field studies expanded this picture beyond carbon and minerals to include chemical distress signals.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "Paragraph D",
+              "acceptedAnswers": ["vi"],
+              "explanation": "Đoạn D mô tả cách hình ảnh 'wood wide web' và 'mother trees' lan rộng trong truyền thông nhanh hơn cả sự đồng thuận thực nghiệm.",
+              "evidenceQuote": "Yet in 2023, biologists Justine Karst, Melanie Jones, and Jason Hoeksema published a rigorous meta-analysis in Nature Ecology & Evolution cautioning that popular narratives had raced far ahead of empirical consensus.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "Paragraph E",
+              "acceptedAnswers": ["v"],
+              "explanation": "Đoạn E liệt kê chính xác ba lỗ hổng phương pháp luận (three methodological gaps) trong các kết luận phổ biến về mạng lưới nấm rễ.",
+              "evidenceQuote": "Karst and her co-authors audited hundreds of published studies and identified three methodological gaps in how common mycorrhizal networks are interpreted.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "Paragraph F",
+              "acceptedAnswers": ["ii"],
+              "explanation": "Đoạn F dung hòa góc nhìn cạnh tranh và cộng sinh như thị trường sinh học để định hướng lâm nghiệp bền vững dựa trên bằng chứng.",
+              "evidenceQuote": "Recognizing both cooperation and competition promises smarter silviculture practices—such as retaining legacy root systems during selective logging—grounded in measured evidence rather than romantic myth.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "TFNG",
+          "startQuestion": 6,
+          "endQuestion": 10,
+          "instruction": "Questions 6–10: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 6,
+              "prompt": "Less than half of land plant species form mutually beneficial relationships with mycorrhizal fungi.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn A nói rõ hơn 90% loài thực vật trên cạn tạo quan hệ cộng sinh với nấm rễ, trái ngược hoàn toàn với 'less than half'.",
+              "evidenceQuote": "More than ninety percent of terrestrial plant species form symbiotic partnerships with these fungi, known collectively as mycorrhizae.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 7,
+              "prompt": "In Simard's 1997 field experiment, shaded Douglas fir seedlings received more carbon when less sunlight reached them.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn B nêu rõ lượng đường truyền từ cây bạch dương sang cây linh sam non tăng lên khi cây linh sam đứng trong bóng râm sâu hơn.",
+              "evidenceQuote": "Crucially, the transfer occurred primarily through shared ectomycorrhizal networks linking both species underground, and it increased when the fir seedlings stood in deeper shade.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 8,
+              "prompt": "Fine nylon mesh barriers prevented both fungal hyphae and soil water from reaching control seedlings.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn C ghi rõ lưới nylon đủ mịn để chặn sợi nấm (block hyphae) nhưng vẫn cho phép nước và phân tử hòa tan đi qua (allowing water and dissolved molecules to pass).",
+              "evidenceQuote": "By contrast, control seedlings separated from the fungal web by fine nylon mesh—small enough to block hyphae while allowing water and dissolved molecules to pass—mounted far weaker biochemical responses, indicating that the fungal conduits actively accelerated signal transmission.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "Justine Karst's research team conducted new tree-felling experiments in northern Europe before publishing their 2023 review.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn D và E chỉ nhắc nhóm Karst thực hiện phân tích tổng hợp hàng trăm nghiên cứu đã công bố, không có thông tin nào về thí nghiệm đốn hạ cây ở Bắc Âu.",
+              "evidenceQuote": "Karst and her co-authors audited hundreds of published studies and identified three methodological gaps in how common mycorrhizal networks are interpreted.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 10,
+              "prompt": "Citation habits in academic literature exaggerated how consistently trees share resources with one another.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn E nêu rõ các kết quả dương tính được trích dẫn nhiều gần gấp đôi kết quả trung tính hoặc âm tính, tạo ấn tượng sai lệch về lòng vị tha phổ quát của cây cối.",
+              "evidenceQuote": "Third, positive experimental outcomes were cited nearly twice as often as neutral or negative results, creating a distorted impression of universal tree altruism.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        },
+        {
+          "questionType": "FILL_BLANK",
+          "startQuestion": 11,
+          "endQuestion": 14,
+          "instruction": "Questions 11–14: Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "wordLimit": 2,
+          "wordLimitLabel": "NO MORE THAN TWO WORDS",
+          "questions": [
+            {
+              "questionNumber": 11,
+              "prompt": "Because fungal hyphae are far thinner than ______, they can reach tiny soil pores to absorb phosphorus and nitrogen.",
+              "acceptedAnswers": ["root hairs"],
+              "explanation": "Đoạn A so sánh sợi nấm mảnh hơn nhiều bậc so với lông rễ thực vật (root hairs).",
+              "evidenceQuote": "Because fungal hyphae are orders of magnitude finer than plant root hairs, they penetrate microscopic soil pores to extract scarce phosphorus and nitrogen, trading those mineral nutrients to host trees in return for photosynthesized carbon sugars.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "When attacked by spruce budworms, Douglas firs triggered nearby pines to synthesize ______.",
+              "acceptedAnswers": ["defensive enzymes"],
+              "explanation": "Đoạn C ghi nhận cây thông hàng xóm bắt đầu tạo ra defensive enzymes trước khi côn trùng tiếp cận.",
+              "evidenceQuote": "When Douglas fir saplings were defoliated by spruce budworms or subjected to mechanical wounding, neighbouring ponderosa pine seedlings connected by common mycorrhizal hyphae began producing defensive enzymes before any insects reached them.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "Karst's review warned that labelled carbon entering a neighbouring root often stays within ______ instead of nourishing the receiving tree.",
+              "acceptedAnswers": ["fungal tissue"],
+              "explanation": "Đoạn E chỉ ra carbon đánh dấu thường nằm lại bên trong mô nấm (fungal tissue) ở rễ tiếp nhận thay vì đi vào dòng trao đổi chất của cây.",
+              "evidenceQuote": "Second, even when labelled carbon travels from one tree to another, it often remains inside fungal tissue in the receiving root rather than entering the host plant's metabolic stream.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 14,
+              "prompt": "Modern researchers increasingly compare underground fungal networks to competitive ______ shaped by each fungus's own return.",
+              "acceptedAnswers": ["biological markets"],
+              "explanation": "Đoạn F ví mạng lưới nấm rễ như các thị trường sinh học năng động (biological markets) vận hành theo lợi ích tự thân của nấm.",
+              "evidenceQuote": "Rather, contemporary forest science increasingly treats mycorrhizal webs as dynamic biological markets governed by fungal self-interest: fungi allocate nutrients preferentially toward hosts offering the highest carbon return, while trees still compete fiercely for light and moisture above ground.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

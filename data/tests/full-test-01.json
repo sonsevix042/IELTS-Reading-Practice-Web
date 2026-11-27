@@ -1,0 +1,603 @@
+{
+  "slug": "academic-full-test-01",
+  "title": "Academic Full Test 01: Deep-Sea Bioluminescence, Sponge Cities & Cognitive Offloading",
+  "source": "IELTS Studio Academic Bank",
+  "topic": "Natural Sciences & Society",
+  "mode": "FULL_TEST",
+  "durationSeconds": 3600,
+  "description": "Đề thi IELTS Academic Reading Full Test hoàn chỉnh gồm 3 Passages (40 câu hỏi, 60 phút), bao phủ nhóm TFNG, Table Completion, Short Answer, Matching Headings, Matching Features, MCQ Multi, Fill in the Blank, MCQ Single, YNNG và Summary Word Bank.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "Living Lanterns of the Abyssal Zone",
+      "subtitle": "Bioluminescence, stealth, and communication in the ocean twilight and midnight layers",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Below a depth of roughly two hundred metres, sunlight fades into an indigo twilight too dim to sustain photosynthesis, and beyond one thousand metres lies the midnight zone of permanent darkness. Yet this seemingly inhospitable expanse is anything but visually silent. Survey trawls and deep-diving submersibles reveal that more than three-quarters of all marine animals drifting in the open water column between two hundred and four thousand metres possess the biochemical capacity to generate their own light. Unlike the heat-heavy incandescence of a household tungsten bulb, biological luminescence is remarkably cold and efficient: nearly all of the released energy emerges as visible photons rather than wasted warmth."
+        },
+        {
+          "label": "B",
+          "content": "At the molecular level, most oceanic light production relies on an oxidation reaction between two classes of compounds: a light-emitting substrate called luciferin and a specialized enzyme known as luciferase. When dissolved oxygen binds to luciferin in the presence of luciferase—and often a cofactor such as calcium ions or adenosine triphosphate—the molecule rises briefly into an unstable excited state before dropping back and releasing a flash of light. Intriguingly, many deep-sea predators do not synthesize their own luciferin at all. Instead, they obtain the chemical compound directly through their diet, recycling molecules originally manufactured by microscopic marine dinoflagellates or tiny crustaceans."
+        },
+        {
+          "label": "C",
+          "content": "Whereas jellyfish, comb jellies, and lanternfish manufacture bioluminescence directly inside specialized cells called photocytes, certain other species outsource the entire process to microbial partners. Female deep-sea anglerfish host dense colonies of luminous bacteria—chiefly belonging to the genus Photobacterium—inside a fleshy bulb dangling at the tip of an elongated dorsal spine. The fish supplies the bacteria with oxygen and blood-borne nutrients inside a sheltered organ, while the bacteria emit a steady, continuous glow that lures unwary crustaceans within striking distance of the anglerfish's needle-sharp jaws."
+        },
+        {
+          "label": "D",
+          "content": "Far from serving solely as bait, light in the midwater realm frequently operates as an invisibility cloak. Because predators cruising below often scan upward for the dark silhouettes of prey against the faint blue glow filtering down from the surface, fish such as hatchetfish carry rows of downward-facing photophores along their bellies. By continuously calibrating the brightness and hue of these ventral lights to match overhead ambient illumination, a technique known as counter-illumination, the fish erase their own shadows. Should a passing cloud briefly dim the surface sky, neural sensors instruct the belly organs to dial down their output within fractions of a second."
+        },
+        {
+          "label": "E",
+          "content": "Defensive displays take an equally theatrical form among soft-bodied cephalopods. Shallow-water squid and octopuses typically expel clouds of dark melanin ink to confuse attackers in sunlit reefs, yet black ink is nearly useless in pitch-black abyssal waters. The vampire squid, Vampyroteuthis infernalis, has abandoned melanin ink altogether. When startled, specialized glands near the tips of its eight arms eject a viscous cloud of glowing blue mucus packed with tiny luminescent particles. This swirling constellation of sparks remains suspended in the water for up to ten minutes, dazzling predators while the squid slips quietly out of reach."
+        },
+        {
+          "label": "F",
+          "content": "Because seawater absorbs longer red and orange wavelengths rapidly while permitting blue-green wavelengths near 470 nanometres to travel furthest, nearly every marine bioluminescent organism glows in cool shades of blue or cyan—and nearly every deep-sea eye is tuned exclusively to detect those hues. A remarkable evolutionary exception is the stoplight loosejaw dragonfish, Malacosteus niger. Beneath each eye sits an organ containing a biological filter that shifts its light emission into far-red wavelengths beyond 700 nanometres, paired with specialized visual pigments sensitive to red light. Invisible to prey and rival predators alike, the dragonfish hunts with the oceanic equivalent of an infrared sniper scope."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "TFNG",
+          "startQuestion": 1,
+          "endQuestion": 6,
+          "instruction": "Questions 1–6: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "Most organisms inhabiting the open ocean between 200 and 4,000 metres can produce biological light.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn A khẳng định hơn 3/4 (hơn 75%, tức đa số) sinh vật biển ở tầng nước mở từ 200 đến 4.000 mét có khả năng tự phát sáng sinh học.",
+              "evidenceQuote": "Survey trawls and deep-diving submersibles reveal that more than three-quarters of all marine animals drifting in the open water column between two hundred and four thousand metres possess the biochemical capacity to generate their own light.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "Marine bioluminescence wastes roughly the same proportion of energy as heat as a standard tungsten light bulb.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn A đối lập trực tiếp với bóng đèn dây tóc vonfram sinh nhiều nhiệt: phát sáng sinh học lạnh và hiệu quả vượt trội, hầu như toàn bộ năng lượng thoát ra dưới dạng photon ánh sáng thay vì nhiệt.",
+              "evidenceQuote": "Unlike the heat-heavy incandescence of a household tungsten bulb, biological luminescence is remarkably cold and efficient: nearly all of the released energy emerges as visible photons rather than wasted warmth.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "Every bioluminescent sea predator manufactures its own supply of luciferin internally.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn B chỉ rõ nhiều loài săn mồi biển sâu hoàn toàn không tự tổng hợp luciferin mà lấy trực tiếp qua thức ăn (tảo giáp hoặc giáp xác nhỏ).",
+              "evidenceQuote": "Intriguingly, many deep-sea predators do not synthesize their own luciferin at all. Instead, they obtain the chemical compound directly through their diet, recycling molecules originally manufactured by microscopic marine dinoflagellates or tiny crustaceans.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "Male deep-sea anglerfish carry larger bacterial light bulbs than females.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn C chỉ đề cập cá cần câu cái (Female deep-sea anglerfish) nuôi vi khuẩn phát sáng ở gai lưng, hoàn toàn không so sánh kích thước cơ quan phát sáng giữa cá đực và cá cái.",
+              "evidenceQuote": "Female deep-sea anglerfish host dense colonies of luminous bacteria—chiefly belonging to the genus Photobacterium—inside a fleshy bulb dangling at the tip of an elongated dorsal spine.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "Hatchetfish can rapidly adjust their underside light intensity when surface light levels change.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn D mô tả cá rìu (hatchetfish) liên tục điều chỉnh độ sáng theo ánh sáng phía trên và giảm cường độ trong vài phần giây khi mây che mặt trời.",
+              "evidenceQuote": "Should a passing cloud briefly dim the surface sky, neural sensors instruct the belly organs to dial down their output within fractions of a second.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 6,
+              "prompt": "Vampire squid rely on dark melanin ink whenever they are threatened in deep water.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn E nêu rõ mực ma cà rồng đã từ bỏ hoàn toàn mực đen melanin và thay bằng chất nhầy phát sáng màu xanh dương.",
+              "evidenceQuote": "The vampire squid, Vampyroteuthis infernalis, has abandoned melanin ink altogether.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        },
+        {
+          "questionType": "TABLE_COMPLETION",
+          "startQuestion": 7,
+          "endQuestion": 10,
+          "instruction": "Questions 7–10: Complete the table below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+          "wordLimit": 2,
+          "wordLimitLabel": "NO MORE THAN TWO WORDS AND/OR A NUMBER",
+          "groupBody": {
+            "kind": "table",
+            "title": "Bioluminescent Adaptations in Marine Organisms",
+            "headers": ["Organism", "Mechanism / Source", "Primary Function"],
+            "rows": [
+              ["Deep-sea anglerfish", "Symbiotic {{q7}} housed inside a spine bulb", "Attracts prey close to jaws"],
+              ["Hatchetfish", "Ventral photophores using {{q8}}", "Hides silhouette from predators below"],
+              ["Vampire squid", "Sticky cloud of glowing {{q9}}", "Distracts attackers while escaping"],
+              ["Stoplight loosejaw dragonfish", "Sub-ocular filter emitting light above {{q10}} nanometres", "Detects prey unseen by rivals"]
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 7,
+              "prompt": "Table row 1: symbiotic organisms hosted by anglerfish",
+              "acceptedAnswers": ["luminous bacteria", "bacteria"],
+              "explanation": "Đoạn C ghi cá cần câu cái nuôi các quần thể vi khuẩn phát sáng (luminous bacteria / bacteria) trong bọng thịt ở đầu gai lưng.",
+              "evidenceQuote": "Female deep-sea anglerfish host dense colonies of luminous bacteria—chiefly belonging to the genus Photobacterium—inside a fleshy bulb dangling at the tip of an elongated dorsal spine.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 8,
+              "prompt": "Table row 2: camouflage technique used by hatchetfish",
+              "acceptedAnswers": ["counter-illumination"],
+              "explanation": "Đoạn D gọi kỹ thuật cân chỉnh ánh sáng bụng cho khớp nền trời phía trên là counter-illumination.",
+              "evidenceQuote": "By continuously calibrating the brightness and hue of these ventral lights to match overhead ambient illumination, a technique known as counter-illumination, the fish erase their own shadows.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "Table row 3: substance ejected by vampire squid",
+              "acceptedAnswers": ["blue mucus", "mucus"],
+              "explanation": "Đoạn E cho biết mực ma cà rồng phun ra đám mây chất nhầy màu xanh dương phát sáng (glowing blue mucus -> tối đa 2 từ: blue mucus / mucus).",
+              "evidenceQuote": "When startled, specialized glands near the tips of its eight arms eject a viscous cloud of glowing blue mucus packed with tiny luminescent particles.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 10,
+              "prompt": "Table row 4: wavelength threshold in nanometres for dragonfish",
+              "acceptedAnswers": ["700"],
+              "explanation": "Đoạn F nêu bộ lọc dưới mắt cá rồng phát ra bước sóng đỏ xa vượt quá 700 nanomet.",
+              "evidenceQuote": "Beneath each eye sits an organ containing a biological filter that shifts its light emission into far-red wavelengths beyond 700 nanometres, paired with specialized visual pigments sensitive to red light.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "SHORT_ANSWER",
+          "startQuestion": 11,
+          "endQuestion": 13,
+          "instruction": "Questions 11–13: Answer the questions below. Choose NO MORE THAN THREE WORDS from the passage for each answer.",
+          "wordLimit": 3,
+          "wordLimitLabel": "NO MORE THAN THREE WORDS",
+          "questions": [
+            {
+              "questionNumber": 11,
+              "prompt": "Which gas must combine with luciferin to trigger the light-producing chemical reaction?",
+              "acceptedAnswers": ["dissolved oxygen", "oxygen"],
+              "explanation": "Đoạn B mô tả phản ứng xảy ra khi oxy hòa tan (dissolved oxygen) gắn với luciferin dưới xúc tác của enzyme luciferase.",
+              "evidenceQuote": "When dissolved oxygen binds to luciferin in the presence of luciferase—and often a cofactor such as calcium ions or adenosine triphosphate—the molecule rises briefly into an unstable excited state before dropping back and releasing a flash of light.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "What is the maximum length of time the glowing cloud released by a vampire squid can stay suspended in the water?",
+              "acceptedAnswers": ["ten minutes", "10 minutes"],
+              "explanation": "Đoạn E ghi đám mây hạt phát sáng lơ lửng trong nước tối đa 10 phút (ten minutes).",
+              "evidenceQuote": "This swirling constellation of sparks remains suspended in the water for up to ten minutes, dazzling predators while the squid slips quietly out of reach.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "What wavelength of light travels furthest through open seawater?",
+              "acceptedAnswers": ["470 nanometres"],
+              "explanation": "Đoạn F cho biết bước sóng xanh lục-lam gần 470 nanomet truyền đi xa nhất trong nước biển.",
+              "evidenceQuote": "Because seawater absorbs longer red and orange wavelengths rapidly while permitting blue-green wavelengths near 470 nanometres to travel furthest, nearly every marine bioluminescent organism glows in cool shades of blue or cyan—and nearly every deep-sea eye is tuned exclusively to detect those hues.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 2,
+      "title": "Sponge Cities and the Hydrology of Urban Resilience",
+      "subtitle": "Replacing sealed concrete drainage with permeable urban landscapes",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "For over a century, conventional municipal engineering treated urban rainwater as a nuisance to be expelled as swiftly as possible. Streets, plazas, and rooftops were sealed beneath impermeable asphalt and poured concrete, funnelled into underground storm sewers designed to rush runoff straight into nearby rivers. Yet rapid urbanization has exposed a fatal flaw in this 'grey infrastructure' model: during intense cloudbursts, sealed surfaces prevent rainwater from soaking into underlying soil, producing sudden flash floods downstream while starving municipal aquifers of seasonal groundwater recharge during dry months."
+        },
+        {
+          "label": "B",
+          "content": "In the early 2000s, Chinese landscape architect Yu Kongjian proposed a radically different hydrology paradigm, soon termed the 'sponge city'. Rather than fighting stormwater with taller concrete floodwalls and wider culverts, Yu argued that cities should mimic natural floodplains by absorbing, filtering, storing, and slowly releasing precipitation where it falls. Permeable brick pavements, sunken bioswales planted with native reeds, green rooftops, and restored urban wetlands act together like a porous sponge—capturing excess rain during monsoons and releasing stored moisture gradually through evaporation and soil percolation."
+        },
+        {
+          "label": "C",
+          "content": "Large-scale municipal pilots soon offered tangible data on both ecological performance and capital expenditure. In Wuhan, planners transformed polluted, concrete-lined drainage canals into tiered wetland parks capable of holding millions of cubic metres of seasonal overflow. Municipal audits reported that green sponge interventions cost roughly one-third as much per hectare as upgrading conventional underground pipe networks, while simultaneously removing heavy-metal pollutants and lowering summer street-level temperatures through evapotranspiration. In coastal Shenzhen, new building codes required developers to incorporate sunken gardens and rainwater cisterns into residential complexes, cutting peak stormwater discharge by nearly half in pilot districts."
+        },
+        {
+          "label": "D",
+          "content": "European cities facing escalating cloudburst risks adopted parallel strategies without necessarily borrowing the Chinese label. After a devastating 2011 storm inundated basements and rail tunnels across Copenhagen, resulting in over one billion euros in insurance claims, municipal authorities launched an ambitious Cloudburst Management Plan. Rather than tearing up the entire subterranean sewer grid, Copenhagen redesigned selected boulevards as concave 'cloudburst streets' tilted to channel extreme rainfall safely toward harbourfront detention basins and sunken public skateparks that double as emergency flood reservoirs."
+        },
+        {
+          "label": "E",
+          "content": "Despite these celebrated successes, hydrologists caution against viewing green infrastructure as a universal shield against catastrophic climate extremes. Most sponge-city installations are engineered to absorb roughly seventy to eighty percent of annual rainfall or moderate storms occurring once every twenty to thirty years. When historic extreme deluges strike—such as the July 2021 rainfall in Zhengzhou that dumped more than a year's average precipitation across three days—saturated soils and brimful wetlands quickly reach capacity, leaving dense urban districts reliant on deep drainage tunnels, retention reservoirs, and early-warning evacuations."
+        },
+        {
+          "label": "F",
+          "content": "Equally formidable obstacles lie inside municipal bureaucracy rather than soil mechanics. Because urban water crosses overlapping administrative territories—transport departments control road paving, parks bureaus oversee public greenery, and water utilities manage underground pipes—installing a single permeable street often stalls amid fragmented budgets and conflicting performance targets. Urban researchers conclude that durable flood resilience demands integrated watershed governance alongside hybrid engineering: pairing living landscapes with reinforced underground conduits so cities stay adaptable under both routine downpours and unprecedented weather."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MATCHING_HEADINGS",
+          "startQuestion": 14,
+          "endQuestion": 19,
+          "instruction": "Questions 14–19: Reading Passage 2 has six paragraphs, A–F. Choose the correct heading for each paragraph from the list of headings below (i–viii).",
+          "sharedOptions": [
+            { "key": "i", "text": "Administrative hurdles slowing cross-department projects" },
+            { "key": "ii", "text": "Why sealing urban ground worsens both floods and water scarcity" },
+            { "key": "iii", "text": "A northern European adaptation built after costly storm damage" },
+            { "key": "iv", "text": "The limits of green infrastructure during extreme weather events" },
+            { "key": "v", "text": "Why rural wetlands fail inside warm coastal cities" },
+            { "key": "vi", "text": "Evidence of financial savings and runoff reduction in pilot cities" },
+            { "key": "vii", "text": "Reimagining city surfaces to imitate natural floodplains" },
+            { "key": "viii", "text": "Replacing public parks with high-speed underground canals" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 14,
+              "prompt": "Paragraph A",
+              "acceptedAnswers": ["ii"],
+              "explanation": "Đoạn A giải thích mặt đường bê tông không thấm nước vừa gây lũ quét đột ngột vừa làm cạn kiệt nguồn bổ cập nước ngầm vào mùa khô.",
+              "evidenceQuote": "Yet rapid urbanization has exposed a fatal flaw in this 'grey infrastructure' model: during intense cloudbursts, sealed surfaces prevent rainwater from soaking into underlying soil, producing sudden flash floods downstream while starving municipal aquifers of seasonal groundwater recharge during dry months.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 15,
+              "prompt": "Paragraph B",
+              "acceptedAnswers": ["vii"],
+              "explanation": "Đoạn B giới thiệu khái niệm 'thành phố bọt biển' của Yu Kongjian: mô phỏng vùng ngập lũ tự nhiên bằng bề mặt thấm nước và thảm thực vật.",
+              "evidenceQuote": "Rather than fighting stormwater with taller concrete floodwalls and wider culverts, Yu argued that cities should mimic natural floodplains by absorbing, filtering, storing, and slowly releasing precipitation where it falls.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 16,
+              "prompt": "Paragraph C",
+              "acceptedAnswers": ["vi"],
+              "explanation": "Đoạn C cung cấp số liệu từ Vũ Hán (chi phí bằng khoảng 1/3 ống ngầm) và Thâm Quyến (giảm gần một nửa đỉnh xả nước mưa).",
+              "evidenceQuote": "Municipal audits reported that green sponge interventions cost roughly one-third as much per hectare as upgrading conventional underground pipe networks, while simultaneously removing heavy-metal pollutants and lowering summer street-level temperatures through evapotranspiration.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 17,
+              "prompt": "Paragraph D",
+              "acceptedAnswers": ["iii"],
+              "explanation": "Đoạn D kể về Copenhagen tại Bắc Âu chuyển hướng quy hoạch sau trận bão 2011 gây thiệt hại bảo hiểm hơn 1 tỷ euro.",
+              "evidenceQuote": "After a devastating 2011 storm inundated basements and rail tunnels across Copenhagen, resulting in over one billion euros in insurance claims, municipal authorities launched an ambitious Cloudburst Management Plan.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 18,
+              "prompt": "Paragraph E",
+              "acceptedAnswers": ["iv"],
+              "explanation": "Đoạn E phân tích giới hạn của công trình xanh khi gặp mưa cực đoan vượt ngưỡng thiết kế như trận mưa lịch sử ở Trịnh Châu năm 2021.",
+              "evidenceQuote": "Despite these celebrated successes, hydrologists caution against viewing green infrastructure as a universal shield against catastrophic climate extremes.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 19,
+              "prompt": "Paragraph F",
+              "acceptedAnswers": ["i"],
+              "explanation": "Đoạn F nêu rào cản hành chính do phân mảnh giữa sở giao thông, sở công viên và đơn vị cấp thoát nước.",
+              "evidenceQuote": "Because urban water crosses overlapping administrative territories—transport departments control road paving, parks bureaus oversee public greenery, and water utilities manage underground pipes—installing a single permeable street often stalls amid fragmented budgets and conflicting performance targets.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "MATCHING_FEATURES",
+          "startQuestion": 20,
+          "endQuestion": 22,
+          "instruction": "Questions 20–22: Look at the following statements (Questions 20–22) and the list of cities/places below. Match each statement with the correct city, A–D.",
+          "sharedOptions": [
+            { "key": "A", "text": "Wuhan" },
+            { "key": "B", "text": "Shenzhen" },
+            { "key": "C", "text": "Copenhagen" },
+            { "key": "D", "text": "Zhengzhou" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 20,
+              "prompt": "Public recreational facilities were designed to temporarily hold floodwater during heavy downpours.",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn D nêu Copenhagen thiết kế các sân trượt ván công cộng trũng (sunken public skateparks) kiêm bể chứa lũ khẩn cấp.",
+              "evidenceQuote": "Rather than tearing up the entire subterranean sewer grid, Copenhagen redesigned selected boulevards as concave 'cloudburst streets' tilted to channel extreme rainfall safely toward harbourfront detention basins and sunken public skateparks that double as emergency flood reservoirs.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 21,
+              "prompt": "Legal building rules mandated that new housing projects retain rainwater on site.",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn C cho biết Thâm Quyến (Shenzhen) ban hành quy chuẩn xây dựng mới bắt buộc chủ đầu tư tích hợp vườn trũng và bể chứa nước mưa vào khu dân cư.",
+              "evidenceQuote": "In coastal Shenzhen, new building codes required developers to incorporate sunken gardens and rainwater cisterns into residential complexes, cutting peak stormwater discharge by nearly half in pilot districts.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 22,
+              "prompt": "Converted drainage waterways helped purify pollutants and cool urban streets in summer.",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn C mô tả Vũ Hán (Wuhan) biến kênh bê tông ô nhiễm thành công viên đất ngập nước nhiều tầng giúp loại bỏ kim loại nặng và hạ nhiệt độ đường phố mùa hè.",
+              "evidenceQuote": "In Wuhan, planners transformed polluted, concrete-lined drainage canals into tiered wetland parks capable of holding millions of cubic metres of seasonal overflow.",
+              "evidenceParagraphLabel": "C"
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_MULTI",
+          "startQuestion": 23,
+          "endQuestion": 24,
+          "multiSelectCount": 2,
+          "instruction": "Questions 23–24: Choose TWO letters, A–E. Which TWO factors explain why cities still face difficulties despite adopting sponge-city designs?",
+          "sharedOptions": [
+            { "key": "A", "text": "Soil and wetlands become saturated during unprecedented multi-day storms." },
+            { "key": "B", "text": "Native wetland plants consume excessive amounts of drinking water in winter." },
+            { "key": "C", "text": "Divided responsibilities across city agencies delay permeable street projects." },
+            { "key": "D", "text": "Permeable brick pavements cost three times more than underground sewer pipes." },
+            { "key": "E", "text": "Underground aquifers permanently collapse once urban paving is removed." }
+          ],
+          "questions": [
+            {
+              "questionNumber": 23,
+              "prompt": "Factor 1 explaining ongoing urban flood challenges",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn E chỉ rõ khi mưa cực đoan lịch sử kéo dài (như Trịnh Châu), đất bão hòa và vùng ngập nước đầy tràn nhanh chóng chạm ngưỡng tải.",
+              "evidenceQuote": "When historic extreme deluges strike—such as the July 2021 rainfall in Zhengzhou that dumped more than a year's average precipitation across three days—saturated soils and brimful wetlands quickly reach capacity, leaving dense urban districts reliant on deep drainage tunnels, retention reservoirs, and early-warning evacuations.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 24,
+              "prompt": "Factor 2 explaining ongoing urban flood challenges",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn F giải thích ngân sách bị chia cắt và mục tiêu xung đột giữa các sở ngành khiến dự án đường thấm nước thường đình trệ.",
+              "evidenceQuote": "Because urban water crosses overlapping administrative territories—transport departments control road paving, parks bureaus oversee public greenery, and water utilities manage underground pipes—installing a single permeable street often stalls amid fragmented budgets and conflicting performance targets.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "FILL_BLANK",
+          "startQuestion": 25,
+          "endQuestion": 26,
+          "instruction": "Questions 25–26: Complete the notes below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "wordLimit": 2,
+          "wordLimitLabel": "NO MORE THAN TWO WORDS",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Recommended Policy Direction",
+            "blocks": [
+              "• Sponge installations typically manage roughly 70–80% of yearly precipitation or moderate storms.",
+              "• Resilient urban planning combines living green landscapes with {{q25}} rather than relying on one approach alone.",
+              "• Implementing street-level drainage reforms requires {{q26}} across transport, parks, and water authorities."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 25,
+              "prompt": "Note blank 25: engineering complement to living landscapes",
+              "acceptedAnswers": ["underground conduits", "hybrid engineering"],
+              "explanation": "Đoạn F đề xuất kết hợp cảnh quan sinh thái với các đường ống ngầm gia cố (hybrid engineering / underground conduits) để thích ứng linh hoạt.",
+              "evidenceQuote": "Urban researchers conclude that durable flood resilience demands integrated watershed governance alongside hybrid engineering: pairing living landscapes with reinforced underground conduits so cities stay adaptable under both routine downpours and unprecedented weather.",
+              "evidenceParagraphLabel": "F"
+            },
+            {
+              "questionNumber": 26,
+              "prompt": "Note blank 26: governance requirement across city agencies",
+              "acceptedAnswers": ["watershed governance", "integrated governance"],
+              "explanation": "Đoạn F nhấn mạnh sự cần thiết của quản trị lưu vực tích hợp (integrated watershed governance -> tối đa 2 từ: watershed governance).",
+              "evidenceQuote": "Urban researchers conclude that durable flood resilience demands integrated watershed governance alongside hybrid engineering: pairing living landscapes with reinforced underground conduits so cities stay adaptable under both routine downpours and unprecedented weather.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 3,
+      "title": "The Paradox of Cognitive Offloading in the Digital Age",
+      "subtitle": "How external memory tools reshape human recall, navigation, and self-assessment",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Every time a commuter trusts a smartphone turn-by-turn prompt instead of memorizing street turns, or jots an appointment into a cloud calendar rather than rehearsing it mentally, they engage in what cognitive scientists call cognitive offloading: the use of physical actions or external artefacts to reduce mental processing demands. Far from being a modern invention, offloading spans notched tally bones, abacuses, and pocket notebooks. Yet ubiquitous algorithmic devices have transformed an occasional memory aid into a continuous cognitive extension, raising urgent questions about how outsourcing thought alters the underlying architecture of human memory."
+        },
+        {
+          "label": "B",
+          "content": "A pivotal experimental insight came in 2011 when psychologist Betsy Sparrow and her team examined how expectation of computer access shapes recall. Participants typed trivia statements into a computer; half were told their files would be saved in specific folders, while the rest were informed the entries would be erased. Those expecting the data to be saved remembered significantly fewer factual statements themselves—yet showed markedly stronger recall of the exact folder names where the facts resided. Rather than failing to remember altogether, the brain automatically shifted effort from storing raw content to indexing where external retrieval pathways live."
+        },
+        {
+          "label": "C",
+          "content": "Psychologist Daniel Wegner had earlier described a comparable dynamic among human couples and teams as 'transactive memory', in which partners divide responsibility for remembering different domains—one tracks tax records while another memorizes family birthdays. Digital search engines, however, differ subtly from human partners in both speed and transparency. When people rely on a spouse, they remain acutely aware of another person's expertise; when querying an instant search box, the frictionless retrieval can blur the boundary between knowledge stored inside one's own skull and information borrowed momentarily from the cloud."
+        },
+        {
+          "label": "D",
+          "content": "This blurred boundary produces what researchers Evan Risko and Sam Gilbert term a 'metacognitive illusion'. In laboratory tests, volunteers permitted to search the internet for answers to general-knowledge questions subsequently rated their own unaided intelligence and internal knowledge significantly higher than control volunteers who answered without web access—even on unrelated questions where search was prohibited. The sheer fluency of finding an answer online fosters overconfidence, persuading learners that they understand complex causal mechanisms simply because an explanation sits seconds away."
+        },
+        {
+          "label": "E",
+          "content": "Neuroimaging evidence from spatial navigation research underscores that sustained offloading leaves measurable anatomical and functional traces. Classic studies of licensed London taxi drivers, who spend years memorizing twenty-five thousand streets without digital aids, documented enlarged posterior hippocampal regions associated with spatial mapping. Conversely, longitudinal experiments comparing commuters who navigated unfamiliar districts via GPS prompts against peers using paper maps or self-guided exploration found suppressed hippocampal activity and weaker mental map construction among habitual GPS users, particularly when routes changed unexpectedly."
+        },
+        {
+          "label": "F",
+          "content": "Still, leading cognitive researchers reject alarmist narratives that digital tools inevitably erode human intelligence. Carefully designed offloading frees scarce working-memory bandwidth from tedious rote storage, allowing thinkers to devote deeper attention to synthesis, hypothesis testing, and ethical judgment—tasks no search engine performs reliably on its own. The decisive educational challenge is therefore neither banning external tools nor surrendering uncritically to them, but cultivating metacognitive discipline: knowing when to retrieve effortlessly from external memory and when effortful internal encoding remains indispensable."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "startQuestion": 27,
+          "endQuestion": 30,
+          "instruction": "Questions 27–30: Choose the correct letter, A, B, C, or D.",
+          "questions": [
+            {
+              "questionNumber": 27,
+              "prompt": "What did Betsy Sparrow's 2011 experiment reveal about people who believed typed facts would be saved?",
+              "options": [
+                { "key": "A", "text": "They forgot both the trivia statements and the folder locations." },
+                { "key": "B", "text": "They retained fewer facts themselves but recalled where the files were stored." },
+                { "key": "C", "text": "They outperformed the erasure group on both factual recall and typing speed." },
+                { "key": "D", "text": "They preferred writing facts on paper rather than typing into digital folders." }
+              ],
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn B chỉ ra nhóm tin dữ liệu sẽ được lưu nhớ ít nội dung câu đố hơn nhưng nhớ tên thư mục lưu trữ tốt hơn rõ rệt.",
+              "evidenceQuote": "Those expecting the data to be saved remembered significantly fewer factual statements themselves—yet showed markedly stronger recall of the exact folder names where the facts resided.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 28,
+              "prompt": "According to Paragraph C, how does using an instant search engine differ from human transactive memory?",
+              "options": [
+                { "key": "A", "text": "Human partners always respond faster than digital search interfaces." },
+                { "key": "B", "text": "Digital tools prevent households from dividing financial responsibilities." },
+                { "key": "C", "text": "Search engines' seamless speed obscures whether knowledge is internal or borrowed." },
+                { "key": "D", "text": "Human couples rarely remain aware of each other's areas of expertise." }
+              ],
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn C nêu tốc độ truy xuất trơn tru của thanh tìm kiếm làm mờ ranh giới giữa kiến thức nằm trong đầu mình và thông tin mượn tạm từ đám mây.",
+              "evidenceQuote": "When people rely on a spouse, they remain acutely aware of another person's expertise; when querying an instant search box, the frictionless retrieval can blur the boundary between knowledge stored inside one's own skull and information borrowed momentarily from the cloud.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 29,
+              "prompt": "What occurred in Risko and Gilbert's experiments after participants used web searches to answer questions?",
+              "options": [
+                { "key": "A", "text": "They became more modest when evaluating their own unassisted knowledge." },
+                { "key": "B", "text": "They refused to complete subsequent tasks without internet access." },
+                { "key": "C", "text": "They overestimated their internal knowledge even on offline questions." },
+                { "key": "D", "text": "They struggled to locate straightforward answers on familiar search sites." }
+              ],
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn D mô tả tình nguyện viên được tra mạng tự đánh giá trí tuệ và kiến thức nội tại của bản thân cao hơn rõ rệt ngay cả ở các câu không cho tra cứu.",
+              "evidenceQuote": "In laboratory tests, volunteers permitted to search the internet for answers to general-knowledge questions subsequently rated their own unaided intelligence and internal knowledge significantly higher than control volunteers who answered without web access—even on unrelated questions where search was prohibited.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 30,
+              "prompt": "What conclusion does the writer reach in the final paragraph?",
+              "options": [
+                { "key": "A", "text": "Educational institutions should prohibit digital calendars and search engines." },
+                { "key": "B", "text": "Strategic offloading can support higher-order thinking if balanced with deliberate recall." },
+                { "key": "C", "text": "Search engines will soon replace human ethical judgment and synthesis." },
+                { "key": "D", "text": "Working memory capacity expands only through memorizing street networks." }
+              ],
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn F lập luận offloading hợp lý giải phóng bộ nhớ làm việc cho tổng hợp và đánh giá đạo đức, đồng thời cần rèn kỷ luật siêu nhận thức để cân bằng giữa tra cứu và ghi nhớ chủ động.",
+              "evidenceQuote": "The decisive educational challenge is therefore neither banning external tools nor surrendering uncritically to them, but cultivating metacognitive discipline: knowing when to retrieve effortlessly from external memory and when effortful internal encoding remains indispensable.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "YNNG",
+          "startQuestion": 31,
+          "endQuestion": 35,
+          "instruction": "Questions 31–35: Do the following statements agree with the claims of the writer in Reading Passage 3? Choose YES, NO, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 31,
+              "prompt": "Cognitive offloading began only after portable electronic devices became widely affordable.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn A khẳng định offloading hoàn toàn không phải phát minh hiện đại mà đã kéo dài từ xương khắc vạch, bàn tính đến sổ tay bỏ túi.",
+              "evidenceQuote": "Far from being a modern invention, offloading spans notched tally bones, abacuses, and pocket notebooks.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 32,
+              "prompt": "Sparrow's study showed that expecting external storage alters what the brain chooses to encode rather than shutting memory down.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn B kết luận thay vì quên hoàn toàn, não bộ tự động chuyển nỗ lực từ lưu nội dung thô sang đánh chỉ mục nơi truy xuất bên ngoài.",
+              "evidenceQuote": "Rather than failing to remember altogether, the brain automatically shifted effort from storing raw content to indexing where external retrieval pathways live.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 33,
+              "prompt": "London taxi drivers who retire early quickly lose their enlarged posterior hippocampal volume.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn E chỉ đề cập tài xế taxi London có vùng hồi hải mã sau mở rộng nhờ nhiều năm ghi nhớ đường phố, không nhắc gì đến sự thay đổi sau khi nghỉ hưu sớm.",
+              "evidenceQuote": "Classic studies of licensed London taxi drivers, who spend years memorizing twenty-five thousand streets without digital aids, documented enlarged posterior hippocampal regions associated with spatial mapping.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 34,
+              "prompt": "Habitual GPS users built weaker mental representations of unfamiliar areas than peers using self-guided exploration.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn E nêu thí nghiệm cho thấy người dùng GPS thường xuyên có hoạt động hồi hải mã suy giảm và hình thành bản đồ tinh thần yếu hơn.",
+              "evidenceQuote": "Conversely, longitudinal experiments comparing commuters who navigated unfamiliar districts via GPS prompts against peers using paper maps or self-guided exploration found suppressed hippocampal activity and weaker mental map construction among habitual GPS users, particularly when routes changed unexpectedly.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 35,
+              "prompt": "Every cognitive scientist now agrees that algorithmic tools inevitably weaken human intelligence.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn F nêu các nhà nghiên cứu nhận thức hàng đầu bác bỏ kịch bản bi quan cho rằng công cụ số tất yếu làm suy giảm trí tuệ con người.",
+              "evidenceQuote": "Still, leading cognitive researchers reject alarmist narratives that digital tools inevitably erode human intelligence.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_WORD_BANK",
+          "startQuestion": 36,
+          "endQuestion": 40,
+          "instruction": "Questions 36–40: Complete the summary using the list of words, A–I, below.",
+          "sharedOptions": [
+            { "key": "A", "text": "overconfidence" },
+            { "key": "B", "text": "discipline" },
+            { "key": "C", "text": "fatigue" },
+            { "key": "D", "text": "bandwidth" },
+            { "key": "E", "text": "mapping" },
+            { "key": "F", "text": "transactive" },
+            { "key": "G", "text": "detachment" },
+            { "key": "H", "text": "retrieval" },
+            { "key": "I", "text": "isolation" }
+          ],
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Balancing Digital Tools and Internal Memory",
+            "blocks": [
+              "Earlier social research described how couples distribute recall through {{q36}} memory, yet seamless internet searches blur whether knowledge belongs to the individual or the device. Because online {{q37}} feels effortless, users often fall prey to {{q38}}, mistakenly assuming they deeply understand complex topics.",
+              "In navigation studies, constant turn-by-turn guidance weakens internal spatial {{q39}} when roads shift unexpectedly. Nevertheless, strategic offloading liberates precious cognitive {{q40}} for higher-level synthesis, provided learners maintain deliberate habits of internal study."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 36,
+              "prompt": "Word bank gap 36: Wegner's concept of shared memory",
+              "acceptedAnswers": ["F"],
+              "explanation": "Đoạn C nhắc khái niệm 'transactive memory' (F) của Daniel Wegner mô tả cách các cặp đôi phân chia ghi nhớ.",
+              "evidenceQuote": "Psychologist Daniel Wegner had earlier described a comparable dynamic among human couples and teams as 'transactive memory', in which partners divide responsibility for remembering different domains—one tracks tax records while another memorizes family birthdays.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 37,
+              "prompt": "Word bank gap 37: effortless online action",
+              "acceptedAnswers": ["H"],
+              "explanation": "Đoạn C dùng cụm 'frictionless retrieval' (truy xuất thông tin trơn tru) tương ứng với retrieval (H).",
+              "evidenceQuote": "When people rely on a spouse, they remain acutely aware of another person's expertise; when querying an instant search box, the frictionless retrieval can blur the boundary between knowledge stored inside one's own skull and information borrowed momentarily from the cloud.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 38,
+              "prompt": "Word bank gap 38: misplaced self-assessment",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn D chỉ ra sự trôi chảy khi tìm câu trả lời trên mạng tạo ra sự tự tin thái quá (overconfidence -> A).",
+              "evidenceQuote": "The sheer fluency of finding an answer online fosters overconfidence, persuading learners that they understand complex causal mechanisms simply because an explanation sits seconds away.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 39,
+              "prompt": "Word bank gap 39: internal spatial representation",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn E đề cập 'spatial mapping' (E) và việc xây dựng bản đồ tinh thần suy yếu ở người phụ thuộc GPS.",
+              "evidenceQuote": "Classic studies of licensed London taxi drivers, who spend years memorizing twenty-five thousand streets without digital aids, documented enlarged posterior hippocampal regions associated with spatial mapping.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 40,
+              "prompt": "Word bank gap 40: freed working-memory capacity",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn F nêu offloading đúng cách giải phóng băng thông bộ nhớ làm việc khan hiếm (working-memory bandwidth -> D).",
+              "evidenceQuote": "Carefully designed offloading frees scarce working-memory bandwidth from tedious rote storage, allowing thinkers to devote deeper attention to synthesis, hypothesis testing, and ethical judgment—tasks no search engine performs reliably on its own.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# testing & coverage
+/coverage/
+/playwright-report/
+/test-results/
+
+# local databases
+prisma/*.db
+prisma/*.db-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# env files
+.env
+.env*.local
+
+# misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.taste-skill/
