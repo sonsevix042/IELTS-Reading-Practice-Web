@@ -1,216 +1,153 @@
-# SPRINT CONTRACT — Sprint 1: Kho đề IELTS Reading & Cơ chế Nạp đề thật qua tệp JSON
+# SPRINT CONTRACT — Sprint 2: Phòng thi Mô phỏng Split-Screen, Công cụ Highlight, Đồng hồ & Thanh Điều hướng
 
-- **Status:** APPROVED *(đã được `@evaluator` phản biện và ký duyệt)*
+- **Status:** APPROVED *(đã cập nhật đầy đủ 7 nhóm phản biện và được `@evaluator` ký duyệt trước khi code `src/`)*
 - **Target Quality Bar:** `>= 8/10` trên cả 4 trục (`Product Depth`, `Functionality`, `Visual Design`, `Code Quality`)
-- **Retry Budget:** Tối đa `3` vòng lặp sửa lỗi cho Sprint 1
-- **Git & File Scope:**
-  - Khởi tạo Git repository (`git init`) với `.gitignore` chuẩn (loại trừ `node_modules/`, `.next/`, `prisma/*.db*`, `*.db`, `*.db-journal`, `.env`, `coverage/`, `playwright-report/`, `test-results/`).
-  - Chỉ tạo/sửa file mã nguồn & cấu hình thuộc phạm vi dự án (`package.json`, `tsconfig.json`, `next.config.*`, `components.json`, `vitest.config.*`, `playwright.config.*`, `.env.example`, `.gitignore`, `prisma/`, `data/`, `src/`, `tests/`). Tuyệt đối không sửa `.harness/spec.md` hoặc `.harness/progress.md` từ phía `@generator`.
+- **Retry Budget:** Tối đa `3` vòng lặp sửa lỗi cho Sprint 2
+- **File Scope (Phạm vi mã nguồn Sprint 2):**
+  - Chỉ chỉnh sửa/bổ sung trong `src/` và `tests/` (không thay đổi schema Prisma ở Sprint 2 vì lưu nháp `Attempt` & nộp bài chấm điểm thuộc Sprint 3 & 4; giữ nguyên hoàn toàn `data/`, `prisma/`, `.harness/spec.md`, `.harness/progress.md`, `.harness/evaluation.md`).
+  - Các file dự kiến tạo mới / cập nhật trong `src/`:
+    - `src/lib/exam-workspace.ts` *(logic thuần có thể unit-test: `resolvePassageSelection`, `getInitialDurationSeconds`, `getInitialQuestionNumber`, `formatCountdown`, `getTimerSeverity`, highlight range engine `addOrUpdateHighlight`, `changeHighlightColor`, `removeHighlight`, `clearPassageHighlights`, `buildHighlightedSegments`, cấu hình typography & bảng token 3 themes `light` / `warm` / `dark`)*
+    - `src/components/studio-chrome.tsx` *(sở hữu trọn `<StudioHeader /> + <main id="main-content" tabIndex={-1}> + <footer>` cho các route ngoài `/practice/*`; khi `pathname.startsWith("/practice/")` thì render `{children}` trực tiếp để tránh lồng 2 `<main>`)*
+    - `src/app/layout.tsx` & `src/app/practice/[slug]/not-found.tsx` *(trang 404 tự render `<StudioHeader />`, `<main id="main-content">`, `<footer>` và giữ nguyên thông điệp `"Không tìm thấy đề thi yêu cầu"` + link `"Quay lại Kho đề"`)*
+    - `src/app/practice/[slug]/page.tsx` *(Server Component đọc an toàn từ `getTestDetailBySlug` — giữ nguyên Zero Answer Leakage & `?passage=` fallback)*
+    - `src/components/practice/practice-workspace.tsx` *(Client Shell `100dvh` sở hữu duy nhất `01 <header>`, `01 <main id="main-content" tabIndex={-1}>`, `01 <footer>`; dùng `useSyncExternalStore` với `matchMedia("(min-width: 1024px)")`, quản lý `pendingScrollQuestion`, bảo toàn `scrollTop` theo `(passageNumber, pane)`, đồng bộ theme & `localStorage`)*
+    - `src/components/practice/exam-topbar.tsx` *(Topbar cố định: link `href="/"` có accessible name `"Quay lại Kho đề"`, tên đề `min-w-0 truncate`, nhãn chế độ luôn hiển thị trên cả `390x844`, cỡ chữ `S/M/L/XL`, 3 theme màu nền, đồng hồ đếm ngược `tabular-nums` + ẩn/hiện giây + trạng thái cảnh báo)*
+    - `src/components/practice/passage-pane.tsx` *(Cột trái bài đọc học thuật, thanh chọn Passage 1/2/3 cho Full Test, nút `"Xóa tất cả highlight"` có xác nhận tại chỗ, engine bôi đen text xử lý backward/multi-paragraph/cross-boundary & popover chọn màu / đổi màu / xóa highlight)*
+    - `src/components/practice/questions-pane.tsx` *(Cột phải hiển thị `QuestionGroup`, `instruction`, `wordLimitLabel`, `sharedOptions`, `groupBody` bảng bọc `overflow-x-auto max-w-full` dùng `data-slot-question="N"`, block câu hỏi mang `id="question-N"` duy nhất và nút Gắn cờ xem lại `Flag`)*
+    - `src/components/practice/question-palette.tsx` *(Thanh điều hướng cố định dưới chân trang `<footer>`, phân nhóm theo từng Passage, 4 tổ hợp trạng thái Sprint 2: Mặc định / Active / Flagged / Vừa Active vừa Flagged, click tự chuyển Passage/Tab + cuộn mượt tới `#question-N`)*
+  - Các file kiểm thử:
+    - `tests/unit/exam-workspace.test.ts`
+    - `tests/e2e/sprint2.spec.ts` *(chạy song song cùng `tests/e2e/sprint1.spec.ts` để đảm bảo không hồi quy Sprint 1)*
 
 ---
 
-## 1. Nền tảng Dự án & Kiến trúc Dữ liệu (Foundation)
+## 1. Ranh giới Phạm vi & Bảo toàn Tính tương thích
 
-### A. Tech Stack & Phiên bản Bắt buộc
-- **Framework:** Next.js (App Router) + TypeScript (`strict: true`).
-- **Styling & UI:** Tailwind CSS + shadcn/ui (New York / clean academic primitives) + `lucide-react`.
-- **Layout Package (chuẩn bị cho Sprint 2):** Cài đặt sẵn `react-resizable-panels` và kiểm tra tương thích với phiên bản React/Next.js trong dự án.
-- **Database & ORM:** SQLite (`DATABASE_URL="file:./dev.db"`) với **Prisma 6** (`prisma@^6.6.0`, `@prisma/client@^6.6.0`) — **TUYỆT ĐỐI KHÔNG dùng Prisma 7**.
-- **Validation & Testing:** `zod`, `vitest`, `@playwright/test`.
+### A. Trong Phạm vi Sprint 2 (`In Scope`)
+1. Nâng cấp `/practice/[slug]` từ Briefing Lobby (Sprint 1) thành **Phòng thi Mô phỏng CD-IELTS Split-Screen hoàn chỉnh**, hỗ trợ cả 3 chế độ truy cập:
+   - `FULL_TEST` mặc định (`/practice/[full-slug]`): mở đủ 3 Passages (`1, 2, 3`), đồng hồ `60:00` (`3600s`), `activePassageNumber` khởi tạo `1` và `activeQuestionNumber` khởi tạo tại câu đầu tiên của Passage `1`.
+   - `SINGLE_PASSAGE` (`/practice/[single-slug]`): mở 1 Passage duy nhất, đồng hồ `20:00` (`1200s`), `activePassageNumber` = `1`, `activeQuestionNumber` = câu đầu tiên của Passage `1`.
+   - Luyện riêng 1 Passage từ đề Full Test (`/practice/[full-slug]?passage=1|2|3`): chỉ mở duy nhất Passage `N`, đồng hồ `20:00` (`1200s`), `activePassageNumber` khởi tạo đúng `N` và `activeQuestionNumber` khởi tạo đúng câu đầu tiên của Passage `N` (VD câu `14` với `?passage=2`, câu `27` với `?passage=3`).
+2. **Bảo toàn 100% quy tắc an toàn & tương thích Sprint 1:**
+   - **Kiến trúc `<main>` không lồng nhau & Trang 404 giữ Shell:**
+     - `StudioChrome` sở hữu trọn bộ `<StudioHeader /> + <main id="main-content" tabIndex={-1}> + <footer>` cho mọi route ngoài `/practice/*`.
+     - Khi `pathname.startsWith("/practice/")`, `StudioChrome` render `{children}` trực tiếp để `PracticeWorkspace` cung cấp duy nhất `01 <header>` (`ExamTopbar`), `01 <main id="main-content" tabIndex={-1}>` (vùng Split-Screen / Mobile Tab), và `01 <footer>` (`QuestionPalette`) — tuyệt đối không bao giờ lồng 2 thẻ `<main>`.
+     - `src/app/practice/[slug]/not-found.tsx` tự render `<StudioHeader />`, `<main id="main-content" tabIndex={-1}>`, và `<footer>`, giữ nguyên text `"Không tìm thấy đề thi yêu cầu"` và nút `<Link href="/">Quay lại Kho đề</Link>` (bảo toàn `TC-06` Sprint 1).
+   - **Tương thích ngược `ExamTopbar` & `passage-warning-banner` (`1440x900` & `390x844`):**
+     - Giữ nguyên `resolvePassageSelection`: mọi tham số `?passage=` bất thường (`0`, `-1`, `99`, `abc`, `""`, tham số lặp `?passage=1&passage=2`, hoặc `?passage=2` trên đề `SINGLE_PASSAGE`) đều rơi an toàn về chế độ mặc định kèm banner cảnh báo tiếng Việt **`data-testid="passage-warning-banner"`**.
+     - Đặt `data-testid="passage-warning-banner"` ngay dưới `<header>` Topbar (`shrink-0`), hiển thị đầy đủ trên cả Desktop & Mobile, có nút đóng gọn để thu hồi chiều cao, và không làm `<main>` hay `QuestionPalette` bị đẩy tràn khỏi `100dvh`.
+     - `ExamTopbar` giữ link `href="/"` có accessible name `"Quay lại Kho đề"`; các nhãn chế độ (`"Luyện riêng Passage 2 (từ Full Test)"`, `"Full Test (3 Passages)"`, `"Passage lẻ"`) **luôn hiển thị (`toBeVisible()`, không ẩn bằng `hidden`)** trên cả `1440x900` và `390x844` với `flex-wrap` gọn gàng và `min-w-0 truncate` cho tiêu đề đề thi.
+   - **Zero Answer Leakage:** Tiếp tục chỉ sử dụng `getTestDetailBySlug(slug)` với Prisma explicit select whitelist; **TUYỆT ĐỐI KHÔNG** đặt tên prop, thuộc tính DOM, hay bất kỳ JSON serialized field nào trong HTML/RSC payload hoặc Client Component chứa `"acceptedAnswers"`, `"acceptedAnswersJson"`, `"explanation"`, `"evidenceQuote"`, `"evidenceParagraphLabel"`.
 
-### B. Schema SQLite (`prisma/schema.prisma`)
-Thiết kế sẵn sàng đáp ứng trọn vẹn Sprint 1 và 5 Sprint tiếp theo (`Test`, `Passage`, `QuestionGroup`, `Question`, `Attempt`):
-
-1. **`Test`**
-   - `id`: `String @id @default(cuid())`
-   - `slug`: `String @unique`
-   - `title`: `String`
-   - `source`: `String` *(VD: `"IELTS Studio Academic Bank"`, `"Cambridge Style Practice"`, `"Custom JSON"`)*
-   - `topic`: `String` *(chủ đề học thuật, VD: `"Marine Biology"`, `"Urban Planning"`, `"Cognitive Science"`)*
-   - `mode`: `TestMode` (`SINGLE_PASSAGE` | `FULL_TEST`)
-   - `durationSeconds`: `Int` *(mặc định `1200` cho `SINGLE_PASSAGE`, `3600` cho `FULL_TEST`)*
-   - `description`: `String?`
-   - `isSeeded`: `Boolean @default(false)`
-   - `createdAt`, `updatedAt`: `DateTime`
-   - Quan hệ: `passages Passage[]`, `attempts Attempt[]`
-
-2. **`Passage`**
-   - `id`: `String @id @default(cuid())`
-   - `testId`: `String` (`onDelete: Cascade`)
-   - `passageNumber`: `Int` *(1 cho Single Passage; 1, 2, 3 cho Full Test)*
-   - `title`: `String`
-   - `subtitle`: `String?`
-   - `paragraphsJson`: `String` *(JSON mảng `Array<{ label?: string; content: string }>` — hỗ trợ đánh nhãn đoạn `A`, `B`, `C`... và văn bản nguyên văn từng đoạn)*
-   - `@@unique([testId, passageNumber])`
-   - Quan hệ: `test Test`, `questionGroups QuestionGroup[]`, `questions Question[]`
-
-3. **`QuestionGroup`**
-   - `id`: `String @id @default(cuid())`
-   - `passageId`: `String` (`onDelete: Cascade`)
-   - `orderIndex`: `Int`
-   - `questionType`: `QuestionType` (enum bao phủ đầy đủ chuẩn IELTS Reading):
-     - `FILL_BLANK`
-     - `SUMMARY_COMPLETION`
-     - `TABLE_COMPLETION`
-     - `SHORT_ANSWER`
-     - `TFNG`
-     - `YNNG`
-     - `MCQ_SINGLE`
-     - `MCQ_MULTI`
-     - `MATCHING_HEADINGS`
-     - `MATCHING_INFORMATION`
-     - `MATCHING_FEATURES`
-     - `MATCHING_SENTENCE_ENDINGS`
-     - `SUMMARY_WORD_BANK`
-   - `startQuestion`: `Int`
-   - `endQuestion`: `Int`
-   - `instruction`: `String` *(hướng dẫn chính thức của nhóm câu hỏi)*
-   - `wordLimit`: `Int?` *(VD: `1`, `2`, `3`)*
-   - `wordLimitLabel`: `String?` *(VD: `"ONE WORD ONLY"`, `"NO MORE THAN TWO WORDS AND/OR A NUMBER"`)*
-   - `sharedOptionsJson`: `String?` *(JSON mảng `Array<{ key: string; text: string }>` — chuẩn thống nhất lưu lựa chọn chung cho `MCQ_MULTI` (VD `A–E`), `MATCHING_HEADINGS`, `MATCHING_INFORMATION`, `MATCHING_FEATURES`, `MATCHING_SENTENCE_ENDINGS`, `SUMMARY_WORD_BANK`)*
-   - `groupBodyJson`: `String?` *(JSON định dạng chuẩn cho khung văn bản/bảng có placeholder `{{qN}}`: `{ kind: "paragraphs", title?: string, blocks: string[] }` cho `SUMMARY_COMPLETION`, `SUMMARY_WORD_BANK`, `FILL_BLANK` (tùy chọn); `{ kind: "table", title?: string, headers: string[], rows: string[][] }` cho `TABLE_COMPLETION`)*
-   - `multiSelectCount`: `Int?` *(số phương án cần chọn cho `MCQ_MULTI`, VD: `2` cho cụm 2 câu)*
-   - Quan hệ: `passage Passage`, `questions Question[]`
-
-4. **`Question`**
-   - `id`: `String @id @default(cuid())`
-   - `groupId`: `String` (`onDelete: Cascade`)
-   - `passageId`: `String` (`onDelete: Cascade`)
-   - `questionNumber`: `Int`
-   - `prompt`: `String`
-   - `optionsJson`: `String?` *(JSON mảng `Array<{ key: string; text: string }>` cho `MCQ_SINGLE`; với `MCQ_MULTI`, danh sách lựa chọn chung được chuẩn hóa lưu tại `QuestionGroup.sharedOptionsJson`)*
-   - `acceptedAnswersJson`: `String` *(JSON mảng `string[]` chứa tất cả biến thể đáp án hợp lệ, VD `["colour", "color"]` hoặc `["TRUE"]`)*
-   - `explanation`: `String` *(giải thích chi tiết từ khóa/paraphrase)*
-   - `evidenceQuote`: `String` *(trích đoạn câu văn nguyên văn trong Passage)*
-   - `evidenceParagraphLabel`: `String?` *(nhãn đoạn chứa dẫn chứng, VD `"B"`)*
-   - `@@unique([passageId, questionNumber])`
-
-5. **`Attempt`** *(chuẩn bị sẵn cho bộ lọc trạng thái hoàn thành trên `/` và lưu lượt làm bài ở Sprint 2–6)*
-   - `id`: `String @id @default(cuid())`
-   - `testId`: `String` (`onDelete: Cascade`)
-   - `mode`: `TestMode`
-   - `passageNumber`: `Int?`
-   - `status`: `AttemptStatus` (`IN_PROGRESS` | `COMPLETED`)
-   - `score`: `Int?`
-   - `totalQuestions`: `Int`
-   - `bandScore`: `Float?`
-   - `startedAt`: `DateTime @default(now())`
-   - `submittedAt`: `DateTime?`
-
-### C. Bộ Dữ liệu Đề mẫu Học thuật, Seed Idempotent & Cô lập DB Test
-- Tạo các tệp đề JSON thật trong `data/tests/` (được xác thực trực tiếp qua cùng bộ validator với luồng Import JSON) và nạp bằng `prisma/seed.ts`.
-- **Tính Idempotent & Bảo vệ dữ liệu người dùng:**
-  - `prisma/seed.ts` chỉ thực hiện `upsert` theo `slug` đối với các đề mẫu hệ thống (`isSeeded: true`), **TUYỆT ĐỐI KHÔNG xóa hoặc ghi đè các đề do người dùng tự nạp (`isSeeded: false`)**. Chạy lại nhiều lần không sinh bản ghi trùng và không lỗi.
-- **Cô lập Database Kiểm thử (Test Isolation):**
-  - Toàn bộ Vitest integration tests và Playwright E2E chạy trên cơ sở dữ liệu SQLite riêng (`prisma/test.db` qua `DATABASE_URL="file:./test.db"` được reset + seed sạch trước khi chạy suite), **không làm bẩn `prisma/dev.db`**.
-  - Các kịch bản kiểm thử tạo đề mới đều dọn dẹp fixture tự động (hoặc sử dụng slug duy nhất + reset `prisma/test.db` / `DELETE /api/tests/[slug]` cho đề `isSeeded === false`) để đảm bảo chạy test lặp lại nhiều lần không bị `409`.
-- **Quy mô tối thiểu bắt buộc:**
-  1. **01 đề Full Test hoàn chỉnh (`FULL_TEST`, 3 Passages, đúng 40 câu hỏi liên tục `1..40`, thời lượng `3600s` / 60 phút):**
-     - Nội dung 3 bài đọc tiếng Anh học thuật thực chất (~650–900 từ/passage, chia đoạn rõ ràng có nhãn `A, B, C...` khi dùng Matching). Không dùng văn bản giả (Lorem Ipsum).
-  2. **02 đề Single Passage độc lập (`SINGLE_PASSAGE`, mỗi đề 1 Passage với `13–14` câu hỏi liên tục `1..13` hoặc `1..14`, thời lượng `1200s` / 20 phút).**
-- **Độ phủ Dạng Câu hỏi & Toàn vẹn Dẫn chứng:**
-  - Tổng hợp các đề seed phải bao phủ **ĐẦY ĐỦ 100% cả 13 nhóm/dạng câu hỏi IELTS Reading**:
-    `FILL_BLANK`, `SUMMARY_COMPLETION`, `TABLE_COMPLETION`, `SHORT_ANSWER`, `TFNG`, `YNNG`, `MCQ_SINGLE`, `MCQ_MULTI`, `MATCHING_HEADINGS`, `MATCHING_INFORMATION`, `MATCHING_FEATURES`, `MATCHING_SENTENCE_ENDINGS`, `SUMMARY_WORD_BANK`.
-  - **100% `evidenceQuote`** của toàn bộ câu hỏi trong bộ đề seed phải **tồn tại nguyên văn** (sau khi chuẩn hóa qua `normalizeWhitespaceAndQuotes`) trong văn bản các đoạn của Passage tương ứng, và khớp đúng `evidenceParagraphLabel` nếu được khai báo.
+### B. Ngoài Phạm vi Sprint 2 (`Out of Scope` — dành cho Sprint 3 & 4)
+- Chưa xây dựng ô nhập liệu tương tác / chấm điểm cho 13 dạng câu hỏi IELTS, chưa lưu nháp tiến độ `Attempt` xuống SQLite (`IN_PROGRESS`), và chưa tạo nút "Nộp bài" giả/chết trên giao diện phòng thi.
+- Cột câu hỏi ở Sprint 2 tập trung trình bày cấu trúc đề thi chuẩn mực IELTS (`QuestionGroup`, `instruction`, `wordLimitLabel`, `sharedOptions`, `groupBody`, `options`, prompt từng câu `#question-N` và nút **Gắn cờ xem lại**) để kiểm chứng trọn vẹn bố cục Split-Screen, cuộn độc lập, gắn cờ và điều hướng Question Palette.
 
 ---
 
-## 2. Phạm vi Tính năng Xây dựng trong Sprint 1 (What gets built)
+## 2. Đặc tả Kỹ thuật & Trải nghiệm Sản phẩm (What gets built)
 
-### A. Trang Kho đề Luyện tập (`/`)
-- **Thiết kế thị giác (`spec.md` Mục 5 — "Focused Academic Studio & Authentic CD-IELTS Desk"):**
-  - Nền trang ấm trung tính (`#F7F6F2`), thẻ trắng tinh gọn (`#FFFFFF`) có viền mảnh (`#E4E2DC`), chữ mực than đậm (`#1A2230`), màu nhấn học thuật trầm tĩnh (Xanh cổ vịt đậm `#0F5C5C` / Đỏ đô IELTS `#8C2D38`), không dùng gradient tím/hồng lòe loẹt hay bóng đổ dày nặng.
-  - Phông chữ sans-serif sắc nét cho UI và `tabular-nums` cho toàn bộ thông số câu hỏi/thời lượng/điểm số.
-  - Thanh điều hướng đỉnh (Top Header) gọn gàng với liên kết **Kho đề** (`/`) và nút/mục **Nạp đề JSON** (`/import`).
-- **Tra cứu, Lọc & Hiển thị Danh sách Đề (đọc từ SQLite):**
-  - Thanh thống kê tóm tắt số liệu thật từ SQLite (Tổng số đề, số Full Test, số Passage lẻ, số đề đã hoàn thành).
-  - Ô **Tìm kiếm nhanh** theo tiêu đề bài đọc hoặc nguồn bộ đề (`title`, `source`).
-  - Bộ lọc **Chế độ thi**: `Tất cả`, `Passage lẻ` (`SINGLE_PASSAGE`), `Full Test` (`FULL_TEST`).
-  - Bộ lọc **Nhóm dạng câu hỏi**: cho phép lọc các đề có chứa dạng câu hỏi mục tiêu (đủ cả 13 `QuestionType`).
-  - Bộ lọc **Chủ đề (`topic`)**: lọc theo chủ đề học thuật lấy động từ danh sách đề hiện có trong SQLite.
-  - Bộ lọc **Trạng thái hoàn thành**: `Tất cả`, `Chưa làm`, `Đã làm`.
-    - Quy tắc tính trạng thái: chỉ tính **`Đã làm` (`COMPLETED`)** và tính **`bestScore` / `bestBandScore`** dựa trên các bản ghi `Attempt` có **`status === "COMPLETED"`** (các lượt `IN_PROGRESS` không được tính vào `Đã làm` hay `bestScore`).
-  - **Đầy đủ 2 Empty States:**
-    1. **Kho đề chưa có dữ liệu (`0` đề trong DB):** hiển thị thông báo thân thiện kèm nút **"Nạp đề JSON"** (`/import`).
-    2. **Không có đề khớp bộ lọc/tìm kiếm** (bao gồm khi lọc `Đã làm` lúc chưa có lượt `COMPLETED` nào): hiển thị thông báo rõ nguyên nhân kèm nút **"Xóa bộ lọc"** để đặt lại ngay.
-- **Thẻ Đề & Xem Chi tiết Cấu trúc Đề:**
-  - Mỗi thẻ đề hiển thị: Tiêu đề, Nguồn (`source`) & Chủ đề (`topic`), Nhãn chế độ (`Full Test` / `Passage lẻ`), Số lượng Passage, Tổng số câu hỏi (`13` / `14` / `40 câu`), Thời lượng (`20 phút` / `60 phút`), Huy hiệu trạng thái (`Chưa làm` hoặc `Đã làm — Điểm/Band tốt nhất`), Danh sách nhãn dạng câu hỏi xuất hiện trong đề.
-  - Tính năng **Xem chi tiết cấu trúc đề** (Modal/Drawer responsive trên cả `1440x900` lẫn `390x844`): hiển thị từng Passage (`Passage 1`, `Passage 2`, `Passage 3`), tiêu đề mỗi Passage, dải câu hỏi (`Câu 1–13`, ...), các dạng bài xuất hiện trong từng Passage kèm nút hành động:
-    - Với `SINGLE_PASSAGE`: nút **"Bắt đầu làm bài"** -> `/practice/[slug]`.
-    - Với `FULL_TEST`: nút **"Thi Full Test (60 phút)"** -> `/practice/[slug]` VÀ các nút chọn luyện riêng từng Passage (**"Luyện Passage 1"**, **"Luyện Passage 2"**, **"Luyện Passage 3"**) -> `/practice/[slug]?passage=1|2|3`.
-- **Trang Chuẩn bị Phòng thi (`/practice/[slug]`):**
-  - Giao diện phòng thi Split-Screen thuộc Sprint 2; ở Sprint 1 route `/practice/[slug]` được triển khai như **Trang Chuẩn bị Vào phòng thi (Exam Briefing Lobby)** đọc an toàn từ SQLite (không rò rỉ đáp án): hiển thị tên đề, chế độ, danh sách Passage & phân bổ câu hỏi, thời lượng tiêu chuẩn, quy chế CD-IELTS, chỉ báo rõ lộ trình mở phòng thi Split-Screen ở Sprint 2 và nút quay lại Kho đề `/`.
-  - **Xử lý deterministic cho query `?passage=`:**
-    - Nếu `?passage=` không hợp lệ (không phải số nguyên dương `1..passages.length` như `0`, `-1`, `99`, `abc`, `""`, tham số lặp `?passage=1&passage=2`, hoặc `?passage=2` trên đề `SINGLE_PASSAGE`), **tuyệt đối không trả `500` hay render rỗng**: trang rơi an toàn về chế độ mặc định (Full Test hoặc Passage 1) kèm **banner cảnh báo tiếng Việt rõ ràng**.
-  - Slug không tồn tại trả trang Not Found chuẩn mực (`404`).
+### A. Khung Phòng thi `100dvh`, Hydration An toàn & Split-Screen (`react-resizable-panels` v4)
+1. **Hydration & Responsive Detection (`useSyncExternalStore` + `localStorage`):**
+   - Dùng `useSyncExternalStore` đăng ký `window.matchMedia("(min-width: 1024px)")` với **`getServerSnapshot = () => true`** để SSR và bước hydrate đầu tiên khớp 100% không sinh React hydration mismatch trên `390x844`, sau đó React tự đồng bộ sang giao diện Mobile ngay khi mount.
+   - Đọc các tùy chọn người dùng (`fontSize`, `theme`, `showSeconds`) từ `localStorage` bên trong `useEffect` (bọc `try/catch` + validate enum, fallback về mặc định `"M"`, `"light"`, `true`) để tránh hydration mismatch và lỗi dữ liệu hỏng.
+2. **Shell `100dvh` & Split-Screen với `react-resizable-panels@4.25.0` (`Group`, `Panel`, `Separator`):**
+   - Shell ngoài dùng `h-dvh overflow-hidden flex flex-col`. Trên desktop (`>= 1024px`, `1440x900`), tài liệu gốc không có thanh cuộn ngoài (`document.documentElement.scrollHeight <= window.innerHeight` và `scrollWidth <= clientWidth`).
+   - Sử dụng đúng API `react-resizable-panels` v4:
+     - `<Group orientation="horizontal" resizeTargetMinimumSize={{ coarse: 20, fine: 10 }} className="min-h-0 flex-1">` *(chú ý: `resizeTargetMinimumSize` đặt trên `<Group>`, KHÔNG đặt trên `<Separator>`)*
+     - `<Panel id="passage-panel" defaultSize="50%" minSize="28%" maxSize="72%">`
+     - `<Separator id="exam-divider">` *(tay nắm kéo trực quan `GripVertical`, hover/active styling qua `data-separator`, hỗ trợ bàn phím `role="separator"`, `aria-orientation="vertical"`)*
+     - `<Panel id="questions-panel" defaultSize="50%" minSize="28%" maxSize="72%">`
+   - Bên trong mỗi `Panel` là container cuộn dọc độc lập (`h-full overflow-y-auto overscroll-contain`), đảm bảo cuộn Bài đọc không ảnh hưởng vị trí cuộn Câu hỏi và ngược lại.
+3. **Chế độ Mobile / Tablet dọc (`< 1024px`, kiểm thử tại `390x844`) & Bảo toàn `scrollTop`:**
+   - Khi `isDesktop === false`, chuyển sang bố cục 1 cột kèm thanh tab cố định (`role="tablist"`): **"Bài đọc"** (`"passage"`) và **"Câu hỏi"** (`"questions"`).
+   - **Tuyệt đối không dùng `display: none` (`hidden`)** để ẩn tab không hoạt động vì trình duyệt sẽ reset `scrollTop` về `0`. Hai vùng cuộn nằm trong khung `relative min-h-0 flex-1 overflow-hidden`; tab ẩn dùng `invisible pointer-events-none absolute inset-0 z-0` kèm `aria-hidden="true"` / `inert`.
+   - **Cơ chế bảo toàn `scrollTop` qua `onScroll` + `useLayoutEffect`:** Mỗi vùng cuộn cập nhật `scrollTop` liên tục qua `onScroll` vào `scrollPositionsRef` theo `(passageNumber, pane)`. Mỗi khi `isDesktop`, `activePassageNumber` hoặc `mobileTab` thay đổi, `useLayoutEffect` đóng mọi popover highlight đang mở và khôi phục `scrollTop` cho cột tương ứng (trừ khi `pendingScrollQuestion !== null` — ưu tiên cuộn tới `#question-N`).
+   - Chỉ render duy nhất một bộ DOM câu hỏi (`#question-N`) tại một thời điểm (không trùng ID khi chuyển giữa Desktop và Mobile).
 
-### B. Cơ chế Nạp đề thật qua Tệp JSON (`/import` + API)
-- **Trang `/import`:**
-  - Nút **Tải xuống tệp JSON mẫu chuẩn quy cách** gọi `GET /api/tests/template` (tệp JSON mẫu 100% hợp lệ theo đúng validator hiện hành).
-  - Bảng tóm tắt quy cách JSON (các trường bắt buộc, regex `slug`, quy tắc 13–14 câu cho Single Passage / 40 câu cho Full Test, quy định 13 loại câu hỏi, `groupBody` & `evidenceQuote`).
-  - Vùng **Kéo thả (Drag & Drop) hoặc Chọn tệp `.json`** từ máy tính:
-    - **Chặn ngay ở client** nếu: tệp không có đuôi `.json`, tệp rỗng (`0 bytes` hoặc chuỗi trắng), tệp vượt quá **`2 MB`** (`2 * 1024 * 1024` bytes), JSON hỏng cú pháp, hoặc JSON sau parse không phải plain object (`null`, `[]`, string, number, boolean).
-    - Khi phát hiện lỗi client hoặc lỗi API, hiển thị thông báo tiếng Việt rõ ràng và **reset ngay toàn bộ Preview / trạng thái lỗi cũ** trước đó.
-  - **Quy trình Kiểm duyệt -> Xem trước -> Xử lý trùng `slug` -> Lưu:**
-    1. Sau khi chọn tệp JSON hợp lệ về cú pháp ở client, UI gửi payload tới `POST /api/tests/import?dryRun=true` để kiểm định schema Zod + business rules + kiểm tra trùng `slug` trên server mà chưa ghi DB.
-    2. **Nếu có lỗi nghiệp vụ/schema:** Server trả HTTP `400` kèm danh sách lỗi tiếng Việt cụ thể vị trí (`path`, `message`); UI hiển thị danh sách lỗi trực quan và không ghi DB.
-    3. **Nếu hợp lệ:** Server trả HTTP `200` kèm dữ liệu **Preview** (tiêu đề, `slug` chuẩn hóa, nguồn, chủ đề, chế độ, thời lượng, số Passage, tổng câu hỏi, phân bố từng Passage & dạng câu hỏi, dấu xác nhận `100% dẫn chứng hợp lệ`), đồng thời gắn cờ **`slugConflict: boolean`** và **`suggestedSlug?: string`** nếu `slug` đã tồn tại trong SQLite.
-    4. Trên **Thẻ Xem trước (Preview Card)**, người dùng luôn thấy ô chỉnh sửa **`slug`**; nếu `slugConflict === true` (hoặc khi nhận HTTP `409` lúc bấm lưu), UI hiện cảnh báo trùng `slug` kèm nút **"Dùng slug gợi ý"** (`suggestedSlug`) hoặc cho phép sửa `slug` trực tiếp ngay trên UI **mà không phải sửa lại tệp JSON gốc**.
-    5. Người dùng bấm **"Xác nhận lưu vào Kho đề"** -> gọi `POST /api/tests/import` (với `slug` đã chỉnh nếu có) -> trả HTTP `201` -> hiển thị màn hình/trạng thái thành công kèm **2 nút hành động**: **"Làm thử ngay"** (`/practice/[new-slug]`) và **"Xem trong Kho đề"** (`/`) — đề mới hiển thị ngay trên `/` và bền vững sau F5 reload.
+### B. Chuyển đổi Passage & Bảo toàn Ngữ cảnh (`FULL_TEST`)
+- Khi `mode === "FULL_TEST"` và không có `?passage=N`, hiển thị thanh chuyển nhanh **`Passage 1`**, **`Passage 2`**, **`Passage 3`** kèm dải câu tương ứng (VD: `Passage 1 · 1–13`, `Passage 2 · 14–26`, `Passage 3 · 27–40`).
+- Khi chuyển qua lại giữa Passage 1 / 2 / 3: bảo toàn `scrollTop` của từng Passage qua `scrollPositionsRef` + `useLayoutEffect`, đóng popover highlight đang mở, và giữ nguyên toàn bộ highlight đã tô trên mỗi Passage.
 
-### C. Bộ Validator JSON & Quy tắc Nghiệp vụ (`src/lib/test-import-validator.ts`)
-1. **Zod Schema & Định dạng `slug`:**
-   - Kiểm tra đầy đủ kiểu dữ liệu `Test`, `Passage`, `QuestionGroup`, `Question`.
-   - `slug` (truyền vào hoặc tự sinh từ `title`): chuẩn regex `^[a-z0-9]+(?:-[a-z0-9]+)*$`, độ dài `3..80` ký tự, **cấm các reserved slugs**: `template`, `import`, `new`, `api`, `admin`, `tests`, `practice`.
-2. **Quy tắc số Passage & tổng câu hỏi:**
-   - `SINGLE_PASSAGE`: đúng `1` Passage (`passageNumber === 1`), tổng số câu hỏi trong `[13, 14]`.
-   - `FULL_TEST`: đúng `3` Passages (`passageNumber` lần lượt `1, 2, 3`), tổng số câu hỏi `=== 40`.
-3. **Quy tắc `paragraphs` & Nhãn đoạn:**
-   - Mỗi `paragraph.content` sau khi `normalizeWhitespaceAndQuotes` phải khác rỗng.
-   - Trong cùng 1 Passage, các `paragraphs[].label` (khi có, chuẩn hóa trim/uppercase) **không được trùng lặp**.
-   - Nếu Passage chứa `MATCHING_HEADINGS` hoặc `MATCHING_INFORMATION`, bắt buộc mọi `paragraph` trong Passage đó phải có `label` không rỗng; với `MATCHING_INFORMATION`, các `key` trong `sharedOptions` phải tương ứng các `label` hợp lệ của Passage.
-4. **Quy tắc liên tục số thứ tự câu hỏi:**
-   - Toàn bộ câu hỏi trong đề phải đánh số liên tục `1..N`, không trùng lặp, không thiếu số, tăng dần xuyên suốt các Passage/nhóm câu.
-   - `startQuestion <= endQuestion` và tập `questionNumber` trong mỗi `QuestionGroup` khớp đúng `[startQuestion..endQuestion]`.
-5. **Quy tắc cấu trúc `MCQ_MULTI`, `groupBody` & `acceptedAnswers`:**
-   - **Cấm trùng `key`** (không phân biệt hoa/thường sau trim) trong mọi mảng `options` và `sharedOptions`.
-   - **`TFNG`:** `acceptedAnswers` có đúng **1 phần tử (`length === 1`)**, chỉ nhận `"TRUE"`, `"FALSE"`, `"NOT GIVEN"`.
-   - **`YNNG`:** `acceptedAnswers` có đúng **1 phần tử (`length === 1`)**, chỉ nhận `"YES"`, `"NO"`, `"NOT GIVEN"`.
-   - **`MCQ_SINGLE`:** có `options` (>= 2 lựa chọn, không trùng `key`), `acceptedAnswers` có đúng **1 phần tử (`length === 1`)** khớp `key` trong `options`.
-   - **`MCQ_MULTI`:** `multiSelectCount` phải bằng `endQuestion - startQuestion + 1` (`>= 2`). Danh sách lựa chọn chung lưu ở `group.sharedOptions` (>= `multiSelectCount + 1` lựa chọn, không trùng `key`; nếu JSON input đặt `options` ở từng câu trong nhóm thì phải đồng nhất hoàn toàn và được chuẩn hóa về `sharedOptionsJson`). Mỗi câu trong nhóm có `acceptedAnswers` dài **`=== 1`** khớp một `key` trong `sharedOptions`, và **các câu trong cùng nhóm `MCQ_MULTI` không được trùng đáp án**.
-   - **`MATCHING_HEADINGS`, `MATCHING_INFORMATION`, `MATCHING_FEATURES`, `MATCHING_SENTENCE_ENDINGS`, `SUMMARY_WORD_BANK`:** bắt buộc có `sharedOptions` không rỗng (không trùng `key`) và mỗi câu có `acceptedAnswers` dài **`=== 1`** khớp `key` trong `sharedOptions`.
-   - **`FILL_BLANK`, `SUMMARY_COMPLETION`, `TABLE_COMPLETION`, `SHORT_ANSWER`:**
-     - Bắt buộc có `wordLimit` (số nguyên `>= 1`).
-     - `acceptedAnswers` có ít nhất 1 biến thể không rỗng; **kiểm tra số từ của từng phần tử trong `acceptedAnswers` không được vượt quá `wordLimit`** (đếm từ tách theo khoảng trắng sau normalize).
-   - **Quy chuẩn `groupBody` (`groupBodyJson`):**
-     - `SUMMARY_COMPLETION` & `SUMMARY_WORD_BANK`: bắt buộc có `groupBody` định dạng `{ kind: "paragraphs", title?: string, blocks: string[] }`, các `blocks` chứa đầy đủ toàn bộ placeholder `{{qN}}` với `N` từ `startQuestion..endQuestion` (mỗi placeholder xuất hiện đúng 1 lần, không chứa placeholder ngoài dải).
-     - `TABLE_COMPLETION`: bắt buộc có `groupBody` định dạng `{ kind: "table", title?: string, headers: string[], rows: string[][] }`, các ô trong `rows` chứa đầy đủ toàn bộ placeholder `{{qN}}` với `N` từ `startQuestion..endQuestion` (mỗi placeholder xuất hiện đúng 1 lần, không chứa placeholder ngoài dải).
-     - `FILL_BLANK`: hỗ trợ tùy chọn `groupBody` dạng `"paragraphs"` (cho Note/Flow-chart Completion) với cùng quy tắc placeholder nếu được khai báo.
-6. **Quy tắc `normalizeWhitespaceAndQuotes` & Toàn vẹn Dẫn chứng (`Evidence Integrity`):**
-   - Định nghĩa chuẩn `normalizeWhitespaceAndQuotes(text)`: chuẩn hóa `\r\n`/`\r`/`\n`/`\t`/`\u00A0` và `\s+` -> 1 dấu cách `" "`, `.trim()`, quy đổi smart quotes (`“”` -> `"`, `‘’‚‛` -> `'`) và dấu gạch nối (`–—` -> `-`).
-   - Kiểm tra độ dài tối thiểu sau chuẩn hóa/trim: **`evidenceQuote` >= 8 ký tự** và **`explanation` >= 10 ký tự**.
-   - Sau `normalizeWhitespaceAndQuotes`, `evidenceQuote` **bắt buộc tồn tại** trong văn bản Passage tương ứng.
-   - Nếu có `evidenceParagraphLabel`, phải tồn tại đoạn mang `label` đó trong Passage và `evidenceQuote` phải nằm trong chính đoạn văn đó; nếu sai, trả lỗi tiếng Việt chỉ rõ `Passage X, Câu Y`.
+### C. Công cụ Bôi đen Highlight Bài đọc (Text Highlighting Engine)
+1. **Mô hình Dữ liệu & Thuật toán Thuần (`src/lib/exam-workspace.ts`):**
+   - Văn bản gốc của đoạn văn không bị biến đổi; mọi highlight lưu theo tọa độ ký tự trên `paragraph.content`:
+     ```ts
+     export type HighlightColor = "yellow" | "mint" | "rose";
+     export interface TextHighlight {
+       id: string;
+       passageNumber: number;
+       paragraphIndex: number;
+       startOffset: number;
+       endOffset: number;
+       color: HighlightColor;
+     }
+     ```
+   - **Xử lý vùng chọn DOM phức tạp (Backward, Cross-Boundary, Multi-Paragraph, Whitespace-only):**
+     - Chuẩn hóa `Range` từ `window.getSelection()` để xử lý đúng cả **backward selection** (kéo từ phải sang trái hoặc từ dưới lên trên) và các trường hợp `range.startContainer` / `range.endContainer` là `Element` node thay vì `Text` node (kể cả khi đoạn văn đã tách thành nhiều `<mark>` và text node xen kẽ).
+     - Dùng `TreeWalker` (`NodeFilter.SHOW_TEXT`) duyệt toàn bộ text node bên trong từng phần tử `[data-paragraph-text="true"]` để tính chính xác `startOffset` / `endOffset` theo chuỗi gốc `paragraph.content`.
+     - Nhãn đoạn văn (`A`, `B`, `C`...) đặt ngoài `[data-paragraph-text="true"]` với `select-none` để không bao giờ bị tính nhầm vào offset.
+     - **Điều kiện bật popover nghiêm ngặt:** Chỉ bật popover khi **cả đầu và cuối vùng chọn đều nằm trong `[data-passage-body="true"]`**; cắt giao vùng chọn với từng `[data-paragraph-text="true"]` hỗ trợ cả chọn nhiều đoạn văn (`multi-paragraph`), và bỏ qua hoàn toàn nếu chuỗi giao hợp lệ toàn khoảng trắng (`trim().length === 0`) hoặc nằm ngoài cột Bài đọc.
+   - **Chuẩn hóa chồng lấn & hợp nhất liền kề (`addOrUpdateHighlight`):**
+     - Khi thêm vùng highlight mới trên `(passageNumber, paragraphIndex)`:
+       - Nếu giao hoặc chạm biên (`adjacent`: `h.endOffset === newStart || newEnd === h.startOffset`) với highlight **cùng màu**, **hợp nhất (merge)** thành một khoảng liên tục duy nhất.
+       - Nếu giao với highlight **khác màu**, cắt phần bị đè (tối đa **3 mảnh** nếu vùng chọn mới cắt ngang giữa một highlight cũ: trái màu cũ — giữa màu mới — phải màu cũ).
+     - `buildHighlightedSegments(paragraph.content, highlights)` luôn sắp xếp tăng dần không giao nhau và tái tạo lại **100% nguyên văn** `paragraph.content` (`segments.map(s => s.text).join("") === paragraph.content`).
+2. **Giao diện Popover Highlight & Tự đóng An toàn:**
+   - **Khi bôi đen text hợp lệ:** Hiện popover nổi gọn gàng (tạo mới highlight với nút mặc định **Vàng chuẩn CD-IELTS** + **Xanh bạc hà (`mint`)** + **Hồng phấn (`rose`)**).
+   - **Khi click trực tiếp vào `<mark>`:** Chỉ mở popover sửa/xóa khi `!selection || selection.isCollapsed` (tránh xung đột khi đang kéo bôi đen xuyên qua `<mark>`). Cho phép **Đổi màu** (`Vàng` / `Mint` / `Rose`) hoặc **Xóa highlight** đó (`removeHighlight`).
+   - **Chống mất selection & Định vị:** Mọi nút trong popover dùng `onMouseDown={(e) => e.preventDefault()}` và gọi `window.getSelection()?.removeAllRanges()` sau khi thao tác. Tọa độ popover tự **lật xuống dưới `rect.bottom`** nếu sát mép trên viewport/Topbar và **clamp an toàn** trong chiều rộng/cao màn hình ở cả `1440x900` lẫn `390x844`.
+   - **Tự động đóng popover** khi: cuộn cột Bài đọc, đổi Passage, chuyển tab Mobile, resize màn hình, nhấn `Escape`, hoặc click (`pointerdown`) ra ngoài popover & `<mark>`.
+   - **Nút `"Xóa tất cả highlight"` trên thanh công cụ Bài đọc:** Chỉ xóa toàn bộ highlight của Passage hiện tại (`clearPassageHighlights`), disable khi Passage chưa có highlight, có thanh/popover xác nhận tại chỗ (*"Xóa toàn bộ X vùng tô sáng ở Passage này?"* -> **"Xác nhận xóa"** / **"Hủy"**, không dùng `window.confirm`).
 
-### D. Endpoints API & Bảo mật Đáp án (Zero Answer Leakage)
-1. **`GET /api/tests`**
-   - Validate query params bằng Zod: `q` (optional string), `mode` (`ALL` | `SINGLE_PASSAGE` | `FULL_TEST`), `questionType` (`ALL` | 1 trong 13 `QuestionType`), `status` (`ALL` | `NOT_STARTED` | `COMPLETED`), `topic` (optional string). Nếu enum sai -> **trả HTTP `400`** `{ error, details }`, tuyệt đối không gây `500`.
-   - Trả HTTP `200`: danh sách đề kèm tóm tắt các Passages, danh sách `topics` hiện có, trạng thái hoàn thành (`COMPLETED` dựa trên `Attempt.status === "COMPLETED"`), `bestScore`, `bestBandScore`.
-   - **Zero Answer Leakage:** Explicit Prisma `select`; không trả `questions` chi tiết, `acceptedAnswers`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel`.
-2. **`GET /api/tests/[slug]`**
-   - Trả HTTP `200` chi tiết đề thi (`Test`, `Passages` kèm `paragraphs`, `QuestionGroups` kèm `sharedOptions` & `groupBody`, `Questions` chỉ gồm `id`, `questionNumber`, `prompt`, `options`). Trả HTTP `404` nếu `slug` không tồn tại.
-   - **Zero Answer Leakage:** Explicit Prisma `select` whitelist; **TUYỆT ĐỐI KHÔNG** select/serialize `acceptedAnswersJson`, `acceptedAnswers`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel`.
-3. **`DELETE /api/tests/[slug]`** *(phục vụ quản lý đề import & cleanup test fixture an toàn)*
-   - Chỉ cho phép xóa đề có `isSeeded === false` (trả `200`). Trả `403` nếu cố xóa đề mẫu hệ thống (`isSeeded === true`), `404` nếu `slug` không tồn tại.
-4. **`GET /api/tests/template`**
-   - Trả HTTP `200` (`Content-Type: application/json`, `Content-Disposition: attachment; filename="ielts-reading-template.json"`): tệp JSON mẫu chuẩn quy cách, đạt 100% pass khi đưa ngược lại vào `POST /api/tests/import`.
-5. **`POST /api/tests/import`**
-   - Hỗ trợ `?dryRun=true` để kiểm định & trả Preview (`200`, kèm `slugConflict` và `suggestedSlug` nếu trùng) mà không ghi DB.
-   - Payload vượt quá `2 MB` -> trả **HTTP `413`** `{ error, details }`.
-   - Body rỗng, JSON hỏng cú pháp, hoặc JSON không phải plain object (`null`, `[]`, primitive) -> trả **HTTP `400`** `{ error, details }`, không bao giờ `500`.
-   - Vi phạm Zod hoặc business rules -> HTTP `400` kèm mảng `details` tiếng Việt chi tiết vị trí lỗi.
-   - Lưu thật (không `dryRun`) mà `slug` đã tồn tại trong SQLite -> **HTTP `409`** (`{ error, slugConflict: true, suggestedSlug, details }`).
-   - Hợp lệ (không `dryRun`) -> lưu trong 1 `prisma.$transaction(...)` và trả **HTTP `201`** chỉ chứa metadata tóm tắt đề vừa tạo (tuyệt đối không echo lại `acceptedAnswers`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel`).
+### D. Công thái học Đọc hiểu (4 Cỡ chữ & 3 Chủ đề Màu nền chuẩn WCAG AA)
+1. **4 mức cỡ chữ (`S`, `M`, `L`, `XL` — mặc định `M`):**
+   - Áp dụng đồng bộ kích thước chữ & `line-height` thoáng (`1.75`) cho bài đọc (`S: 15px`, `M: 17px`, `L: 19px`, `XL: 21px`), không gây tràn ngang ở cả `390x844` khi chọn `XL`.
+2. **3 chủ đề màu nền đồng bộ toàn Workspace (`light`, `warm`, `dark` — mặc định `light`):**
+   - Token màu theo chủ đề áp dụng **đồng bộ cho toàn bộ** `ExamTopbar`, `PassagePane`, `QuestionsPane`, `QuestionPalette`, Popover highlight và Modal `<dialog>` (tuyệt đối không để chữ tối trên nền tối):
+     - **`light` (`Sáng tiêu chuẩn`):** nền shell `#F4F3EE`, bề mặt bài đọc/câu hỏi `#FCFBF8`, thẻ/topbar `#FFFFFF`, viền `#E4E2DC`, chữ chính `#1A2230`, chữ phụ `#4B5565`.
+     - **`warm` (`Kem ấm dịu mắt`):** nền shell `#EDE4D0`, bề mặt `#F6EFE0`, thẻ/topbar `#FAF4E6`, viền `#DDD2BA`, chữ chính `#2B241B`, chữ phụ `#5E5242`.
+     - **`dark` (`Tối tương phản dịu`):** nền shell `#0F141B`, bề mặt `#161B22`, thẻ/topbar `#1C232D`, viền `#303846`, chữ chính `#E6EDF3`, chữ phụ `#9FB0C3`.
+   - **Cặp màu Highlight (`background` + `color`) đạt chuẩn WCAG AA (`>= 4.5:1`) trên cả 3 themes:**
+     - Trên `light` & `warm`:
+       - `yellow`: nền `#FEF08A`, chữ `#1A2230`
+       - `mint`: nền `#CCFBF1`, chữ `#134E4A`
+       - `rose`: nền `#FFE4E6`, chữ `#881337`
+     - Trên `dark`:
+       - `yellow`: nền `#6B5300`, chữ `#FEF9C3` *(tương phản `> 6.5:1`, dịu mắt không chói)*
+       - `mint`: nền `#134E4A`, chữ `#CCFBF1` *(tương phản `> 7.5:1`)*
+       - `rose`: nền `#701A34`, chữ `#FFE4E6` *(tương phản `> 8.5:1`)*
+
+### E. Đồng hồ Đếm ngược (Countdown Timer — `Date.now()` Anti-Drift)
+- **Thời lượng khởi tạo (`getInitialDurationSeconds`):** `3600` giây (`FULL_TEST` không có `?passage=N`), `1200` giây (`SINGLE_PASSAGE` hoặc `?passage=1|2|3`).
+- **Cơ chế Anti-Drift & Testability:**
+  - SSR render đúng thời gian khởi tạo (`60:00` / `20:00`) với `.tabular-nums`.
+  - Trong `useEffect`, neo `endTimeMs = Date.now() + initialDurationSeconds * 1000`, dùng `setInterval` ngắn (`250ms`) tính `remainingSeconds = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000))` kết hợp lắng nghe `visibilitychange` — chống trôi giờ khi chuyển tab trình duyệt và tương thích hoàn toàn với Playwright `page.clock.install()` + `fastForward()`.
+- **Hiển thị Ẩn/Hiện giây (`formatCountdown(seconds, showSeconds)`):**
+  - `showSeconds = true`: `MM:SS` (VD `"60:00"`, `"09:59"`, `"00:00"`).
+  - `showSeconds = false`: nếu `seconds === 0` trả `"00:00"`; nếu `1 <= seconds < 60` trả `"< 1 phút"`; nếu `seconds >= 60` trả `"${Math.ceil(seconds / 60)} phút"`.
+- **4 Trạng thái (`getTimerSeverity`) & Modal Hết giờ (`<dialog>`):**
+  - `normal` (`>= 600s`): màu trung tính / xanh cổ vịt.
+  - `warning` (`120s..599s`, `< 10 phút`): màu vàng hổ phách (`data-timer-state="warning"`).
+  - `critical` (`1s..119s`, `< 2 phút`): màu đỏ san hô trầm (`data-timer-state="critical"`).
+  - `expired` (`0s`, `00:00`): dừng đếm ngược (`data-timer-state="expired"`), đồng hồ giữ nguyên `00:00`. Modal `<dialog>` thông báo *"Đã hết thời gian làm bài (00:00)"* chỉ tự mở **một lần** (quản lý bằng cờ `expiredModalDismissed` để khi người dùng bấm **"Đóng & xem lại đề"** hoặc `Escape` thì modal đóng dứt điểm không tự mở lại ở các tick sau); nút **"Quay lại Kho đề"** trong modal là `<Link href="/">` điều hướng thật về `/`.
+
+### F. Hiển thị Đề bài, `id="question-N"` duy nhất & Thanh Điều hướng `QuestionPalette`
+1. **Cột phải (`QuestionsPane`):**
+   - Hiển thị tuần tự từng `QuestionGroup` của Passage đang mở: dải câu, huy hiệu dạng bài, `instruction`, `wordLimitLabel`, `sharedOptions`, và `groupBody`.
+   - Bảng `TABLE_COMPLETION` trong `groupBody` bắt buộc bọc trong container **`overflow-x-auto max-w-full`** để không gây tràn ngang trên `390x844` ngay cả ở cỡ chữ `XL`.
+   - Placeholder `{{qN}}` bên trong `groupBody` dùng thuộc tính **`data-slot-question="N"`** (KHÔNG gắn `id="question-N"`). Thuộc tính **`id="question-N"`** được gắn **duy nhất 1 lần** trên block câu hỏi `N` bên dưới kèm nút **Gắn cờ xem lại (Flag)**, `prompt` và `options` (nếu có).
+2. **Thanh Điều hướng (`QuestionPalette`) cố định dưới chân trang (`<footer>`):**
+   - Chia khu vực rõ ràng theo từng Passage (`Passage 1 (1–13)`, `Passage 2 (14–26)`, `Passage 3 (27–40)` hoặc Passage đơn lẻ). Khi mở `/practice/[slug]?passage=N`, `activePassageNumber` và `activeQuestionNumber` khởi tạo đúng tại Passage `N` và câu đầu của Passage `N`.
+   - Hiển thị rành mạch **4 tổ hợp trạng thái thị giác**:
+     1. **Mặc định** (`data-active="false"`, `data-flagged="false"`)
+     2. **Đang chọn (Active)** (`data-active="true"`, `data-flagged="false"`): viền & nền màu nhấn `#0F5C5C`
+     3. **Đánh dấu xem lại (Flagged)** (`data-active="false"`, `data-flagged="true"`): viền & chấm/huy hiệu cam hổ phách `#D97706`
+     4. **Vừa Active vừa Flagged** (`data-active="true"`, `data-flagged="true"`): hiển thị **đồng thời** cả 2 dấu hiệu (nền/viền Active kết hợp chấm/huy hiệu Flag cam hổ phách nổi bật ở góc ô số)
+   - **Cơ chế nhảy câu xuyên Passage / xuyên Tab (`pendingScrollQuestion` + `useEffect`):**
+     - Khi bấm ô số `N`: cập nhật `activeQuestionNumber = N`, đặt `pendingScrollQuestion = N`, chuyển `activePassageNumber` (nếu `N` thuộc Passage khác) và chuyển `mobileTab = "questions"` (nếu ở Mobile tab `"Bài đọc"`).
+     - Trong `useLayoutEffect` khôi phục `scrollTop`: nếu `pendingScrollQuestion !== null`, bỏ qua bước khôi phục `scrollTop` cũ của cột Câu hỏi.
+     - Trong `useEffect` sau khi React render xong DOM mới của Passage / tab `"Câu hỏi"`: tìm phần tử `#question-${pendingScrollQuestion}`, gọi `scrollIntoView({ behavior: "smooth", block: "center" })`, bật hiệu ứng nháy viền nhấn ~1.5s, rồi xóa `pendingScrollQuestion`.
 
 ---
 
@@ -218,14 +155,15 @@ Thiết kế sẵn sàng đáp ứng trọn vẹn Sprint 1 và 5 Sprint tiếp t
 
 | ID | Nhóm Kiểm thử | Kịch bản Kiểm thử | Kết quả Mong đợi (Bắt buộc PASS) |
 | :--- | :--- | :--- | :--- |
-| **TC-01** | Unit Test (`Vitest`) — JSON Validator, Slug, GroupBody & Evidence Integrity | Test `test-import-validator.ts`: (a) input hợp lệ (Single 13–14 câu, Full 40 câu, `groupBody` Summary/Table, `MCQ_MULTI` chuẩn); (b) input sai: non-object/rỗng, `slug` sai regex hoặc reserved (`import`, `template`), Full Test 39 câu, Single 12 câu, Single có 2 passages, trùng/khuyết số câu `1..N`, `paragraphs[].label` trùng hoặc thiếu khi có `MATCHING_HEADINGS`, trùng `key` trong `options`/`sharedOptions`, `MCQ_MULTI` trùng đáp án trong nhóm, `SUMMARY_COMPLETION`/`TABLE_COMPLETION` thiếu placeholder `{{qN}}`, đáp án điền từ vượt `wordLimit`, `TFNG` dùng `"YES"` hoặc >1 đáp án, `evidenceQuote` < 8 ký tự hoặc sai sau `normalizeWhitespaceAndQuotes`, `evidenceParagraphLabel` sai đoạn. | Toàn bộ input hợp lệ PASS; mọi input sai đều bị từ chối kèm thông báo lỗi tiếng Việt chỉ rõ vị trí (`Passage/Nhóm/Câu/Field`). |
-| **TC-02** | Unit/Integration Test (`Vitest`) — Seed & Integrity | Kiểm tra toàn bộ tệp JSON đề mẫu trong `data/tests/` (tối thiểu 1 Full Test 40 câu + 2 Single Passages 13–14 câu) và chạy `prisma/seed.ts` 2 lần liên tiếp trên `prisma/test.db` (có kèm 1 đề `isSeeded: false`). | 100% đề seed pass validator; bao phủ đủ cả 13 `QuestionType`; **100% `evidenceQuote` tồn tại nguyên văn** trong Passage tương ứng; seed chạy lần 2 idempotent và **không xóa/ghi đè đề `isSeeded: false`**. |
-| **TC-03** | API Integration Tests (trên `prisma/test.db`) | Gửi request tới: `GET /api/tests` (hợp lệ + query sai enum `?mode=INVALID`, `?questionType=XYZ`, `?status=WRONG`), `GET /api/tests/template`, `GET /api/tests/[valid-slug]`, `GET /api/tests/khong-ton-tai`, `POST /api/tests/import` (body rỗng, JSON syntax error, JSON array `[]`, payload > 2MB, sai rule nghiệp vụ, `?dryRun=true` trùng slug, import hợp lệ `201`, import trùng slug `409`), dọn fixture qua `DELETE /api/tests/[slug]`. | Trả đúng status code: `200` (`GET` hợp lệ, template, `dryRun`), `201` (import mới), `400` (`GET` query enum sai & `POST` rỗng/non-object/syntax/rule sai), `413` (>2MB), `409` (trùng `slug` khi lưu thật), `404` (`GET` slug không tồn tại), `0` lỗi `500`. |
-| **TC-04** | Security — Zero Answer Leakage | Quét toàn bộ payload JSON của `GET /api/tests`, `GET /api/tests/[slug]`, `POST /api/tests/import` (`201`) **VÀ** quét toàn bộ HTML + RSC payload (`__next_f`) của `/`, `/practice/[slug]`, `/practice/[slug]?passage=1`. | Tuyệt đối không chứa `acceptedAnswers`, `acceptedAnswersJson`, `explanation`, `evidenceQuote`, `evidenceParagraphLabel` hay nội dung chuỗi `explanation` mẫu dưới bất kỳ dạng serialized field nào. |
-| **TC-05** | UI & E2E Playwright (`1440x900`) — Kho đề, Lọc (`topic`/`status`) & 2 Empty States | Mở `/` trên `1440x900`: xác minh đủ đề mẫu; kiểm tra bộ lọc chế độ (`Passage lẻ`, `Full Test`), bộ lọc dạng câu hỏi, bộ lọc `topic`, tìm kiếm từ khóa; lọc trạng thái `Đã làm` (khi chưa có `Attempt` `COMPLETED`) và tìm từ khóa không khớp (`khong-co-ket-qua-xyz`); kiểm tra trạng thái DB rỗng (0 đề) trên môi trường test rỗng. | Danh sách lọc chính xác; khi không khớp hoặc lọc `Đã làm` khi chưa có lượt `COMPLETED` -> hiện Empty State kèm nút `"Xóa bộ lọc"` hoạt động mượt; khi DB 0 đề -> hiện Empty State kèm nút `"Nạp đề JSON"` (`-> /import`). |
-| **TC-06** | UI & E2E Playwright (`1440x900` & `390x844`) — Chi tiết Đề & `?passage=` bất thường | Mở Modal/Drawer Chi tiết Cấu trúc Đề của Full Test trên **cả `1440x900` và `390x844`**: kiểm tra đủ 3 Passages, nút "Thi Full Test", nút "Luyện Passage 1/2/3", nút không bị che khuất/tràn; điều hướng vào `/practice/[slug]`, `/practice/[slug]?passage=2`; test các URL bất thường `/practice/[full-slug]?passage=99`, `?passage=abc`, `?passage=1&passage=2`, `/practice/[single-slug]?passage=2`, và `/practice/slug-khong-ton-tai`. | Modal/Drawer thao tác mượt và không overflow ở cả `1440x900` lẫn `390x844`; các query `?passage=` không hợp lệ rơi an toàn về chế độ mặc định kèm **banner cảnh báo tiếng Việt rõ ràng** (không 500/rỗng); slug không tồn tại trả `404` lịch sự. |
-| **TC-07** | UI & E2E Playwright — Luồng `/import`, File lỗi, Trùng `slug` & Bền vững F5 | Trên `/import`: (a) test nút tải JSON mẫu; (b) upload file không phải `.json` / file rỗng / JSON lỗi cú pháp -> hiện lỗi tiếng Việt và reset Preview cũ; (c) upload JSON sai rule (`evidenceQuote` không khớp) -> hiện lỗi chi tiết vị trí; (d) upload JSON hợp lệ có `slug` đã tồn tại -> Preview báo `slugConflict` -> bấm dùng `suggestedSlug` hoặc sửa `slug` trực tiếp trên UI -> bấm Lưu (`201`) -> thấy 2 nút `"Làm thử ngay"` và `"Xem trong Kho đề"` -> về `/` thấy đề mới và **F5 reload** vẫn còn (cleanup sau test). | Mọi ca file lỗi đều chặn đúng và reset Preview; ca trùng slug sửa trực tiếp trên UI và lưu thành công `201` mà không phải sửa file gốc; đề mới xuất hiện trên `/` và bền vững sau F5. |
-| **TC-08** | Responsive, Layout & Console Health (`1440x900` & `390x844`) | Chạy Playwright trên cả `1440x900` và `390x844` qua `/`, `/` khi mở Modal/Drawer chi tiết đề, `/import`, `/practice/[slug]`: đo `scrollWidth <= clientWidth`, kiểm tra console logs và network responses. | `0` console errors, `0` uncaught page errors, `0` unexpected failed HTTP requests, `scrollWidth <= clientWidth` trên mọi màn hình (kể cả khi mở Modal/Drawer chi tiết đề ở `390x844`); thẩm mỹ chuẩn "Focused Academic Studio". |
+| **TC-01** | Unit Test (`Vitest`) — Workspace, Highlight Engine & Timer | Test `src/lib/exam-workspace.ts`: (a) `resolvePassageSelection`, `getInitialQuestionNumber`; (b) `addOrUpdateHighlight`, `changeHighlightColor`, `removeHighlight`, `clearPassageHighlights`, `buildHighlightedSegments` (bôi thường, bôi đè khác màu tách tối đa 3 mảnh, bôi đè hoặc chạm biên **cùng màu** tự **merge** thành 1 khoảng liên tục, xóa đơn lẻ, xóa theo Passage); (c) `getInitialDurationSeconds`, `formatCountdown` (kể cả `formatCountdown(0, false) === "00:00"` và `1..59s` -> `"< 1 phút"`), `getTimerSeverity` (`3600`, `600`, `599`, `120`, `119`, `1`, `0`). | 100% test cases PASS; `buildHighlightedSegments` ghép lại khớp nguyên văn 100% chuỗi gốc; các ngưỡng `<10m`, `<2m`, `00:00` chuẩn xác. |
+| **TC-02** | E2E Playwright (`1440x900`) — Shell `100dvh`, Resizable Split-Screen, Landmark & Cuộn độc lập | Mở `/practice/academic-full-test-01` ở `1440x900`: kiểm tra đúng duy nhất `1 <main>`, `1 <header>`, `1 <footer>`, không thanh cuộn ngoài (`scrollHeight <= innerHeight`, `scrollWidth <= clientWidth`), Topbar và Question Palette cố định; kéo `Separator` sang trái/phải đo độ rộng 2 panel thay đổi thực sự; cuộn cột Bài đọc xuống rồi kiểm tra `scrollTop` cột Câu hỏi vẫn bằng `0` và ngược lại. | 2 cột kéo giãn mượt trong `minSize`; cuộn độc lập hoàn toàn; 0 lồng `<main>` và không tràn trang. |
+| **TC-03** | E2E Playwright (`390x844`) — Mobile Tab Switcher, Bảo toàn `scrollTop` & Resize qua `1024px` | Mở `/practice/academic-full-test-01` ở `390x844`: xác minh thanh tab `"Bài đọc"` / `"Câu hỏi"`, nhãn chế độ & `"Quay lại Kho đề"` hiển thị rõ không tràn ngang (`scrollWidth <= clientWidth`), `0` hydration error; cuộn `"Bài đọc"` (> 200px) -> sang `"Câu hỏi"` -> cuộn `"Câu hỏi"` (> 200px) -> quay lại `"Bài đọc"` -> xác minh `scrollTop` giữ nguyên -> sang `"Câu hỏi"` -> xác minh `scrollTop` giữ nguyên; kéo viewport lên `1280x900` rồi về `390x844` kiểm tra giữ nguyên vị trí cuộn & state. | Tab chuyển mượt; `scrollTop` bảo toàn qua cả chuyển tab lẫn resize vượt ngưỡng `1024px`. |
+| **TC-04** | E2E Playwright — Chuyển Passage, `?passage=` & Thời lượng các chế độ + Zero Leakage | (a) Trên Full Test chuyển `Passage 1` -> `Passage 2` -> `Passage 3` -> `Passage 1`: nội dung khớp Passage và giữ `scrollTop` Passage 1; (b) `/practice/academic-full-test-01?passage=2` mở riêng Passage 2 (Câu 14–26), active ban đầu `14`, badge `"Luyện riêng Passage 2 (từ Full Test)"`, timer `20:00`; (c) `/practice/ancient-obsidian-maritime-networks` timer `20:00`; (d) `?passage=99` hiện `passage-warning-banner` dưới Topbar và nút đóng hoạt động; slug sai trả `404` kèm `<StudioHeader />` & `"Quay lại Kho đề"`; (e) Quét HTML/RSC payload, tên prop/thuộc tính DOM & JSON serialized không chứa `"acceptedAnswers"`, `"explanation"`, `"evidenceQuote"`, `"evidenceParagraphLabel"`. | Mọi chế độ, fallback, trang 404 và bảo mật Zero Answer Leakage đạt 100%, tương thích trọn vẹn Sprint 1. |
+| **TC-05** | E2E Playwright — Công cụ Bôi đen Highlight & Edge Cases | Trên `/practice/academic-full-test-01`: (a) Bôi đen thường, **bôi đen ngược (backward)**, **bôi đen xuyên nhiều đoạn văn**, **bôi đen xuyên ranh giới `<mark>` đã có** -> tô **Vàng** / **Xanh bạc hà** -> xác minh không mất/lặp chữ và nhãn đoạn `A`/`B` không bị tô; (b) Bôi đen khoảng trắng thuần hoặc bôi đen bên cột Câu hỏi -> popover **KHÔNG** hiện; (c) Bôi đen đè cùng màu (merge) & khác màu (tách mảnh); (d) Click `<mark>` -> đổi **Hồng phấn** hoặc xóa 1 highlight; (e) Đổi Passage -> quay lại vẫn còn; (f) Mở popover rồi cuộn Bài đọc / nhấn `Escape` / click ngoài -> popover **tự đóng**, sát mép trên vẫn hiển thị trọn vẹn trong viewport; (g) `"Xóa tất cả highlight"` -> xác nhận tại chỗ -> sạch `<mark>`. | Popover định vị an toàn, tự đóng đúng lúc; mọi ca backward, multi-paragraph, cross-boundary, merge/split hoạt động không lỗi chữ. |
+| **TC-06** | E2E Playwright (`1440x900` & `390x844`) — 4 Cỡ chữ, Bảng Mobile & 3 Theme WCAG AA | Đổi cỡ chữ `S -> M -> L -> XL` -> `fontSize` tăng đúng, bảng `TABLE_COMPLETION` trên `390x844` ở mức `XL` không gây tràn trang (`scrollWidth <= clientWidth`); chuyển 3 themes **`Sáng tiêu chuẩn`**, **`Kem ấm dịu mắt`**, **`Tối tương phản dịu`** -> kiểm tra màu nền/chữ trên Topbar, Passage, Questions, Palette, Popover & Modal đồng bộ và tính toán kiểm chứng độ tương phản highlight cả 3 màu trên theme `dark` đạt WCAG AA (`>= 4.5:1`). | Không vỡ layout hay overflow ngang ở mọi cỡ chữ/theme; theme `dark` + highlight đọc sắc nét chuẩn WCAG AA. |
+| **TC-07** | E2E Playwright — Đồng hồ Đếm ngược, Ẩn/Hiện Giây & Ngưỡng `<10m`, `<2m`, `00:00` | Dùng `page.clock.install()` mở `/practice/ancient-obsidian-maritime-networks` (`20:00`): (a) `tabular-nums`, ẩn/hiện giây chuyển giữa `MM:SS` và `"XX phút"` / `"< 1 phút"`; (b) Tua đến `< 10 phút` -> `data-timer-state="warning"`; (c) Tua đến `< 2 phút` -> `data-timer-state="critical"`; (d) Tua về `00:00` -> `data-timer-state="expired"`, hiển thị `"00:00"` (kể cả khi ẩn giây), Modal hết giờ tự mở **1 lần**, bấm **"Đóng & xem lại đề"** đóng hẳn không bật lại ở các giây sau, nút **"Quay lại Kho đề"** điều hướng về `/`. | Đồng hồ chống drift, đủ 4 trạng thái, modal hết giờ hoạt động dứt điểm một lần, link quay lại Kho đề hoạt động thật. |
+| **TC-08** | E2E Playwright (`1440x900` & `390x844`) — Gắn cờ, `id` duy nhất & Nhảy câu Question Palette | Kiểm tra không có `id="question-N"` trùng lặp trong DOM; bấm Flag Câu 3 -> ô `3` có `data-flagged="true"`, khi chọn Active hiển thị **đồng thời** Active + Flagged; từ Passage 1 Desktop bấm ô **`32`** (Passage 3) -> chuyển Passage 3, ô `32` Active, `#question-32` cuộn vào vùng nhìn thấy; trên Mobile `390x844` từ tab `"Bài đọc"` bấm ô `32` -> tự chuyển sang tab `"Câu hỏi"` và `#question-32` nằm trong vùng nhìn thấy. | `id` duy nhất 100%; trạng thái kép Active+Flagged rõ nét; nhảy câu xuyên Passage/Tab mượt và chính xác. |
+| **TC-09** | Security, Console Health & Regression Suite | Chạy toàn bộ `npm test`, `tests/e2e/sprint1.spec.ts`, `tests/e2e/sprint2.spec.ts`, `npx tsc --noEmit`, `npm run build`; xác minh `0` console error, `0` page error, `0` unexpected failed HTTP requests, Zero Answer Leakage toàn trang. | `0` lỗi build/typecheck, `100%` Vitest & Playwright (Sprint 1 + Sprint 2) PASS, `0` lỗi trình duyệt. |
 
 ---
 
@@ -237,6 +175,7 @@ Thiết kế sẵn sàng đáp ứng trọn vẹn Sprint 1 và 5 Sprint tiếp t
   - `Visual Design >= 8/10`
   - `Code Quality >= 8/10`
 - **Chữ ký đồng thuận:**
-  - `@generator`: [x] Đã rà soát kỹ `spec.md`, `AGENTS.md` & phản biện của `@evaluator`, cam kết triển khai đúng và đủ 100% phạm vi hợp đồng khi được phê duyệt.
-  - `@evaluator`: [x] Đã rà soát phạm vi, độ chặt schema, tiêu chí kiểm thử `TC-01..TC-08` và các edge cases.
+  - `@generator`: [x] Đã rà soát kỹ `spec.md`, `AGENTS.md`, `react-resizable-panels` v4 và cập nhật đầy đủ 7 nhóm điểm kỹ thuật & edge cases theo phản biện của `@evaluator` (`DRAFT`), sẵn sàng nhận ký duyệt.
+  - `@evaluator`: [x] Đã rà soát toàn bộ 7 nhóm điểm kỹ thuật, edge cases, tương thích ngược Sprint 1 và tiêu chí `TC-01..TC-09`; chính thức ký duyệt **APPROVED** cho Sprint 2.
+
 
