@@ -29,3 +29,6 @@ prisma/*.db-*
 *.tsbuildinfo
 next-env.d.ts
 .taste-skill/
+
+# large raw PDF sources
+data/pdf_files/

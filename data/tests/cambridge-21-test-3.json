@@ -1,0 +1,630 @@
+{
+  "slug": "cambridge-21-test-3",
+  "title": "Cambridge IELTS 21 - Test 3: Saving the Saiga, Dar es Salaam & Rethinking the Past",
+  "source": "Cambridge IELTS 21 Academic",
+  "topic": "Wildlife, Urban Transport & Prehistory",
+  "mode": "FULL_TEST",
+  "durationSeconds": 3600,
+  "description": "Đề thi Cambridge IELTS 21 Academic Reading Test 3 (3 Passages, 40 câu hỏi, 60 phút), gồm các dạng Notes Completion, True/False/Not Given, Multiple Choice, Matching Sentence Endings và Yes/No/Not Given.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "Saving the saiga",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "The saiga, a species of antelope native to Central Asia, once roamed the vast grasslands of this region in enormous herds, many millions strong. Regrettably, such spectacular sights are a thing of the past. Today, the saiga is largely confined to a single country: Kazakhstan. This country is estimated to be home to well over 90% of the global saiga population, with Russia, Mongolia and Uzbekistan accounting for the rest."
+        },
+        {
+          "content": "The saiga is perfectly adapted to the tough conditions of the remote wilderness of the steppes of Central Asia. One such adaptation is its bizarre bulbous nose, which enables the animal to survive the extreme seasonal temperature swings of the region. The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter. Other seasonal adaptations include a heavy winter coat that the saiga sheds when the weather warms up."
+        },
+        {
+          "content": "Despite these superb adaptations to harsh conditions, the saiga has no defence against the threats posed by humans. It was almost driven to extinction by hunters in the 19th century. Legal protection ensured its survival for a while, and numbers steadily recovered throughout most of the 20th century. But the respite was only temporary. In the ten years following the break-up of the former Soviet Union in 1991, over 95% of the global population was lost – one of the fastest examples of species loss ever recorded for a mammal."
+        },
+        {
+          "content": "The dramatic decline during this decade was due to illegal poaching on an industrial scale. Male saiga are a particular target, because their horns are highly prized by traditional medicine practitioners. Poaching reached epidemic levels after misguided conservationists tried to relieve the pressure on threatened African rhinos by actively encouraging the use of saiga horns in traditional medicine as an alternative to those of rhinos. Male saiga were almost wiped out, leading to a population crash from which the species has been struggling to recover ever since."
+        },
+        {
+          "content": "Another threat to the survival of the saiga is loss of habitat, as a result of agricultural expansion and human settlement. Physical barriers such as railways, pipelines and fences can block the seasonal migration routes of this transboundary species. In the worst cases, herds may starve to death after being trapped."
+        },
+        {
+          "content": "Then there is the risk of disease. In 2015, an outbreak of haemorrhagic septicaemia, caused by the normally harmless bacterium Pasteurella multocida, killed over 75% of the global adult saiga population in just three weeks. In 2017, 60% of the Mongolian saiga population – a subspecies found nowhere else in the world – was killed by a virus that spilled over from livestock. These so-called mass mortality events represent an unpredictable and serious threat to the species."
+        },
+        {
+          "content": "Climate change poses a further threat. Although well adapted to cold winters and hot summers, saiga struggle to cope with temperature extremes and unpredictable fluctuations in climate. Experts believe that unusually warm weather may have triggered the 2015 mass mortality event. The steppe region has also become increasingly arid in recent years, and many of the smaller streams that the species normally depended on have dried up and vanished."
+        },
+        {
+          "content": "Recent efforts to save the saiga have been spearheaded by the Altyn Dala Conservation Initiative, a project led by the Association for the Conservation of Biodiversity of Kazakhstan, working in partnership with the Kazakh government's Committee for Forestry and Wildlife, Frankfurt Zoological Society and Fauna and Flora, an international conservation charity. Its purpose is to protect and restore Kazakhstan's steppe, semi-desert and desert ecosystems and the many species they support, including the critically endangered saiga. In 2022 the United Nations recognised the initiative as a World Restoration Flagship project, an accolade reserved for the ten best examples of large-scale ecosystem restoration around the globe."
+        },
+        {
+          "content": "So, how many saiga are there now? By 2000, the global saiga population had hit an all-time low of just 21,000 individuals. There was some recovery in the first decade of the new millennium but this was then crushed by devastating mass mortality events that saw the loss of hundreds of thousands of the species. But thanks to the intervention of the Altyn Dala Conservation Initiative, the most recent episodes in the ongoing story of the saiga have been relatively uplifting. Three years ago, the Ustyurt Plateau population in Kazakhstan experienced its largest mass birth of saiga calves in many years. An aerial census two years ago recorded an estimated 842,000 saiga across Kazakhstan as a whole, and according to an aerial survey earlier this year, the saiga population in Kazakhstan now exceeds 1.9 million. The world's strangest-looking antelope remains critically endangered, but the direction of travel is positive."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "FILL_BLANK",
+          "startQuestion": 1,
+          "endQuestion": 7,
+          "instruction": "Questions 1–7: Complete the notes below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "The saiga",
+            "blocks": [
+              "Adaptations",
+              "• has a large bulbous nose with swollen nostrils that\n  – keep {{q1}} out\n  – lower the temperature of its {{q2}} in summer\n  – warm the air entering its lungs in winter",
+              "• grows a thick {{q3}} in winter, which it loses in spring",
+              "Reasons for population decline",
+              "• poaching, especially for the {{q4}} of male saiga",
+              "• expansion of farms and settlements, causing\n  – reduction in the size of the saiga's {{q5}}\n  – loss of access to the {{q6}} which they use for migration",
+              "• various forms of disease, leading to mass mortality events",
+              "• climate change, causing the disappearance of {{q7}} which the saiga relied on"
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "has a large bulbous nose with swollen nostrils that keep ___ out",
+              "acceptedAnswers": ["dust"],
+              "explanation": "Đoạn 2 cho biết lỗ mũi phồng của linh dương saiga giúp lọc bỏ bụi (filter out dust), tương ứng với 'keep dust out'.",
+              "evidenceQuote": "The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "lower the temperature of its ___ in summer",
+              "acceptedAnswers": ["blood"],
+              "explanation": "Đoạn 2 nêu rõ lỗ mũi của linh dương saiga làm mát máu (cool the blood) trong những mùa hè khô nóng.",
+              "evidenceQuote": "The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "grows a thick ___ in winter, which it loses in spring",
+              "acceptedAnswers": ["coat"],
+              "explanation": "Đoạn 2 mô tả linh dương saiga có bộ lông mùa đông dày (a heavy winter coat) và sẽ rụng khi thời tiết ấm lên.",
+              "evidenceQuote": "Other seasonal adaptations include a heavy winter coat that the saiga sheds when the weather warms up.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "poaching, especially for the ___ of male saiga",
+              "acceptedAnswers": ["horns"],
+              "explanation": "Đoạn 4 cho biết linh dương saiga đực là mục tiêu săn trộm đặc biệt vì cặp sừng (horns) của chúng rất được giới y học cổ truyền săn đón.",
+              "evidenceQuote": "Male saiga are a particular target, because their horns are highly prized by traditional medicine practitioners.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "expansion of farms and settlements, causing reduction in the size of the saiga's ___",
+              "acceptedAnswers": ["habitat"],
+              "explanation": "Đoạn 5 nêu một mối đe dọa khác là mất môi trường sống (loss of habitat) do mở rộng nông nghiệp và khu dân cư.",
+              "evidenceQuote": "Another threat to the survival of the saiga is loss of habitat, as a result of agricultural expansion and human settlement.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 6,
+              "prompt": "loss of access to the ___ which they use for migration",
+              "acceptedAnswers": ["routes"],
+              "explanation": "Đoạn 5 chỉ ra các rào cản vật lý như đường sắt, đường ống và hàng rào có thể chặn các tuyến đường di cư theo mùa (seasonal migration routes) của loài này.",
+              "evidenceQuote": "Physical barriers such as railways, pipelines and fences can block the seasonal migration routes of this transboundary species.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 7,
+              "prompt": "climate change, causing the disappearance of ___ which the saiga relied on",
+              "acceptedAnswers": ["streams"],
+              "explanation": "Đoạn 7 nói rằng vùng thảo nguyên ngày càng khô cằn và nhiều dòng suối nhỏ (streams) mà loài saiga thường dựa vào đã cạn khô và biến mất.",
+              "evidenceQuote": "The steppe region has also become increasingly arid in recent years, and many of the smaller streams that the species normally depended on have dried up and vanished.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "TFNG",
+          "startQuestion": 8,
+          "endQuestion": 13,
+          "instruction": "Questions 8–13: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 8,
+              "prompt": "Today, numbers of saiga are distributed evenly across four nations in Central Asia: Kazakhstan, Russia, Mongolia and Uzbekistan.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 1 cho thấy số lượng saiga không hề phân bố đều: hơn 90% quần thể toàn cầu sống ở riêng Kazakhstan, còn Nga, Mông Cổ và Uzbekistan chỉ chiếm phần nhỏ còn lại.",
+              "evidenceQuote": "Today, the saiga is largely confined to a single country: Kazakhstan. This country is estimated to be home to well over 90% of the global saiga population, with Russia, Mongolia and Uzbekistan accounting for the rest.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "For most of the 20th century, the population of saiga were falling.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 3 nêu ngược lại: nhờ sự bảo vệ pháp lý, số lượng linh dương saiga đã phục hồi đều đặn trong suốt phần lớn thế kỷ 20 (steadily recovered throughout most of the 20th century).",
+              "evidenceQuote": "Legal protection ensured its survival for a while, and numbers steadily recovered throughout most of the 20th century.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 10,
+              "prompt": "Efforts to protect rhinos in Africa had a significant effect on saiga populations.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 4 cho biết các nhà bảo tồn đã cố giảm áp lực lên tê giác châu Phi bằng cách khuyến khích dùng sừng saiga thay thế, dẫn tới nạn săn trộm bùng phát và quần thể saiga sụp đổ.",
+              "evidenceQuote": "Poaching reached epidemic levels after misguided conservationists tried to relieve the pressure on threatened African rhinos by actively encouraging the use of saiga horns in traditional medicine as an alternative to those of rhinos. Male saiga were almost wiped out, leading to a population crash from which the species has been struggling to recover ever since.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 11,
+              "prompt": "Unpredictable fluctuations in climate are threatening the wildlife of Central Asia more than in other parts of the world.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 7 chỉ nói linh dương saiga chật vật ứng phó với biến động khí hậu khó lường, hoàn toàn không so sánh mức độ đe dọa với động vật hoang dã ở các khu vực khác trên thế giới.",
+              "evidenceQuote": "Although well adapted to cold winters and hot summers, saiga struggle to cope with temperature extremes and unpredictable fluctuations in climate.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "The Altyn Dala Conservation Initiative was formed for the benefit of a number of different animals.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 8 khẳng định mục đích của sáng kiến này là bảo vệ và phục hồi các hệ sinh thái của Kazakhstan cùng nhiều loài sinh vật mà chúng nuôi dưỡng, bao gồm cả linh dương saiga.",
+              "evidenceQuote": "Its purpose is to protect and restore Kazakhstan's steppe, semi-desert and desert ecosystems and the many species they support, including the critically endangered saiga.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "The Altyn Dala Conservation Initiative's recognition as a World Restoration Flagship project attracted additional international funding for the scheme.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 8 chỉ đề cập Liên Hợp Quốc công nhận sáng kiến này là dự án World Restoration Flagship vào năm 2022, không hề nói danh hiệu này có thu hút thêm nguồn tài trợ quốc tế hay không.",
+              "evidenceQuote": "In 2022 the United Nations recognised the initiative as a World Restoration Flagship project, an accolade reserved for the ten best examples of large-scale ecosystem restoration around the globe.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 2,
+      "title": "The problems of getting around the city of Dar es Salaam",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "Dar es Salaam in Tanzania is one of the fastest growing cities in Africa. Its population has increased eightfold since 1980 and swells by half a million people every year. United Nations projections anticipate it will become a megacity within seven years as its population passes 10 million, reaching 13.4 million by 2035. Daniel Hoornweg for the Global Cities Institute forecasts the city could be home to an incredible 73.7 million people by 2100."
+        },
+        {
+          "content": "Today, four out of five of its people live in single-storey informal settlements on the spreading edges of the city, where the journey to and from the centre regularly takes over two hours. It can be longer if rain turns the dirt roads to mud."
+        },
+        {
+          "content": "Even in the middle of the day, traffic frequently slows to a stop without warning. It is not unusual for cars and minibuses to queue for 20 minutes at a key intersection. A single suburban rail line serves residents in a few areas to the south but is tiny in the context of the wider city. Outside the centre many rely on boda boda (motorbike taxis) to navigate the narrow side streets and potholed mud roads that make up much of the metropolis. Their safety record is scandalous."
+        },
+        {
+          "content": "Dar es Salaam's reliance on four arterial roads into the city is a legacy of the colonial government that planned the city at the start of the 20th century to cater for a population of 35,000. Most of the current growth is made up of young people arriving from the countryside to find work, and as the population has exploded, Dar es Salaam has grown around those four highways. Nearly all the expansion is happening on the periphery, and nearly all takes place informally without any agreed strategy."
+        },
+        {
+          "content": "But Dar es Salaam is pinning its hopes on a solution that could offer a different model for Africa's megacities, giving them an alternative to a future controlled by the private car. Unlike many cities on the continent, Dar es Salaam isn't trying to build a metro. It has chosen a less exciting but cheaper and more achievable method: the bus."
+        },
+        {
+          "content": "The DART bus rapid transit (BRT) system runs on bus lanes separated from other traffic, mostly in the middle of the road to reduce stoppages. Ticket purchase and control takes place at stations prior to boarding and the buses are step-free, which means the entire route is accessible to people using wheelchairs or who are travelling with baby buggies."
+        },
+        {
+          "content": "'The new buses are much, much better,' says Paulas George, a young IT worker. He takes the bus every day and it has cut his journey time by two-thirds. He says it is not perfect, though, complaining that drivers often refuse to turn on the air conditioning to save fuel."
+        },
+        {
+          "content": "That is not the only problem. A shortage of buses after a serious flood at the main depot during the rainy season means the system is carrying 200,000 people a day – half the expected capacity. Smartcards can't be used as the mechanical readers aren't working either, forcing passengers to buy individual paper tickets for every journey. Each is printed with a scannable QR code, but there are no scanners. Staff stand by the gates and tear tickets as people enter. As a result, queues are considerable at peak times."
+        },
+        {
+          "content": "Morogoro Road to the north-west of the city was phase I of the BRT project. Phases II and III will install bus lanes along Nyerere Road to the south-west and Kilwa Road to the south. Construction on both routes is due to start imminently. Phase IV, towards Bagamoyo in the north, is in the preliminary design stage. 'Much of the city will have access to a world-class transport system within the space of a few years,' says Chris Kost, the Africa director of ITDP (the Institute for Transportation and Development Policy). All phases are being planned to high standards and, once complete, a third of city residents will be within a short walk of the BRT network."
+        },
+        {
+          "content": "The ITDP regrets Africa's obsession with metros. 'With a metro, an international firm will often just parachute in its own system,' says Kost. 'Bus rapid transit allows existing stakeholders to get involved. That's what we did in Dar es Salaam and what we're planning in Nairobi, where the bus bodies will be built in the city and local operators will look after tickets, fare collection and IT ... Bus rapid transit has been transformational for Dar es Salaam. For millions of people in African cities, this is their best hope of ever being connected.'"
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "TFNG",
+          "startQuestion": 14,
+          "endQuestion": 18,
+          "instruction": "Questions 14–18: Do the following statements agree with the information given in Reading Passage 2? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 14,
+              "prompt": "The population of Dar es Salaam is rising more rapidly than was previously predicted.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 1 chỉ nêu tốc độ tăng dân số hiện tại và các dự báo tương lai của Liên Hợp Quốc và Daniel Hoornweg, không hề so sánh tốc độ tăng hiện nay với các dự báo trước đây.",
+              "evidenceQuote": "Its population has increased eightfold since 1980 and swells by half a million people every year. United Nations projections anticipate it will become a megacity within seven years as its population passes 10 million, reaching 13.4 million by 2035.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 15,
+              "prompt": "Most of the residents of Dar es Salaam live in high-rise blocks on the edge of the city.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 2 nói ngược lại: 4/5 cư dân sống trong các khu định cư tự phát một tầng (single-storey informal settlements) ở vùng ven, chứ không phải các khối nhà cao tầng (high-rise blocks).",
+              "evidenceQuote": "Today, four out of five of its people live in single-storey informal settlements on the spreading edges of the city, where the journey to and from the centre regularly takes over two hours.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 16,
+              "prompt": "Residents have been consulted about their views on the suburban rail line in Dar es Salaam.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 3 chỉ nhắc đến một tuyến đường sắt ngoại ô duy nhất phục vụ một vài khu vực phía nam và rất nhỏ bé, không đề cập việc cư dân có được hỏi ý kiến về tuyến này hay không.",
+              "evidenceQuote": "A single suburban rail line serves residents in a few areas to the south but is tiny in the context of the wider city.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 17,
+              "prompt": "The majority of the present residential development in Dar es Salaam is unplanned.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 4 khẳng định hầu như toàn bộ sự mở rộng đô thị đang diễn ra một cách tự phát mà không có bất kỳ chiến lược thống nhất nào (informally without any agreed strategy).",
+              "evidenceQuote": "Nearly all the expansion is happening on the periphery, and nearly all takes place informally without any agreed strategy.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 18,
+              "prompt": "Dar es Salaam's authorities have decided to follow the public transport plan adopted by a large number of African cities.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 5 nêu rõ trái với nhiều thành phố châu Phi khác đang xây tàu điện ngầm (metro), Dar es Salaam đã chọn một mô hình khác là xe buýt.",
+              "evidenceQuote": "Unlike many cities on the continent, Dar es Salaam isn't trying to build a metro. It has chosen a less exciting but cheaper and more achievable method: the bus.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "FILL_BLANK",
+          "startQuestion": 19,
+          "endQuestion": 26,
+          "instruction": "Questions 19–26: Complete the notes below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Dar es Salaam's DART Bus Rapid Transit system",
+            "blocks": [
+              "Features",
+              "• the buses use designated {{q19}} to cut down on delays",
+              "• passengers pay fares before {{q20}}",
+              "• passengers in {{q21}} can use every part of the system",
+              "Problems",
+              "• the temperature control is sometimes not activated in order to reduce {{q22}} use",
+              "• insufficient number of vehicles are available due to the effects of a severe {{q23}}",
+              "• passengers are unable to use {{q24}} because some equipment is out of action",
+              "• tickets have to be checked manually at station {{q25}}",
+              "• {{q26}} frequently build up during rush hours"
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 19,
+              "prompt": "the buses use designated ___ to cut down on delays",
+              "acceptedAnswers": ["lanes"],
+              "explanation": "Đoạn 6 cho biết hệ thống xe buýt nhanh DART chạy trên các làn xe buýt tách biệt (bus lanes separated from other traffic) để giảm tình trạng dừng đỗ, chậm trễ.",
+              "evidenceQuote": "The DART bus rapid transit (BRT) system runs on bus lanes separated from other traffic, mostly in the middle of the road to reduce stoppages.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 20,
+              "prompt": "passengers pay fares before ___",
+              "acceptedAnswers": ["boarding"],
+              "explanation": "Đoạn 6 nêu rõ việc mua và soát vé diễn ra tại trạm trước khi lên xe (prior to boarding).",
+              "evidenceQuote": "Ticket purchase and control takes place at stations prior to boarding and the buses are step-free, which means the entire route is accessible to people using wheelchairs or who are travelling with baby buggies.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 21,
+              "prompt": "passengers in ___ can use every part of the system",
+              "acceptedAnswers": ["wheelchairs"],
+              "explanation": "Đoạn 6 giải thích xe buýt không có bậc thang nên toàn bộ tuyến đường đều tiếp cận được đối với người đi xe lăn (people using wheelchairs).",
+              "evidenceQuote": "Ticket purchase and control takes place at stations prior to boarding and the buses are step-free, which means the entire route is accessible to people using wheelchairs or who are travelling with baby buggies.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 22,
+              "prompt": "the temperature control is sometimes not activated in order to reduce ___ use",
+              "acceptedAnswers": ["fuel"],
+              "explanation": "Đoạn 7 dẫn lời Paulas George phàn nàn rằng tài xế thường từ chối bật điều hòa để tiết kiệm nhiên liệu (save fuel).",
+              "evidenceQuote": "He says it is not perfect, though, complaining that drivers often refuse to turn on the air conditioning to save fuel.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 23,
+              "prompt": "insufficient number of vehicles are available due to the effects of a severe ___",
+              "acceptedAnswers": ["flood"],
+              "explanation": "Đoạn 8 nêu tình trạng thiếu xe buýt sau một trận lụt nghiêm trọng (a serious flood) tại bãi đỗ chính trong mùa mưa.",
+              "evidenceQuote": "A shortage of buses after a serious flood at the main depot during the rainy season means the system is carrying 200,000 people a day – half the expected capacity.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 24,
+              "prompt": "passengers are unable to use ___ because some equipment is out of action",
+              "acceptedAnswers": ["smartcards"],
+              "explanation": "Đoạn 8 chỉ ra hành khách không thể dùng thẻ thông minh (Smartcards) vì các máy đọc thẻ cơ học không hoạt động.",
+              "evidenceQuote": "Smartcards can't be used as the mechanical readers aren't working either, forcing passengers to buy individual paper tickets for every journey.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 25,
+              "prompt": "tickets have to be checked manually at station ___",
+              "acceptedAnswers": ["gates"],
+              "explanation": "Đoạn 8 cho biết nhân viên phải đứng ở các cổng (gates) và xé vé thủ công khi hành khách đi vào.",
+              "evidenceQuote": "Staff stand by the gates and tear tickets as people enter.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 26,
+              "prompt": "___ frequently build up during rush hours",
+              "acceptedAnswers": ["queues"],
+              "explanation": "Đoạn 8 nêu hậu quả là hàng người xếp hàng (queues) rất dài vào giờ cao điểm (peak times).",
+              "evidenceQuote": "As a result, queues are considerable at peak times.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 3,
+      "title": "Rethinking the Past",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "It is by now a truism that the story of human evolution is being rethought. Discoveries have come thick and fast over the last decade or so, and these have forced us to rethink many crucial points, such as how old our species is – about 300,000 years old as opposed to 200,000 – and what extinct hominins, such as our cousins the Neanderthals, were really like. But because there are so many species and eras involved, it's hard to discern the common threads linking them."
+        },
+        {
+          "content": "However, I do think it's possible to draw out some overall messages from the blizzard of archaeological finds in recent years. Two things stand out to me. One is the growing evidence that many supposedly 'advanced' behaviours, such as architecture and art, can be traced much further back in time than we thought, often to hominin species that existed before modern humans. And the other is that we have badly misunderstood gender roles in prehistoric societies, imposing patriarchal values onto cultures that had very different ideas about how women should behave."
+        },
+        {
+          "content": "Let's start with architecture. At Kalambo Falls in Zambia, researchers found buried logs that had been shaped with stone tools so that they interlocked. They seem to have once been part of a larger structure, perhaps a building. This would be unsurprising if they weren't 476,000 years old. That's almost 200,000 years before our species, Homo sapiens, evolved. Extinct hominins also managed to settle in extreme places. For instance, we now know that extinct hominins such as the Denisovans lived on the frozen heights of high-altitude regions 200,000 years ago – upending the old notion that such environments were only settled by modern humans around 3,600 years ago."
+        },
+        {
+          "content": "Art also seems to have been invented by older hominins. We have had evidence for a long time now that Neanderthals painted on cave walls. Even earlier species, such as Homo erectus, may also have made art, for example by engraving patterns on shells. By far the most contentious claim in this area is that Homo naledi made art. H. naledi lived around 250,000 years ago, making it a contemporary of our species. However, it had quite a small brain, typical of older hominins – and was therefore, according to palaeoanthropological dogma, incapable of complex behaviours. Nevertheless, in the Rising Star cave system in South Africa where the H. naledi remains were found, researchers have found what seem to be etchings – resembling rudimentary artwork – on the cave walls, though these have yet to be firmly dated."
+        },
+        {
+          "content": "To say these claims about H. naledi are controversial is to understate the situation. Many experts say the evidence presented so far is completely inadequate to support them. The dispute has only been heightened by the way the results were released, in a non-traditional journal that publishes peer reviews publicly alongside the paper. My views on the H. naledi controversy are complicated. I do think more evidence is needed: in particular with regard to the dating of the etchings. At the same time, I think the species' small brains are a distraction. Palaeoanthropologists got fixated on brain size because it was what they could see: if what you have is skeletons, then all you know about brains are their shapes and sizes. But other properties, such as the brain's internal wiring, are surely equally important and may explain how a species like H. naledi might have been capable of complex behaviours, despite their small brains."
+        },
+        {
+          "content": "In a sense, we shouldn't be surprised that so many of these behaviours had their origins in older, extinct hominins. Evolution usually works by incremental steps and so does technology. The first birds weren't great at flying, and the first mobile phones weren't great at, well, anything really. The idea that there was a sudden explosion of intelligence and creativity at some point in our evolution isn't inherently ridiculous: sometimes a system hits a tipping point and undergoes runaway change. But there was never that much evidence that human evolution worked this way. Instead, it seems the Neanderthals and many others all walked so we could run."
+        },
+        {
+          "content": "One way or another, the H. naledi story is going to be an example of letting our preconceptions get in the way of the evidence. The same is true for our ideas about gender in prehistory. Archaeology was invented by individuals with now unfashionably patriarchal views about gender, and those notions fed into their research. Today's researchers are trying to unpick this stuff, and there have been some significant steps in recent years."
+        },
+        {
+          "content": "Perhaps the most dramatic was the demolition of 'Man the Hunter'. This was the idea, promoted for decades, that in most prehistoric societies the men went out to hunt and the women looked after the home. However, a meta-analysis published in June 2023 compiled data on several dozen foraging societies and found women hunted in 80 per cent of them. In line with this, it emerged that an ancient spear-throwing tool called an atlatl enables women to launch projectiles at the same speed as men. We have also seen growing evidence of women occupying positions of authority in ancient societies. The Viking queen Thyra may have helped unify Denmark in the 900s. Going further back, an Iberian leader from around 4000 years ago turned out to be female, not male as many had assumed, when proteins in her teeth were analysed."
+        },
+        {
+          "content": "It seems that the more we find out about past societies, the more our preconceptions about the ways society 'has to be' turn out to be wrong. Inequality, authoritarianism and patriarchy aren't inevitable. They're choices, and prehistory shows us that we can choose differently."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "startQuestion": 27,
+          "endQuestion": 30,
+          "instruction": "Questions 27–30: Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "questionNumber": 27,
+              "prompt": "What is the writer doing in the second paragraph?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "pinpointing some key changes in our understanding of prehistory"
+                },
+                {
+                  "key": "B",
+                  "text": "outlining some aspects of prehistory which are still poorly understood"
+                },
+                {
+                  "key": "C",
+                  "text": "summarising some attitudes towards recent archaeological revelations"
+                },
+                {
+                  "key": "D",
+                  "text": "giving an overview of some current disagreements among archaeologists"
+                }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Ở đoạn 2, tác giả rút ra hai thông điệp lớn làm thay đổi cách hiểu về thời tiền sử: (1) hành vi tiên tiến như kiến trúc và nghệ thuật có từ sớm hơn ta tưởng, và (2) chúng ta từng hiểu sai về vai trò giới trong xã hội tiền sử.",
+              "evidenceQuote": "Two things stand out to me. One is the growing evidence that many supposedly 'advanced' behaviours, such as architecture and art, can be traced much further back in time than we thought, often to hominin species that existed before modern humans. And the other is that we have badly misunderstood gender roles in prehistoric societies, imposing patriarchal values onto cultures that had very different ideas about how women should behave.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 28,
+              "prompt": "In the sixth paragraph, the writer mentions mobile phones to make the point that",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "most developments happen in a gradual way."
+                },
+                {
+                  "key": "B",
+                  "text": "innovation can come from a variety of sources."
+                },
+                {
+                  "key": "C",
+                  "text": "not all technological advancements are positive."
+                },
+                {
+                  "key": "D",
+                  "text": "the path of evolution can often be unpredictable."
+                }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn 6 dùng ví dụ những chiếc điện thoại di động đầu tiên để minh họa rằng cả tiến hóa lẫn công nghệ đều diễn ra theo từng bước tăng dần (incremental steps), tức theo cách từ từ (gradual way).",
+              "evidenceQuote": "Evolution usually works by incremental steps and so does technology. The first birds weren't great at flying, and the first mobile phones weren't great at, well, anything really.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 29,
+              "prompt": "In the seventh paragraph, the phrase 'unpick this stuff' refers to the task of",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "assessing the impact of certain recent research findings."
+                },
+                {
+                  "key": "B",
+                  "text": "questioning the authenticity of evidence used in earlier research."
+                },
+                {
+                  "key": "C",
+                  "text": "conducting research into how prehistoric societies were organised."
+                },
+                {
+                  "key": "D",
+                  "text": "reevaluating research influenced by outdated beliefs about society."
+                }
+              ],
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn 7 nêu khảo cổ học do những người mang quan điểm gia trưởng lỗi thời (unfashionably patriarchal views) sáng lập và định kiến đó đã ngấm vào nghiên cứu của họ; vì vậy 'unpick this stuff' chỉ việc tháo gỡ, đánh giá lại các nghiên cứu bị ảnh hưởng bởi niềm tin lỗi thời đó.",
+              "evidenceQuote": "Archaeology was invented by individuals with now unfashionably patriarchal views about gender, and those notions fed into their research. Today's researchers are trying to unpick this stuff, and there have been some significant steps in recent years.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 30,
+              "prompt": "What does the writer suggest in the final paragraph?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Studying past societies could help us create a fairer society today."
+                },
+                {
+                  "key": "B",
+                  "text": "We should not judge past societies by the standards of modern society."
+                },
+                {
+                  "key": "C",
+                  "text": "We still have much to learn about how societies have evolved over history."
+                },
+                {
+                  "key": "D",
+                  "text": "There is more than one way to interpret evidence about societies in prehistoric times."
+                }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn cuối cho rằng bất bình đẳng, chuyên chế và chế độ gia trưởng không phải điều tất yếu mà là lựa chọn, và thời tiền sử cho thấy chúng ta có thể chọn cách khác tốt đẹp, công bằng hơn.",
+              "evidenceQuote": "Inequality, authoritarianism and patriarchy aren't inevitable. They're choices, and prehistory shows us that we can choose differently.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "MATCHING_SENTENCE_ENDINGS",
+          "startQuestion": 31,
+          "endQuestion": 34,
+          "instruction": "Questions 31–34: Complete each sentence with the correct ending, A–F, below.",
+          "sharedOptions": [
+            {
+              "key": "A",
+              "text": "Homo sapiens emerged at an earlier point in time than experts previously believed."
+            },
+            {
+              "key": "B",
+              "text": "previous assumptions about who had power in the prehistoric world were inaccurate."
+            },
+            {
+              "key": "C",
+              "text": "gender roles in extinct hominin species were different from those in Homo sapiens societies."
+            },
+            {
+              "key": "D",
+              "text": "experts may have been mistaken about who looked for food in early human communities."
+            },
+            {
+              "key": "E",
+              "text": "Homo sapiens was probably not the only species capable of sophisticated workmanship."
+            },
+            {
+              "key": "F",
+              "text": "other species managed to survive in harsh environments before the arrival of Homo sapiens."
+            }
+          ],
+          "questions": [
+            {
+              "questionNumber": 31,
+              "prompt": "The findings at Kalambo Falls revealed that",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn 3 mô tả các khúc gỗ 476.000 năm tuổi ở Kalambo Falls được đẽo gọt bằng công cụ đá để khớp nối thành công trình từ gần 200.000 năm trước khi Homo sapiens xuất hiện, cho thấy không chỉ Homo sapiens mới có kỹ năng chế tác tinh xảo (E).",
+              "evidenceQuote": "At Kalambo Falls in Zambia, researchers found buried logs that had been shaped with stone tools so that they interlocked. They seem to have once been part of a larger structure, perhaps a building. This would be unsurprising if they weren't 476,000 years old. That's almost 200,000 years before our species, Homo sapiens, evolved.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 32,
+              "prompt": "Evidence from high-altitude regions suggests that",
+              "acceptedAnswers": ["F"],
+              "explanation": "Đoạn 3 nêu bằng chứng các loài người cổ tuyệt chủng như Denisovans đã sống trên những đỉnh cao băng giá cách đây 200.000 năm, trước rất lâu khi người hiện đại đến định cư (F).",
+              "evidenceQuote": "For instance, we now know that extinct hominins such as the Denisovans lived on the frozen heights of high-altitude regions 200,000 years ago – upending the old notion that such environments were only settled by modern humans around 3,600 years ago.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 33,
+              "prompt": "An academic publication from June 2023 shows that",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn 8 trích dẫn phân tích tổng hợp công bố tháng 6/2023 cho thấy phụ nữ đi săn ở 80% các xã hội săn bắt hái lượm, bác bỏ quan niệm cũ chỉ đàn ông đi săn (D).",
+              "evidenceQuote": "However, a meta-analysis published in June 2023 compiled data on several dozen foraging societies and found women hunted in 80 per cent of them.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 34,
+              "prompt": "Analysis of a 4000-year-old Iberian leader indicates that",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn 8 nêu phân tích protein trong răng cho thấy một thủ lĩnh bán đảo Iberia cách đây 4.000 năm thực chất là phụ nữ chứ không phải đàn ông như nhiều người từng giả định, cho thấy giả định trước đây về người nắm quyền lực là sai (B).",
+              "evidenceQuote": "Going further back, an Iberian leader from around 4000 years ago turned out to be female, not male as many had assumed, when proteins in her teeth were analysed.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "YNNG",
+          "startQuestion": 35,
+          "endQuestion": 40,
+          "instruction": "Questions 35–40: Do the following statements agree with the views of the writer in Reading Passage 3? Choose YES, NO, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 35,
+              "prompt": "It seems likely that the Neanderthals' cave paintings were the first examples of artwork ever created.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn 4 trái ngược với nhận định này: bên cạnh tranh hang động của người Neanderthal, tác giả nói những loài thậm chí xuất hiện sớm hơn như Homo erectus cũng có thể đã tạo ra nghệ thuật bằng cách khắc hoa văn lên vỏ sò.",
+              "evidenceQuote": "We have had evidence for a long time now that Neanderthals painted on cave walls. Even earlier species, such as Homo erectus, may also have made art, for example by engraving patterns on shells.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 36,
+              "prompt": "It is very rare to find prehistoric artwork carved onto shells.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 4 chỉ đưa ra ví dụ về việc Homo erectus khắc hoa văn lên vỏ sò, hoàn toàn không nêu quan điểm của tác giả về mức độ hiếm gặp của loại hiện vật này.",
+              "evidenceQuote": "Even earlier species, such as Homo erectus, may also have made art, for example by engraving patterns on shells.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 37,
+              "prompt": "The methods which the researchers used to examine the Rising Star cave system were rather unconventional.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 5 chỉ nói cách công bố kết quả trên một tạp chí phi truyền thống (non-traditional journal) là khác thường, không hề bình luận về phương pháp khảo sát hệ thống hang Rising Star.",
+              "evidenceQuote": "The dispute has only been heightened by the way the results were released, in a non-traditional journal that publishes peer reviews publicly alongside the paper.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 38,
+              "prompt": "It is unclear how old the etchings in the Rising Star cave system are.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn 4 và 5 đều khẳng định các nét khắc trên vách hang chưa được xác định niên đại chắc chắn (yet to be firmly dated) và tác giả cho rằng cần thêm bằng chứng về niên đại của chúng.",
+              "evidenceQuote": "Nevertheless, in the Rising Star cave system in South Africa where the H. naledi remains were found, researchers have found what seem to be etchings – resembling rudimentary artwork – on the cave walls, though these have yet to be firmly dated.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 39,
+              "prompt": "The means used to publicise the findings from the Rising Star cave system added to the controversy that surrounds them.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn 5 nói rõ cuộc tranh cãi càng bị đẩy lên cao (heightened) bởi cách công bố kết quả trên một tạp chí phi truyền thống.",
+              "evidenceQuote": "The dispute has only been heightened by the way the results were released, in a non-traditional journal that publishes peer reviews publicly alongside the paper.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 40,
+              "prompt": "The size of H. naledi brains is a key factor in the question of whether these hominins were able to produce art.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn 5 bác bỏ điều này: tác giả cho rằng kích thước bộ não nhỏ của H. naledi chỉ là yếu tố gây nhiễu (a distraction), còn cấu trúc kết nối bên trong não mới quan trọng không kém.",
+              "evidenceQuote": "At the same time, I think the species' small brains are a distraction. Palaeoanthropologists got fixated on brain size because it was what they could see: if what you have is skeletons, then all you know about brains are their shapes and sizes. But other properties, such as the brain's internal wiring, are surely equally important and may explain how a species like H. naledi might have been capable of complex behaviours, despite their small brains.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

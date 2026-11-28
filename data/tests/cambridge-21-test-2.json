@@ -1,0 +1,626 @@
+{
+  "slug": "cambridge-21-test-2",
+  "title": "Cambridge IELTS 21 - Test 2: Do animals dream?, Mapungubwe & Artificial Intelligence",
+  "source": "Cambridge IELTS 21 Academic",
+  "topic": "Animal Science, History & Artificial Intelligence",
+  "mode": "FULL_TEST",
+  "durationSeconds": 3600,
+  "description": "Đề thi IELTS Academic Reading đầy đủ từ Cambridge IELTS 21 - Test 2 (3 Passages, 40 câu hỏi, 60 phút) gồm các chủ đề giấc mơ ở động vật, vương quốc cổ Mapungubwe và trí tuệ nhân tạo.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "Do animals dream?",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "Studies using electrodes attached to the heads of sleepers have shown that when we sleep, we do so in two ways that alternate throughout the night. The first is rapid eye movement (REM) or active sleep. During this stage our eyes move, even though our eyelids are closed. Our muscles also twitch slightly, though they are largely paralysed so we don't hurt ourselves. In contrast, we also engage in non-REM sleep, during which we barely move at all. Most dream states, and certainly those with the most vivid dreams, happen during REM sleep."
+        },
+        {
+          "content": "There's some evidence that other mammals may also dream. For example, researchers compared the brain patterns of rats running through a maze when awake with their brain patterns during REM sleep. They found the patterns were very similar and concluded that the sleeping rats were dreaming about going through the maze."
+        },
+        {
+          "content": "But finding evidence of dreaming in non-mammals has proved more difficult. Their brains are very different from those of humans, and it can often be difficult to record their activity while they are sleeping. Recently, however, researchers succeeded in recording brain activity in sleeping pigeons. As in mammals, the recordings revealed both REM and non-REM sleep. Intriguingly, REM sleep activity was high in brain regions involved in processing visual information, especially images related to physical activities such as flying, which suggests that this may possibly be what the pigeons were dreaming about."
+        },
+        {
+          "content": "That said, dreaming and REM sleep are unlikely to be universal in the animal kingdom. For example, sponges don't have brains, so they lack the machinery for dreaming. There are also some animals with unusual sleep patterns. These include whales and dolphins, which do not shut down their entire brain when they sleep, but only half of it, keeping the rest awake. They also show no sign of REM sleep, suggesting that they may only experience non-REM dreams, which are less vivid. This is surprising because we tend to think of whales and dolphins as having complex inner lives. It's thought that they don't experience REM sleep because during REM sleep animals are more vulnerable to extremes of temperature."
+        },
+        {
+          "content": "Nevertheless, in many cases REM sleep does seem to have benefits. Growing evidence from birds and mammals suggests that REM sleep and dreaming are important for forming memories and learning. It is believed that when events are replayed in dreams, this helps to integrate memories into longer-term storage. As soon as animals evolved moderately complex lifestyles, they would have needed to dream in order to manage these lifestyles."
+        },
+        {
+          "content": "However, we still don't understand how this outward behaviour relates to internal experience. It seems impossible to know what it is like to be a rat or a pigeon, let alone imagine their dreamscapes. We are quick to interpret the twitching limbs and quiet barks of sleeping dogs, but the truth is that we don't know if there is an internal experience of chasing rabbits that comes along with that."
+        },
+        {
+          "content": "Another non-human dreamer offers insight here. In 2019, while making a documentary, David Scheel of Alaska Pacific University in the USA housed an octopus named Heidi in a tank in his living room. At one point, in the middle of the night, Heidi seemed to dream: her limbs and head moved, and her skin rapidly changed colour, as though she was pursuing a crab."
+        },
+        {
+          "content": "Similarly, a report recently emerged of a sleeping octopus apparently having a nightmare. Costello, as the octopus was called, thrashed around, extended his mantle as if trying to make himself look bigger, and squirted ink as though he were being attacked by a predator. The nightmare study is intriguing, says Scheel, but is only based on one animal. He argues that as well as outward behaviour, brain imaging is needed to show that the octopuses are replaying sequences of activities from their waking lives in dreams."
+        },
+        {
+          "content": "The trouble is that we will never be able to experience any animal's dreams. That goes for other humans' dreams too. But we can try to imagine what these dreamscapes are like by meeting animals on their own terms. For example, vision is the dominant sense for many humans, and so our dreams are heavily visual too. Dogs primarily navigate the world using smell while spiders rely much more on vibrations."
+        },
+        {
+          "content": "It is likely that dreaming has served multiple purposes since the first complex animals evolved. And if this is the case, it is possible that better understanding of these purposes might shed light on the true purpose of our own dreams."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "TABLE_COMPLETION",
+          "startQuestion": 1,
+          "endQuestion": 5,
+          "instruction": "Questions 1–5: Complete the table below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "table",
+            "title": "Research into sleep and dreaming",
+            "headers": ["Subject", "Research findings", "Comment"],
+            "rows": [
+              [
+                "Humans",
+                "• humans experience REM sleep and non-REM sleep\n• in REM sleep, the eyes and muscles move",
+                ""
+              ],
+              [
+                "{{q1}}",
+                "• similar brain patterns were observed when active and sleeping",
+                "indicative of dreaming"
+              ],
+              [
+                "Pigeons",
+                "• when sleeping, pigeons displayed activity in parts of the brain that deal with {{q2}} input",
+                "may have been dreaming of flying"
+              ],
+              [
+                "Whales and dolphins",
+                "• still have {{q3}} their brain awake when they sleep\n• don't experience REM sleep, as this could affect their sensitivity to {{q4}}",
+                "their dreams are probably not very {{q5}}"
+              ]
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "Table row 2, column 1: animal showing similar brain patterns when active and sleeping",
+              "acceptedAnswers": ["rats"],
+              "explanation": "Đoạn 2 nêu các nhà nghiên cứu so sánh mô hình não của chuột (rats) khi chạy trong mê cung lúc thức với lúc ngủ REM và thấy chúng rất giống nhau, từ đó kết luận chúng đang mơ.",
+              "evidenceQuote": "For example, researchers compared the brain patterns of rats running through a maze when awake with their brain patterns during REM sleep. They found the patterns were very similar and concluded that the sleeping rats were dreaming about going through the maze.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "Table row 3, column 2: type of input processed by active brain regions in sleeping pigeons",
+              "acceptedAnswers": ["visual"],
+              "explanation": "Đoạn 3 cho biết hoạt động giấc ngủ REM ở chim bồ câu rất cao tại các vùng não xử lý thông tin thị giác (visual information).",
+              "evidenceQuote": "Intriguingly, REM sleep activity was high in brain regions involved in processing visual information, especially images related to physical activities such as flying, which suggests that this may possibly be what the pigeons were dreaming about.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "Table row 4, column 2: portion of the brain kept awake by whales and dolphins when sleeping",
+              "acceptedAnswers": ["half"],
+              "explanation": "Đoạn 4 nêu cá voi và cá heo không tắt toàn bộ não khi ngủ mà chỉ tắt một nửa, giữ nửa còn lại (half) thức.",
+              "evidenceQuote": "These include whales and dolphins, which do not shut down their entire brain when they sleep, but only half of it, keeping the rest awake.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "Table row 4, column 2: factor to which REM sleep makes animals more vulnerable",
+              "acceptedAnswers": ["temperature"],
+              "explanation": "Đoạn 4 giải thích cá voi và cá heo không có giấc ngủ REM vì trong giai đoạn này động vật dễ bị tổn thương hơn trước các thái cực của nhiệt độ (temperature).",
+              "evidenceQuote": "It's thought that they don't experience REM sleep because during REM sleep animals are more vulnerable to extremes of temperature.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "Table row 4, column 3: characteristic that whales' and dolphins' dreams probably lack",
+              "acceptedAnswers": ["vivid"],
+              "explanation": "Đoạn 4 cho biết cá voi và cá heo không có dấu hiệu ngủ REM, nên chúng có thể chỉ trải qua những giấc mơ non-REM vốn kém sống động hơn (less vivid).",
+              "evidenceQuote": "They also show no sign of REM sleep, suggesting that they may only experience non-REM dreams, which are less vivid.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "TFNG",
+          "startQuestion": 6,
+          "endQuestion": 13,
+          "instruction": "Questions 6–13: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 6,
+              "prompt": "Dreaming about past experiences helps us to create lasting memories of them.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 5 khẳng định việc các sự kiện được tái hiện trong giấc mơ giúp tích hợp ký ức vào bộ nhớ dài hạn (longer-term storage), trùng khớp với phát biểu.",
+              "evidenceQuote": "It is believed that when events are replayed in dreams, this helps to integrate memories into longer-term storage.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 7,
+              "prompt": "It is now possible to tell what type of dream a dog is having.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 6 phủ nhận điều này: con người hay suy đoán từ chân co giật hay tiếng sủa khẽ của chó đang ngủ, nhưng sự thật là chúng ta không biết liệu chúng có thực sự mơ đuổi thỏ hay không.",
+              "evidenceQuote": "We are quick to interpret the twitching limbs and quiet barks of sleeping dogs, but the truth is that we don't know if there is an internal experience of chasing rabbits that comes along with that.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 8,
+              "prompt": "David Scheel's documentary was influential on other research into the sleeping patterns of octopuses.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 7 chỉ nhắc David Scheel nuôi bạch tuộc Heidi khi làm phim tài liệu năm 2019, không hề đề cập bộ phim này có ảnh hưởng đến các nghiên cứu khác về giấc ngủ của bạch tuộc hay không.",
+              "evidenceQuote": "In 2019, while making a documentary, David Scheel of Alaska Pacific University in the USA housed an octopus named Heidi in a tank in his living room.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "While it was asleep, the octopus called Costello reacted as if it was hunting.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 8 mô tả Costello vùng vẫy, phồng thân và phun mực như thể đang bị kẻ săn mồi tấn công (attacked by a predator), chứ không phải đang đi săn.",
+              "evidenceQuote": "Costello, as the octopus was called, thrashed around, extended his mantle as if trying to make himself look bigger, and squirted ink as though he were being attacked by a predator.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 10,
+              "prompt": "Scheel believes more research into octopuses' dreams should be carried out.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 8 nêu Scheel nhận xét nghiên cứu về ác mộng mới chỉ dựa trên một cá thể và lập luận rằng cần thêm chụp ảnh não bộ bên cạnh quan sát hành vi bên ngoài.",
+              "evidenceQuote": "The nightmare study is intriguing, says Scheel, but is only based on one animal. He argues that as well as outward behaviour, brain imaging is needed to show that the octopuses are replaying sequences of activities from their waking lives in dreams.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 11,
+              "prompt": "We may soon be able to share the dreams of other human beings.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 9 khẳng định rõ chúng ta sẽ không bao giờ có thể trải nghiệm giấc mơ của bất kỳ loài vật nào, và điều đó cũng đúng với giấc mơ của những người khác.",
+              "evidenceQuote": "The trouble is that we will never be able to experience any animal's dreams. That goes for other humans' dreams too.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "Hearing may be an important part of the dreams of some animals.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 9 chỉ đề cập thị giác ở người, khứu giác ở chó và rung động ở nhện; bài đọc không hề nhắc tới thính giác (hearing) trong giấc mơ của động vật.",
+              "evidenceQuote": "For example, vision is the dominant sense for many humans, and so our dreams are heavily visual too. Dogs primarily navigate the world using smell while spiders rely much more on vibrations.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "Interest in the reasons why humans dream has increased greatly in recent times.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 10 chỉ nêu việc hiểu rõ hơn mục đích giấc mơ ở động vật có thể làm sáng tỏ mục đích thực sự của giấc mơ con người, không đề cập sự quan tâm gần đây có tăng mạnh hay không.",
+              "evidenceQuote": "And if this is the case, it is possible that better understanding of these purposes might shed light on the true purpose of our own dreams.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 2,
+      "title": "Mapungubwe",
+      "subtitle": "Located in southern Africa just below the Limpopo River, the kingdom of Mapungubwe, flourished between the 11th and 13th century CE",
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Mapungubwe, which was one of the first states in southern Africa, was formed by Bantu-speaking peoples who were farmers. The area controlled by the rulers of Mapungubwe had at its heart a large sandstone plateau, which was easily defended due to its inaccessibility. As with other kingdoms in the region of southern Africa, cattle herding and other types of farming brought plenty of food and a surplus that could be traded for needed goods. Archaeology has revealed extensive layers of bones and manure, which indicate that from the 9th century CE there were large cattle herds, the traditional source of political power in southern African communities. The archaeological record for the 10th century shows a marked increase in the number of domesticated cattle in the area as well as cotton cultivation and weaving, as indicated by abundant finds of spindle whorls."
+        },
+        {
+          "label": "B",
+          "content": "The total population of Mapungubwe at its peak in the mid-13th century was around 5,000 people. The chief or king of Mapungubwe was likely the wealthiest individual in the society, and would have owned more cattle and precious materials than anyone else. The king and his advisers dwelt in a stone enclosure composed of stone walls and housing built on the highest level of the community's territory, a natural sandstone hill which is some 30 metres high and 100 metres in length. Occupation on the hill dates from the 11th century and the entire complex was surrounded by a wooden palisade*, as indicated by postholes made in the rock. The rest of the community lived in mud and thatch housing spread out below the hill, although there is one stone structure here. This settlement, known as Babandyanalo, covers around 5 hectares (12.3 acres) and predates the hilltop structures. (*palisade: typically a row of closely placed, high vertical wooden or iron posts used as a means of defence)"
+        },
+        {
+          "label": "C",
+          "content": "The kings of Mapungubwe were buried at the top of the hill site in a demarcated area away from the dwellings, while other members of the community were buried at the surrounding valley level. A wooden staircase connected the two levels, the sockets for the steps being clearly visible in the sandstone cliff face. There were some grander residences dotted around the outskirts of Babandyanalo, and these probably belonged to male relatives of the king. There are many other smaller but still impressive sites across the Mapungubwe plateau, which are located anywhere from 15 to 100 kilometres from the major hill site. Containing stone residences and walls, they likely belonged to local chiefs who acted as servants to the king."
+        },
+        {
+          "label": "D",
+          "content": "The Mapungubwe plateau has a very high number of carnivore animal remains and ivory splinters, suggesting that the skins of these large animals and ivory elephant tusks were accumulated, probably for trade with coastal areas reached by the Limpopo River. The presence of glass beads, almost certainly from India, indicate there was trade of some sort with other states on the coast who, in turn, traded with merchants travelling from India by sea. Mapungubwe also benefitted from locally-sourced copper and the gold trade as it passed from the kingdom of Great Zimbabwe (12-15th century), situated to the north of Mapungubwe, to the coastal city of Kosala. It is likely that trade links led to a strengthening of political authority in order to control and even monopolise these lucrative interregional connections."
+        },
+        {
+          "label": "E",
+          "content": "Archaeological discoveries reveal that pottery was produced on a scale large enough to suggest the presence of professional potters, and is another indicator of the prosperity of Mapungubwe society. Archaeological finds include spherical vessels with short necks, beakers, and bowls, many of which have decorative stamps. There are also ceramic discs, and whistles. In addition, cattle, sheep, and goat figurines, and small figures of highly stylised humans with elongated bodies and short limbs have been found. The figures may have been used in ceremonies as offerings to ancestors, but their precise function is not known. Other discoveries include small jewellery items made from locally sourced copper."
+        },
+        {
+          "label": "F",
+          "content": "Beautifully decorated artefacts made of gold have also been found at Mapungubwe. A type of decoration, found nowhere else except Great Zimbabwe, involved the crafting of gold into small rectangular sheets and carving geometrical patterns into it. These sheets were then used to cover wooden objects (which have not survived) using small tacks, also made of gold. One such object that has been discovered may have been a sceptre, while additional evidence of local gold-working is a rhinoceros figurine made from small hammered sheets, and thousands of small gold beads. These objects were all found at the royal burial site and date to c. 1150. They are the first known indicators that gold had an intrinsic value of its own (as opposed to that of a currency) in southern Africa."
+        },
+        {
+          "label": "G",
+          "content": "The kingdom of Mapungubwe was already in decline by the late 13th century, probably because overpopulation placed too much stress on local resources, a situation that may have been brought to a crisis point by a series of droughts. Trade routes may also have shifted northwards. Certainly, the areas that now prospered were to the north, such as Great Zimbabwe."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MATCHING_INFORMATION",
+          "startQuestion": 14,
+          "endQuestion": 19,
+          "instruction": "Questions 14–19: Reading Passage 2 has seven paragraphs, A–G. Which paragraph contains the following information? Write the correct letter, A–G.",
+          "sharedOptions": [
+            { "key": "A", "text": "Paragraph A" },
+            { "key": "B", "text": "Paragraph B" },
+            { "key": "C", "text": "Paragraph C" },
+            { "key": "D", "text": "Paragraph D" },
+            { "key": "E", "text": "Paragraph E" },
+            { "key": "F", "text": "Paragraph F" },
+            { "key": "G", "text": "Paragraph G" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 14,
+              "prompt": "a mention of the uncertainty regarding the purpose of certain objects",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn E nêu các tượng nhỏ có thể được dùng trong nghi lễ cúng tổ tiên nhưng chức năng chính xác của chúng vẫn chưa được biết rõ.",
+              "evidenceQuote": "The figures may have been used in ceremonies as offerings to ancestors, but their precise function is not known.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 15,
+              "prompt": "the likelihood that a climatic factor increased the problems Mapungubwe faced",
+              "acceptedAnswers": ["G"],
+              "explanation": "Đoạn G cho biết tình trạng quá tải dân số gây áp lực lên tài nguyên có thể đã bị đẩy đến mức khủng hoảng bởi một loạt trận hạn hán (droughts — yếu tố khí hậu).",
+              "evidenceQuote": "The kingdom of Mapungubwe was already in decline by the late 13th century, probably because overpopulation placed too much stress on local resources, a situation that may have been brought to a crisis point by a series of droughts.",
+              "evidenceParagraphLabel": "G"
+            },
+            {
+              "questionNumber": 16,
+              "prompt": "a mention of the location where members of the king's family are thought to have lived",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn C nhắc đến những dinh thự lớn hơn nằm rải rác quanh vùng ngoại ô Babandyanalo, có khả năng thuộc về các nam thân nhân của nhà vua.",
+              "evidenceQuote": "There were some grander residences dotted around the outskirts of Babandyanalo, and these probably belonged to male relatives of the king.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 17,
+              "prompt": "a reference to people who brought goods by ship",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn D đề cập các quốc gia ven biển buôn bán với các thương nhân đến từ Ấn Độ bằng đường biển (merchants travelling from India by sea).",
+              "evidenceQuote": "The presence of glass beads, almost certainly from India, indicate there was trade of some sort with other states on the coast who, in turn, traded with merchants travelling from India by sea.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 18,
+              "prompt": "an estimate of the size to which the Mapungubwe community grew",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn B ước tính tổng dân số của Mapungubwe vào thời kỳ đỉnh cao giữa thế kỷ 13 là khoảng 5.000 người.",
+              "evidenceQuote": "The total population of Mapungubwe at its peak in the mid-13th century was around 5,000 people.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 19,
+              "prompt": "a mention of agricultural produce being exchanged for other items",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn A cho biết chăn nuôi gia súc và các loại hình nông nghiệp khác mang lại lượng lương thực dồi dào và phần dư thừa có thể trao đổi lấy những hàng hóa cần thiết.",
+              "evidenceQuote": "As with other kingdoms in the region of southern Africa, cattle herding and other types of farming brought plenty of food and a surplus that could be traded for needed goods.",
+              "evidenceParagraphLabel": "A"
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_MULTI",
+          "startQuestion": 20,
+          "endQuestion": 21,
+          "multiSelectCount": 2,
+          "instruction": "Questions 20 and 21: Choose TWO letters, A–E. The archaeological record reveals information about gold and the kingdom of Mapungubwe. Which TWO pieces of information are mentioned by the writer?",
+          "sharedOptions": [
+            { "key": "A", "text": "Not everyone in Mapungubwe used gold as a form of payment." },
+            { "key": "B", "text": "Items of gold were placed close to where Mapungubwe kings were buried." },
+            { "key": "C", "text": "The most valuable item discovered in Mapungubwe was a sceptre made of gold." },
+            { "key": "D", "text": "The way gold was decorated in Mapungubwe was also practised in another kingdom." },
+            { "key": "E", "text": "Working with gold was a respected occupation in the Mapungubwe community." }
+          ],
+          "questions": [
+            {
+              "questionNumber": 20,
+              "prompt": "First piece of information mentioned about gold and Mapungubwe",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn F xác nhận tất cả các hiện vật bằng vàng (quyền trượng, tượng tê giác, hàng nghìn hạt vàng nhỏ) đều được tìm thấy tại khu chôn cất hoàng gia (royal burial site), tương ứng phương án B.",
+              "evidenceQuote": "These objects were all found at the royal burial site and date to c. 1150.",
+              "evidenceParagraphLabel": "F"
+            },
+            {
+              "questionNumber": 21,
+              "prompt": "Second piece of information mentioned about gold and Mapungubwe",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn F nêu kiểu trang trí dát vàng thành lá chữ nhật nhỏ rồi khắc họa tiết hình học không thấy ở đâu khác ngoại trừ Great Zimbabwe — tức cũng được thực hành ở một vương quốc khác (phương án D).",
+              "evidenceQuote": "A type of decoration, found nowhere else except Great Zimbabwe, involved the crafting of gold into small rectangular sheets and carving geometrical patterns into it.",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_COMPLETION",
+          "startQuestion": 22,
+          "endQuestion": 26,
+          "instruction": "Questions 22–26: Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Archaeological discoveries",
+            "blocks": [
+              "The Mapungubwe community's {{q22}} is indicated by the amount of professionally made pottery discovered at the site. Many of these objects, such as beakers and bowls, are highly decorated and have been marked with stamps. Other finds include round ceramic objects, {{q23}} and figures of various animals, as well as models of people with stretched {{q24}}. It is possible that these had a role in ceremonies to honour {{q25}}. In addition, pieces of {{q26}} made from a local metal have been found at the site."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 22,
+              "prompt": "Summary blank 22: quality of Mapungubwe society indicated by large-scale pottery production",
+              "acceptedAnswers": ["prosperity"],
+              "explanation": "Đoạn E nêu quy mô sản xuất đồ gốm cho thấy sự hiện diện của thợ gốm chuyên nghiệp và là một chỉ dấu cho sự thịnh vượng (prosperity) của xã hội Mapungubwe.",
+              "evidenceQuote": "Archaeological discoveries reveal that pottery was produced on a scale large enough to suggest the presence of professional potters, and is another indicator of the prosperity of Mapungubwe society.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 23,
+              "prompt": "Summary blank 23: other objects found alongside ceramic discs",
+              "acceptedAnswers": ["whistles"],
+              "explanation": "Đoạn E liệt kê bên cạnh đĩa gốm (ceramic discs — 'round ceramic objects') còn tìm thấy các chiếc còi (whistles).",
+              "evidenceQuote": "There are also ceramic discs, and whistles.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 24,
+              "prompt": "Summary blank 24: body part that is elongated in small human models",
+              "acceptedAnswers": ["bodies"],
+              "explanation": "Đoạn E mô tả các tượng người cách điệu có thân kéo dài (elongated bodies — 'stretched bodies') và tay chân ngắn.",
+              "evidenceQuote": "In addition, cattle, sheep, and goat figurines, and small figures of highly stylised humans with elongated bodies and short limbs have been found.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 25,
+              "prompt": "Summary blank 25: who the ceremonies may have honoured",
+              "acceptedAnswers": ["ancestors"],
+              "explanation": "Đoạn E nêu các bức tượng có thể đã được dùng trong các nghi lễ như vật cúng tế cho tổ tiên (ancestors).",
+              "evidenceQuote": "The figures may have been used in ceremonies as offerings to ancestors, but their precise function is not known.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 26,
+              "prompt": "Summary blank 26: small items made from locally sourced copper",
+              "acceptedAnswers": ["jewellery", "jewelry"],
+              "explanation": "Đoạn E đề cập những phát hiện khác bao gồm các món trang sức nhỏ (jewellery / jewelry) làm từ đồng khai thác tại địa phương.",
+              "evidenceQuote": "Other discoveries include small jewellery items made from locally sourced copper.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 3,
+      "title": "Artificial Intelligence",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "In many countries in the West, hysteria about the future of artificial intelligence (AI) is everywhere. There seems to be no shortage of sensationalist news about how AI could cure diseases, accelerate human innovation and improve human creativity. Just looking at the media headlines, you might think that we are already living in a future where AI has infiltrated every aspect of society."
+        },
+        {
+          "content": "While it is undeniable that AI has opened up a wealth of promising opportunities, it has also led to the emergence of a mindset that can be best described as 'AI solutionism'. This is the philosophy that, given enough data, machine learning algorithms can solve all of humanity's problems. But, in fact, instead of supporting AI progress, this mindset actually jeopardises the value of machine intelligence by disregarding important AI safety principles and setting unrealistic expectations about what AI can really do for humanity."
+        },
+        {
+          "content": "In only a few years, AI solutionism has made its way from the technology evangelists' mouths in Silicon Valley in California to the minds of government officials and policymakers around the world. The pendulum has swung from the dystopian notion that AI will destroy humanity to the utopian belief that our algorithmic saviour is here."
+        },
+        {
+          "content": "We are now seeing governments pledge support to national AI initiatives and compete in a technological race to dominate the burgeoning machine-learning sector. While many politicians proclaim the transformative effects of the coming 'AI revolution', they fail to realise the complexity around deploying advanced machine learning systems in the real world."
+        },
+        {
+          "content": "One of the most promising varieties of AI technologies are neural networks. This form of machine learning is loosely modelled on the neuronal structure of the human brain, but on a much smaller scale. But what many politicians do not understand is that simply adding a neural network to a problem will not automatically mean that you'll find a solution. Similarly, adding a neural network to a system of government does not mean it will be instantaneously more inclusive or fair."
+        },
+        {
+          "content": "AI systems need a lot of data to function, but the public sector typically does not have the appropriate data infrastructure to support advanced machine learning. Most of the data remains stored in offline archives. The few digitised sources of data that exist tend to be buried in bureaucracy. More often than not, data is spread across different government departments that each require special permissions to be accessed. Above all, the public sector typically lacks the human talent with the right technological capabilities to fully reap the benefits of machine intelligence."
+        },
+        {
+          "content": "For these reasons, the sensationalism over AI has attracted many critics. Stuart Russell, a professor of computer science at the University of California, Berkeley, has long advocated a more sensible and realistic approach that focuses on simple everyday applications of AI instead of the hypothetical takeover by super-intelligent robots. Similarly, Rodney Brooks, professor of robotics at Massachusetts Institute of Technology, writes that 'almost all innovations in robotics and AI take far, far, longer to be really widely deployed than people in the field and outside the field imagine'."
+        },
+        {
+          "content": "One of the many difficulties in deploying machine learning systems is that AI is extremely susceptible to adversarial attacks. This means that a malicious AI can target another AI to make it behave in a certain way, such as forcing it to make wrong predictions. Many researchers have warned against the rolling out of AI without appropriate security standards and defence mechanisms. Still, AI security remains an often overlooked topic when machine learning systems are installed."
+        },
+        {
+          "content": "If we are to reap the benefits and minimise the potential harms of AI, we must start thinking about how machine learning can be meaningfully applied to specific areas of government, business and society. This means we need to have a discussion about AI ethics and the distrust that many people have towards machine learning."
+        },
+        {
+          "content": "Most importantly, we need to be aware of the limitations of AI and where people still need to take the lead. Instead of painting an unrealistic picture of the power of AI, it is important to take a step back and separate the actual technological capabilities of AI from fantasy."
+        },
+        {
+          "content": "The medical profession has also recognised the drawbacks to AI. The IBM Watson for Oncology programme was a piece of AI that was meant to help doctors treat cancer. Even though it was developed to deliver the best recommendations, human experts found it hard to trust the machine. As a result, the AI programme was abandoned in most hospitals where it was trialled."
+        },
+        {
+          "content": "Similar difficulties arose in the legal domain when algorithms were used in courts in the US to sentence criminals. An algorithm calculated risk assessment scores and advised judges on the sentencing. The system was found to amplify structural racial discrimination and was later abandoned."
+        },
+        {
+          "content": "There are some crucial lessons here for everyone aiming to boost investments in national AI programmes. These examples demonstrate that there is no AI solution for everything. Using AI simply for the sake of AI may not always be productive or useful, and not every issue is best addressed by applying machine intelligence to it. All solutions come with a cost and not everything that can be automated should be."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "startQuestion": 27,
+          "endQuestion": 29,
+          "instruction": "Questions 27–29: Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "questionNumber": 27,
+              "prompt": "What is the writer doing in the first paragraph?",
+              "options": [
+                { "key": "A", "text": "predicting the future impact of AI" },
+                { "key": "B", "text": "describing a public perception of AI" },
+                { "key": "C", "text": "outlining some possible benefits of AI" },
+                { "key": "D", "text": "highlighting the breadth of the influence of AI" }
+              ],
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn 1 mô tả sự cường điệu tràn lan ở các nước phương Tây và tin tức giật gân khiến công chúng tưởng rằng AI đã thâm nhập mọi mặt đời sống — tức đang mô tả nhận thức của công chúng về AI (phương án B).",
+              "evidenceQuote": "In many countries in the West, hysteria about the future of artificial intelligence (AI) is everywhere. There seems to be no shortage of sensationalist news about how AI could cure diseases, accelerate human innovation and improve human creativity. Just looking at the media headlines, you might think that we are already living in a future where AI has infiltrated every aspect of society.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 28,
+              "prompt": "When discussing AI solutionism in the second paragraph, the writer",
+              "options": [
+                { "key": "A", "text": "points out a risk involved." },
+                { "key": "B", "text": "specifies its probable origins." },
+                { "key": "C", "text": "mentions its chief supporters." },
+                { "key": "D", "text": "weighs up some pros and cons." }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn 2 chỉ rõ rủi ro của tư duy 'AI solutionism': nó thực chất làm tổn hại giá trị của trí tuệ máy móc khi bỏ qua các nguyên tắc an toàn AI và đặt kỳ vọng phi thực tế (phương án A).",
+              "evidenceQuote": "But, in fact, instead of supporting AI progress, this mindset actually jeopardises the value of machine intelligence by disregarding important AI safety principles and setting unrealistic expectations about what AI can really do for humanity.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 29,
+              "prompt": "In the fourth paragraph, the writer suggests that many politicians may",
+              "options": [
+                { "key": "A", "text": "have failed to appreciate the true potential of AI initiatives." },
+                { "key": "B", "text": "have misunderstood the function of the machine-learning sector." },
+                { "key": "C", "text": "be unaware of the challenges of implementing national AI initiatives." },
+                { "key": "D", "text": "be too keen to enter the race to dominate the machine-learning sector." }
+              ],
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn 4 nêu nhiều chính trị gia tuyên bố về 'cuộc cách mạng AI' nhưng không nhận ra sự phức tạp khi triển khai các hệ thống học máy tiên tiến trong thực tế (phương án C).",
+              "evidenceQuote": "While many politicians proclaim the transformative effects of the coming 'AI revolution', they fail to realise the complexity around deploying advanced machine learning systems in the real world.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_WORD_BANK",
+          "startQuestion": 30,
+          "endQuestion": 35,
+          "instruction": "Questions 30–35: Complete the summary using the list of words, A–I, below.",
+          "sharedOptions": [
+            { "key": "A", "text": "reliability" },
+            { "key": "B", "text": "funding" },
+            { "key": "C", "text": "skills" },
+            { "key": "D", "text": "prejudices" },
+            { "key": "E", "text": "computers" },
+            { "key": "F", "text": "equality" },
+            { "key": "G", "text": "framework" },
+            { "key": "H", "text": "confidentiality" },
+            { "key": "I", "text": "approval" }
+          ],
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "AI in government, medicine and the law",
+            "blocks": [
+              "Neural networks are a promising area of AI technology for governments. However, many politicians overestimate their capabilities, believing that the mere addition of a neural network will produce solutions and promote {{q30}}.",
+              "Most public sector organisations have not set up the necessary {{q31}} to manage the huge amount of data required to enable AI to function. Complex bureaucracy is another issue, as each person involved needs {{q32}} to access the relevant data, which is often spread across different departments. But the main problem is that few public sector employees have the {{q33}} to take full advantage of machine intelligence.",
+              "The medical profession experimented with an AI programme, but their experts had little faith in its {{q34}}, and the programme was abandoned. US courts also abandoned the use of algorithms when it was found that these reflected and magnified the existing {{q35}} within the legal profession."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 30,
+              "prompt": "Summary blank 30: quality politicians think adding a neural network will promote",
+              "acceptedAnswers": ["F"],
+              "explanation": "Đoạn 5 chỉ ra nhiều chính trị gia không hiểu rằng chỉ thêm mạng nơ-ron vào hệ thống chính quyền không tự động giúp nó bao trùm hay công bằng hơn ('more inclusive or fair' -> F: equality).",
+              "evidenceQuote": "Similarly, adding a neural network to a system of government does not mean it will be instantaneously more inclusive or fair.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 31,
+              "prompt": "Summary blank 31: what public sector organisations have not set up to manage data",
+              "acceptedAnswers": ["G"],
+              "explanation": "Đoạn 6 nêu khu vực công thường không có hạ tầng dữ liệu phù hợp ('appropriate data infrastructure' -> G: framework) để hỗ trợ học máy tiên tiến.",
+              "evidenceQuote": "AI systems need a lot of data to function, but the public sector typically does not have the appropriate data infrastructure to support advanced machine learning.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 32,
+              "prompt": "Summary blank 32: what each person needs to access data spread across departments",
+              "acceptedAnswers": ["I"],
+              "explanation": "Đoạn 6 cho biết dữ liệu phân tán ở nhiều cơ quan chính phủ và mỗi nơi đều đòi hỏi sự cho phép đặc biệt để truy cập ('special permissions' -> I: approval).",
+              "evidenceQuote": "More often than not, data is spread across different government departments that each require special permissions to be accessed.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 33,
+              "prompt": "Summary blank 33: what few public sector employees possess",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn 6 nhấn mạnh khu vực công thường thiếu nhân lực có năng lực công nghệ phù hợp ('technological capabilities' -> C: skills) để tận dụng tối đa trí tuệ máy móc.",
+              "evidenceQuote": "Above all, the public sector typically lacks the human talent with the right technological capabilities to fully reap the benefits of machine intelligence.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 34,
+              "prompt": "Summary blank 34: what medical experts had little faith in",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn 11 cho biết với chương trình IBM Watson for Oncology, các chuyên gia y tế cảm thấy khó tin tưởng cỗ máy ('found it hard to trust the machine' -> A: reliability).",
+              "evidenceQuote": "Even though it was developed to deliver the best recommendations, human experts found it hard to trust the machine. As a result, the AI programme was abandoned in most hospitals where it was trialled.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 35,
+              "prompt": "Summary blank 35: what algorithms reflected and magnified in US courts",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn 12 nêu hệ thống thuật toán chấm điểm rủi ro tại tòa án Mỹ đã khuếch đại sự phân biệt chủng tộc mang tính hệ thống ('amplify structural racial discrimination' -> D: prejudices).",
+              "evidenceQuote": "The system was found to amplify structural racial discrimination and was later abandoned.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "YNNG",
+          "startQuestion": 36,
+          "endQuestion": 39,
+          "instruction": "Questions 36–39: Do the following statements agree with the claims of the writer in Reading Passage 3? Choose YES, NO, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 36,
+              "prompt": "Stuart Russell's proposals regarding the use of AI are impractical.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn 7 mô tả Stuart Russell ủng hộ một cách tiếp cận hợp lý và thực tế hơn ('a more sensible and realistic approach'), trái ngược trực tiếp với 'impractical'.",
+              "evidenceQuote": "Stuart Russell, a professor of computer science at the University of California, Berkeley, has long advocated a more sensible and realistic approach that focuses on simple everyday applications of AI instead of the hypothetical takeover by super-intelligent robots.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 37,
+              "prompt": "Rodney Brooks' view has attracted unfair criticism from supporters of AI.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 7 chỉ trích dẫn quan điểm của Rodney Brooks rằng đổi mới trong robot và AI mất nhiều thời gian triển khai hơn mọi người nghĩ, hoàn toàn không đề cập việc ông bị người ủng hộ AI chỉ trích bất công.",
+              "evidenceQuote": "Similarly, Rodney Brooks, professor of robotics at Massachusetts Institute of Technology, writes that 'almost all innovations in robotics and AI take far, far, longer to be really widely deployed than people in the field and outside the field imagine'.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 38,
+              "prompt": "Nowadays, the need to protect AI systems is always taken into account when they are set up.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn 8 khẳng định an ninh AI vẫn là chủ đề thường xuyên bị bỏ qua khi lắp đặt các hệ thống học máy ('an often overlooked topic'), mâu thuẫn với 'always taken into account'.",
+              "evidenceQuote": "Still, AI security remains an often overlooked topic when machine learning systems are installed.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 39,
+              "prompt": "In order to benefit from AI and minimise the harms, we have to explore people's concerns about its use.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn 9 khẳng định để thu được lợi ích và giảm thiểu tác hại tiềm ẩn của AI, chúng ta cần thảo luận về đạo đức AI và sự nghi ngờ mà nhiều người dành cho học máy.",
+              "evidenceQuote": "If we are to reap the benefits and minimise the potential harms of AI, we must start thinking about how machine learning can be meaningfully applied to specific areas of government, business and society. This means we need to have a discussion about AI ethics and the distrust that many people have towards machine learning.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "startQuestion": 40,
+          "endQuestion": 40,
+          "instruction": "Question 40: Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "questionNumber": 40,
+              "prompt": "What would be a suitable subtitle for Reading Passage 3?",
+              "options": [
+                { "key": "A", "text": "How to make the most of what AI has to offer" },
+                { "key": "B", "text": "Why AI may not be the answer to our problems" },
+                { "key": "C", "text": "Why governments should not invest in AI systems" },
+                { "key": "D", "text": "How AI could improve the efficiency of the public sector" }
+              ],
+              "acceptedAnswers": ["B"],
+              "explanation": "Xuyên suốt bài đọc và đặc biệt ở đoạn kết, tác giả phê phán tư duy 'AI solutionism' và chứng minh không có giải pháp AI cho mọi vấn đề, tương ứng tiêu đề phụ B.",
+              "evidenceQuote": "These examples demonstrate that there is no AI solution for everything. Using AI simply for the sake of AI may not always be productive or useful, and not every issue is best addressed by applying machine intelligence to it.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

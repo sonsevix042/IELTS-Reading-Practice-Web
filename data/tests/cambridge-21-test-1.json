@@ -1,0 +1,589 @@
+{
+  "slug": "cambridge-21-test-1",
+  "title": "Cambridge IELTS 21 - Test 1: The Davies Sisters, Why We Need Silence & The World of Sugar",
+  "source": "Cambridge IELTS 21 Academic",
+  "topic": "Art History, Neuroscience & Global Economic History",
+  "mode": "FULL_TEST",
+  "durationSeconds": 3600,
+  "description": "Đề thi IELTS Academic Reading đầy đủ từ Cambridge IELTS 21 Test 1 gồm 3 Passages (40 câu hỏi, 60 phút): The Davies Sisters, Why we need silence, và Book review: The World of Sugar by Ulbe Bosma.",
+  "passages": [
+    {
+      "passageNumber": 1,
+      "title": "The Davies Sisters",
+      "subtitle": "Between 1908 and 1924, Gwendoline and Margaret Davies amassed one of the largest collections of late-nineteenth and early-twentieth-century French paintings in Britain",
+      "paragraphs": [
+        {
+          "content": "Gwendoline (1882–1951) and Margaret (1884–1963) Davies were the granddaughters of David Davies, a Welshman who amassed a fortune in the shipping and mining industries. In 1907, when Gwendoline came into her inheritance (Margaret would follow in 1909), the sisters were said to be the wealthiest unmarried women in Britain. Their religious upbringing in rural Wales gave them a deep sense of social responsibility and they chose to use their inheritance for cultural and philanthropic* purposes."
+        },
+        {
+          "content": "While there was no real family history of art collecting, the sisters' education was rigorously geared toward such pursuits. Their London school focused on cultural rather than academic study, and they travelled extensively with their governess, Jane Blaker, visiting art galleries and making extensive notes on the collections there."
+        },
+        {
+          "content": "The sisters began to make regular art purchases from 1908, which roughly coincided with the dates of their inheritance. They took advice from various people, including the art dealer Hugh Blaker (the brother of Jane Blaker) and David Croal Thompson, who was also an art dealer. While it was long assumed that these men were largely responsible for the nature of the sisters' collection, it has recently been accepted that Gwendoline and Margaret retained a far more active role in the process."
+        },
+        {
+          "content": "The sisters' journals reveal their preference for Old Master** paintings. Yet they initially made very few attempts to secure any such works. While the sisters were wealthy in relative terms, their income was nothing compared to the fortunes of American art collectors of this period, such as J. Pierpont Morgan. Quite simply, high quality Old Master works were, if not beyond their means, then beyond what they were willing to pay for them. Instead, their early purchases were of the fashionable, safe variety, and included, for example, paintings by the French artist Jean-Baptiste-Camille Corot."
+        },
+        {
+          "content": "However, it was only a few years before their collecting took a new direction and they turned to the work of the French Impressionists***. We know that Hugh Blaker, as a champion of contemporary French art had a hand in the decision, and we know also that they would have seen examples on their various trips to Paris. Whatever the precise reason for this change, their first purchases of Impressionist art, made in October 1912, were scenes of Venice by the French artist Claude Monet. Over the next 12 years, the sisters amassed the bulk of their Impressionist collection, including six further works by Monet, two more by Manet, and three by Renoir, including his well-known painting La Parisienne."
+        },
+        {
+          "content": "The First World War (1914–1918) played a part in the development of the sisters' collection. Their initial response to the war effort was to finance the safe passage of artists from occupied Belgium to Wales, as a humanitarian act, but also with the hope of establishing a vibrant artists' community in the area. Later in the conflict, both sisters decided to volunteer at a canteen for troops at Troyes, in northern France; Gwendoline in 1916, followed by Margaret in 1917."
+        },
+        {
+          "content": "It was tedious and distressing work, which would have a permanent effect on Gwendoline's health. Yet on one of numerous trips to nearby Paris, she visited the Bernheim-Jeune Gallery. Here she acquired two works by Cézanne – Provençal Landscape and The François Zola Dam. The paintings were shipped directly to Bath, England, where they became the first works by Cézanne to go on display in a public gallery in Britain."
+        },
+        {
+          "content": "Commentators have often described the sisters as unlikely pioneer collectors. Much is made of their isolation in rural Wales and the fact that they didn't make friends with artists or gallery owners. Yet they didn't feel obliged to follow fashionable tastes and were free to pursue their own preferences. Although they relied on a trusted circle of advisers, they made frequent trips to London and Paris, and also regularly had paintings sent to their home for consideration."
+        },
+        {
+          "content": "By the early 1920s, Gwendoline felt increasingly uncomfortable buying art works when faced with the poverty and social upheaval created by the First World War. Her philanthropic pursuits then became focused almost exclusively on social causes and the development of the sisters' home at Gregynog Hall into a conference center and venue for the Gregynog Festival of Music and Poetry. Gwendoline made her final art purchase in March 1926. Margaret also stopped collecting around this time, but started again in the 1930s acquiring, on a relatively small scale, work by contemporary British artists."
+        },
+        {
+          "content": "The sisters collected French Impressionist paintings at a time when such art was routinely ignored by individuals and institutions alike. The Gwendoline and Margaret Davies collection, donated in 1951 and 1963 respectively to the National Museum Wales, contains major examples of work by leading French Impressionists. In collecting paintings that they loved, the sisters created a lasting and meaningful cultural legacy for the people of Wales and beyond."
+        },
+        {
+          "content": "* philanthropic: seeking to promote the welfare of others, often by charitable funding\n** Old Master: a highly respected artist of great skill who worked in Europe before about 1800\n*** Impressionist: an artist with a style of painting that developed in France in the late 1800s"
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "FILL_BLANK",
+          "startQuestion": 1,
+          "endQuestion": 7,
+          "instruction": "Questions 1–7: Complete the notes below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Gwendoline and Margaret Davies",
+            "blocks": [
+              "Family and early life\n• their grandfather's wealth came from {{q1}} and transportation businesses\n• their upbringing gave them a sense of social responsibility\n• their {{q2}} was designed to give them an interest in activities such as collecting art\n• their governess took them on trips to art galleries\n• they took lengthy {{q3}} about the things they saw in art galleries",
+              "The sisters as art collectors\n• their {{q4}} showed they liked Old Master paintings, but they were expensive to buy\n• their early purchases were safe, popular paintings\n• the first Impressionist paintings they bought showed places in {{q5}}",
+              "Impact of First World War\n• they helped bring artists from Belgium to Wales\n• they worked in a {{q6}} for soldiers in France",
+              "Opinions about the sisters as art collectors\n• were not considered typical collectors – they lived in isolation in the countryside and did not have any {{q7}} who were artists"
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 1,
+              "prompt": "their grandfather's wealth came from ... and transportation businesses",
+              "acceptedAnswers": ["mining"],
+              "explanation": "Đoạn 1 cho biết ông nội David Davies đã tích lũy khối tài sản từ ngành vận tải biển (shipping – tương ứng 'transportation') và khai thác mỏ (mining).",
+              "evidenceQuote": "Gwendoline (1882–1951) and Margaret (1884–1963) Davies were the granddaughters of David Davies, a Welshman who amassed a fortune in the shipping and mining industries.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 2,
+              "prompt": "their ... was designed to give them an interest in activities such as collecting art",
+              "acceptedAnswers": ["education"],
+              "explanation": "Đoạn 2 nêu rõ việc giáo dục (education) của hai chị em được định hướng kỹ lưỡng cho các hoạt động như sưu tầm nghệ thuật.",
+              "evidenceQuote": "While there was no real family history of art collecting, the sisters' education was rigorously geared toward such pursuits.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 3,
+              "prompt": "they took lengthy ... about the things they saw in art galleries",
+              "acceptedAnswers": ["notes"],
+              "explanation": "Đoạn 2 mô tả họ đi tham quan nhiều phòng trưng bày nghệ thuật cùng gia sư và ghi chép rất dài (making extensive notes) về các bộ sưu tập ở đó.",
+              "evidenceQuote": "Their London school focused on cultural rather than academic study, and they travelled extensively with their governess, Jane Blaker, visiting art galleries and making extensive notes on the collections there.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 4,
+              "prompt": "their ... showed they liked Old Master paintings, but they were expensive to buy",
+              "acceptedAnswers": ["journals"],
+              "explanation": "Đoạn 4 ghi rằng nhật ký (journals) của hai chị em cho thấy họ yêu thích tranh của các bậc thầy cổ điển (Old Master).",
+              "evidenceQuote": "The sisters' journals reveal their preference for Old Master** paintings.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 5,
+              "prompt": "the first Impressionist paintings they bought showed places in ...",
+              "acceptedAnswers": ["Venice"],
+              "explanation": "Đoạn 5 cho biết những bức tranh Ấn tượng đầu tiên họ mua vào tháng 10/1912 là các cảnh vẽ thành phố Venice của Claude Monet.",
+              "evidenceQuote": "Whatever the precise reason for this change, their first purchases of Impressionist art, made in October 1912, were scenes of Venice by the French artist Claude Monet.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 6,
+              "prompt": "they worked in a ... for soldiers in France",
+              "acceptedAnswers": ["canteen"],
+              "explanation": "Đoạn 6 cho biết cả hai chị em đã tình nguyện làm việc tại một căng-tin (canteen) phục vụ binh sĩ ở Troyes, miền bắc nước Pháp.",
+              "evidenceQuote": "Later in the conflict, both sisters decided to volunteer at a canteen for troops at Troyes, in northern France; Gwendoline in 1916, followed by Margaret in 1917.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 7,
+              "prompt": "they lived in isolation in the countryside and did not have any ... who were artists",
+              "acceptedAnswers": ["friends"],
+              "explanation": "Đoạn 8 nhấn mạnh họ sống tách biệt ở vùng nông thôn xứ Wales và không kết bạn (didn't make friends) với các nghệ sĩ hay chủ phòng tranh.",
+              "evidenceQuote": "Much is made of their isolation in rural Wales and the fact that they didn't make friends with artists or gallery owners.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "TFNG",
+          "startQuestion": 8,
+          "endQuestion": 13,
+          "instruction": "Questions 8–13: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 8,
+              "prompt": "The Davies sisters' childhood influenced the way they decided to use their wealth.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 1 khẳng định sự nuôi dạy theo tôn giáo từ nhỏ (religious upbringing) ở vùng nông thôn xứ Wales đã tạo nên ý thức trách nhiệm xã hội sâu sắc, khiến họ dùng tài sản thừa kế cho mục đích văn hóa và từ thiện.",
+              "evidenceQuote": "Their religious upbringing in rural Wales gave them a deep sense of social responsibility and they chose to use their inheritance for cultural and philanthropic* purposes.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 9,
+              "prompt": "The Jean-Baptiste-Camille Corot paintings in the Davies sisters' collection were purchased from a gallery in France.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 4 chỉ nhắc rằng những lần mua tranh ban đầu của họ có bao gồm tác phẩm của họa sĩ Pháp Jean-Baptiste-Camille Corot, hoàn toàn không đề cập họ mua các bức tranh đó tại phòng tranh ở Pháp hay ở đâu.",
+              "evidenceQuote": "Instead, their early purchases were of the fashionable, safe variety, and included, for example, paintings by the French artist Jean-Baptiste-Camille Corot.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 10,
+              "prompt": "Hugh Blaker opposed the Davies sisters' decision to buy art by French Impressionists.",
+              "acceptedAnswers": ["FALSE"],
+              "explanation": "Đoạn 5 trái ngược với phát biểu: Hugh Blaker là người ủng hộ nhiệt thành nghệ thuật Pháp đương đại và chính ông đã góp phần thúc đẩy (had a hand in) quyết định chuyển sang mua tranh Ấn tượng Pháp của hai chị em.",
+              "evidenceQuote": "We know that Hugh Blaker, as a champion of contemporary French art had a hand in the decision, and we know also that they would have seen examples on their various trips to Paris.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 11,
+              "prompt": "The exhibition of Cézanne paintings at the Bath gallery was very popular with the public.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 7 chỉ nói rằng hai bức tranh của Cézanne được chuyển tới Bath và trở thành những tác phẩm đầu tiên của ông được trưng bày tại một phòng tranh công cộng ở Anh, không đề cập triển lãm có đông khách hay được công chúng yêu thích hay không.",
+              "evidenceQuote": "The paintings were shipped directly to Bath, England, where they became the first works by Cézanne to go on display in a public gallery in Britain.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 12,
+              "prompt": "The impact of the First World War encouraged Gwendoline to reconsider her interest in collecting art.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 9 cho thấy vào đầu thập niên 1920, khi chứng kiến cảnh nghèo đói và biến động xã hội do Thế chiến thứ nhất gây ra, Gwendoline ngày càng cảm thấy không thoải mái với việc mua tranh và chuyển sang các hoạt động xã hội.",
+              "evidenceQuote": "By the early 1920s, Gwendoline felt increasingly uncomfortable buying art works when faced with the poverty and social upheaval created by the First World War.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 13,
+              "prompt": "The Davies sisters bought French Impressionist art during a period when very few people were doing so.",
+              "acceptedAnswers": ["TRUE"],
+              "explanation": "Đoạn 10 khẳng định hai chị em sưu tầm tranh Ấn tượng Pháp vào thời điểm dòng tranh này thường xuyên bị cả cá nhân lẫn các tổ chức phớt lờ.",
+              "evidenceQuote": "The sisters collected French Impressionist paintings at a time when such art was routinely ignored by individuals and institutions alike.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 2,
+      "title": "Why we need silence",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "label": "A",
+          "content": "Humans are finely attuned to noise, and for good reason. From an evolutionary perspective, sounds give us vital information, helping us navigate the world and avoid danger. To help ensure loud or unexpected noises get the attention they deserve, our internal chemistry alters in response to them. Our blood pressure goes up, muscles tense and glands release hormones that prepare us for fight or flight. In the short term, this is a good thing. When we are exposed to too much noise over the long term, however, those responses can lead to a multitude of health issues, from sleep disturbance to even cardiovascular disease."
+        },
+        {
+          "label": "B",
+          "content": "The World Health Organization has recently designated excessive noise as an 'underestimated threat' to public health, and has said that people living in cities such as Mumbai, Tokyo and Buenos Aires are being exposed to far more than the recommended 40 decibels of noise at night. A report from the European Environment Agency concluded that noise was an ongoing and widespread issue in Europe, with at least 1 in 5 people consistently exposed to levels considered harmful to health. 'There are no \"earlids\" that can protect your brain from noise,' says Nick Antonio, an acoustic consultant who has contributed to the British and international standards for noise."
+        },
+        {
+          "label": "C",
+          "content": "The good news is that several cities have been working to turn the volume down. One of the first to do so was London. 'By providing recommendations for quieter buses, reducing noise from roads and also controlling noise from aircraft, they were able to make the city quieter,' says Antonio. Other cities have introduced noise-reducing road coatings, for instance, alongside greenery that muffles sound. Some solutions are more specific: Washington DC's ban on petrol-powered leaf blowers came into effect recently, while in New York City, legislation has been approved to fine people who modify their vehicles to make them noisier. 'People are seeing the benefits of these more quiet environments in their cities,' Antonio says. 'I expect we will see much more of this in the future.'"
+        },
+        {
+          "label": "D",
+          "content": "Researchers are also seeking to understand what aspects of silent experiences are most beneficial to our health. One of the best-researched is the flotation tank: a lightproof, soundproof tank of salt water in which a person floats as a form of deep relaxation. While some people experience altered perception in the tanks, involving subtle humming sounds and visual effects, these effects are benign and do not detract from the benefits of the experience, says Justin Feinstein, a clinical neuropsychologist. 'When you don't have external sensory stimuli coming in, the brain tries to fill the void to make sense of this dark and silent world,' he explains. 'In these tanks, some people can even hear the sound of their eyes blinking,' says Feinstein. 'But it is the ability to focus on the breath that helps people reach a relaxed or meditative state.'"
+        },
+        {
+          "label": "E",
+          "content": "To further explore flotation tanks as a therapeutic tool, Feinstein and his colleagues recruited 50 people with a variety of conditions related to stress and had them answer a questionnaire prior to and following a flotation session. Participants reported decreases in muscle tension, pain and symptoms of their conditions after a single, 1-hour float, alongside an increase in feelings of relaxation and overall wellbeing.\n\nLess is known about what effects sensory deprivation can have on the brain. To investigate, Feinstein's team had 48 people participate in either three 90-minute float sessions or three 90-minute periods of relaxing on a chair which reclined. Participants had their brains scanned using functional magnetic resonance imaging at the beginning and end of the trial. Float sessions uniquely decreased activity in the default mode network (DMN), a collection of brain regions commonly linked with depression. Feinstein says it is an exciting finding, because flotation tanks seem to offer a way of 'resetting' our nervous system to prevent it from getting out of balance."
+        },
+        {
+          "label": "F",
+          "content": "Neurobiologist Tal Dotan Ben-Soussan is also an advocate of silence as a therapy. 'When we find ways to be quiet, we are not only quiet in our environment, but quiet in our inner selves,' she explains. 'This allows us to be more aware of what is happening around us and what the situation may require from us so we can provide [a more] adequate response.'\n\nNot everyone will benefit from silence to the same extent, but Ben-Soussan says one characteristic is key: the person must need to want to engage in the experience. 'We see from animal models and human studies that volition and intentionality is important,' she says. 'When people do not want silence, it can be very distressing.'"
+        },
+        {
+          "label": "G",
+          "content": "Eric Pfeifer, a psychotherapy researcher, also concedes that some people may not benefit from silence, particularly those who are in a heightened state of stress. 'People in these states may not be able to relax or calm down in a silent condition,' he says. Professional guidance can be useful, he adds, allowing people to approach silence slowly so that they can gradually enjoy the benefits. And Pfeifer is convinced that silence is more attainable in everyday life than people think. First, complete silence isn't necessary. In a recent study, he found that participants reported more relaxation and less boredom when they sat quietly in an outdoor garden compared with a completely silent room. Second, Pfeifer believes we don't need a lot of silence to gain benefits. 'You don't need to spend hours in silence,' he says. 'It is likely better to have more frequency of silence for a few minutes at a time than a longer period of silence only once a week. Just finding those places in your daily life where you can find some silence ... can make a big difference.'"
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MATCHING_INFORMATION",
+          "startQuestion": 14,
+          "endQuestion": 17,
+          "instruction": "Questions 14–17: Reading Passage 2 has seven sections, A–G. Which section contains the following information? Write the correct letter, A–G.",
+          "sharedOptions": [
+            { "key": "A", "text": "Section A" },
+            { "key": "B", "text": "Section B" },
+            { "key": "C", "text": "Section C" },
+            { "key": "D", "text": "Section D" },
+            { "key": "E", "text": "Section E" },
+            { "key": "F", "text": "Section F" },
+            { "key": "G", "text": "Section G" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 14,
+              "prompt": "examples of strategies to decrease the noise that the public are exposed to",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn C liệt kê nhiều biện pháp giảm tiếng ồn đô thị như xe buýt êm hơn ở London, lớp phủ mặt đường giảm ồn, cây xanh, lệnh cấm máy thổi lá chạy xăng ở Washington DC và luật phạt xe độ ồn ở New York.",
+              "evidenceQuote": "Other cities have introduced noise-reducing road coatings, for instance, alongside greenery that muffles sound. Some solutions are more specific: Washington DC's ban on petrol-powered leaf blowers came into effect recently, while in New York City, legislation has been approved to fine people who modify their vehicles to make them noisier.",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 15,
+              "prompt": "data indicating the extent of the problem of excessive noise",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn B đưa ra các số liệu cụ thể về mức độ nghiêm trọng của ô nhiễm tiếng ồn: vượt mức khuyến nghị 40 decibel vào ban đêm ở nhiều thành phố lớn và ít nhất 1/5 người dân châu Âu thường xuyên chịu mức ồn có hại.",
+              "evidenceQuote": "A report from the European Environment Agency concluded that noise was an ongoing and widespread issue in Europe, with at least 1 in 5 people consistently exposed to levels considered harmful to health.",
+              "evidenceParagraphLabel": "B"
+            },
+            {
+              "questionNumber": 16,
+              "prompt": "a description of physiological changes in our bodies when we hear sudden noises",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn A mô tả chi tiết phản ứng sinh lý khi nghe âm thanh lớn hoặc bất ngờ: huyết áp tăng, cơ bắp căng cứng và các tuyến tiết hormone chuẩn bị cho phản ứng chiến-hay-chạy.",
+              "evidenceQuote": "Our blood pressure goes up, muscles tense and glands release hormones that prepare us for fight or flight.",
+              "evidenceParagraphLabel": "A"
+            },
+            {
+              "questionNumber": 17,
+              "prompt": "evidence that a relatively quiet environment can be more beneficial than a totally silent one",
+              "acceptedAnswers": ["G"],
+              "explanation": "Đoạn G trích dẫn nghiên cứu của Eric Pfeifer cho thấy người tham gia cảm thấy thư giãn hơn và ít chán hơn khi ngồi yên trong một khu vườn ngoài trời so với một căn phòng hoàn toàn im lặng.",
+              "evidenceQuote": "In a recent study, he found that participants reported more relaxation and less boredom when they sat quietly in an outdoor garden compared with a completely silent room.",
+              "evidenceParagraphLabel": "G"
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_COMPLETION",
+          "startQuestion": 18,
+          "endQuestion": 21,
+          "instruction": "Questions 18–21: Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": 1,
+          "wordLimitLabel": "ONE WORD ONLY",
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Flotation Tanks",
+            "blocks": [
+              "According to Justin Feinstein, flotation tanks allow people to concentrate on their own {{q18}}, which helps them relax and enables them to meditate.",
+              "Feinstein and his colleagues conducted an experiment in which 50 people, who were all suffering from stress and related issues, were given a {{q19}} to complete before and after using a flotation tank. Participants reported a reduction in their symptoms after an hour in the tank, together with signs of relaxation and improved general {{q20}}.",
+              "In another experiment, the researchers had 48 people spend periods of 90 minutes either lying back in a chair or floating in a tank. Brain scans then revealed that those people who had been in a tank had decreased activity in parts of the brain associated with {{q21}}."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 18,
+              "prompt": "flotation tanks allow people to concentrate on their own ...",
+              "acceptedAnswers": ["breath"],
+              "explanation": "Đoạn D trích lời Justin Feinstein rằng chính khả năng tập trung vào hơi thở (focus on the breath) giúp con người đạt trạng thái thư giãn hoặc thiền định.",
+              "evidenceQuote": "'But it is the ability to focus on the breath that helps people reach a relaxed or meditative state.'",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 19,
+              "prompt": "50 people ... were given a ... to complete before and after using a flotation tank",
+              "acceptedAnswers": ["questionnaire"],
+              "explanation": "Đoạn E cho biết Feinstein và cộng sự tuyển 50 người gặp vấn đề liên quan đến căng thẳng và cho họ trả lời một bảng câu hỏi (questionnaire) trước và sau buổi nổi.",
+              "evidenceQuote": "To further explore flotation tanks as a therapeutic tool, Feinstein and his colleagues recruited 50 people with a variety of conditions related to stress and had them answer a questionnaire prior to and following a flotation session.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 20,
+              "prompt": "together with signs of relaxation and improved general ...",
+              "acceptedAnswers": ["wellbeing"],
+              "explanation": "Đoạn E nêu rõ người tham gia báo cáo cảm giác thư giãn tăng lên cùng với sức khỏe/trạng thái hạnh phúc tổng thể (overall wellbeing) được cải thiện.",
+              "evidenceQuote": "Participants reported decreases in muscle tension, pain and symptoms of their conditions after a single, 1-hour float, alongside an increase in feelings of relaxation and overall wellbeing.",
+              "evidenceParagraphLabel": "E"
+            },
+            {
+              "questionNumber": 21,
+              "prompt": "decreased activity in parts of the brain associated with ...",
+              "acceptedAnswers": ["depression"],
+              "explanation": "Đoạn E chỉ ra các buổi nổi làm giảm hoạt động trong mạng lưới chế độ mặc định (DMN), tập hợp các vùng não thường liên quan đến chứng trầm cảm (depression).",
+              "evidenceQuote": "Float sessions uniquely decreased activity in the default mode network (DMN), a collection of brain regions commonly linked with depression.",
+              "evidenceParagraphLabel": "E"
+            }
+          ]
+        },
+        {
+          "questionType": "MATCHING_FEATURES",
+          "startQuestion": 22,
+          "endQuestion": 26,
+          "instruction": "Questions 22–26: Look at the following statements (Questions 22–26) and the list of people below. Match each statement with the correct person, A, B, C or D. NB You may use any letter more than once.",
+          "sharedOptions": [
+            { "key": "A", "text": "Nick Antonio" },
+            { "key": "B", "text": "Justin Feinstein" },
+            { "key": "C", "text": "Tal Dotan Ben-Soussan" },
+            { "key": "D", "text": "Eric Pfeifer" }
+          ],
+          "questions": [
+            {
+              "questionNumber": 22,
+              "prompt": "It is unpleasant and upsetting for people to be placed in a silent environment against their will.",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn F dẫn lời Tal Dotan Ben-Soussan (C) nhấn mạnh sự tự nguyện là chìa khóa: khi con người không muốn sự im lặng, trải nghiệm đó có thể gây rất nhiều đau khổ/khó chịu (very distressing).",
+              "evidenceQuote": "'When people do not want silence, it can be very distressing.'",
+              "evidenceParagraphLabel": "F"
+            },
+            {
+              "questionNumber": 23,
+              "prompt": "The trend towards creating quieter urban locations is likely to increase in the coming years.",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn C trích lời Nick Antonio (A) rằng người dân đang thấy rõ lợi ích của các môi trường đô thị yên tĩnh hơn và ông kỳ vọng xu hướng này sẽ còn phổ biến nhiều hơn trong tương lai.",
+              "evidenceQuote": "'People are seeing the benefits of these more quiet environments in their cities,' Antonio says. 'I expect we will see much more of this in the future.'",
+              "evidenceParagraphLabel": "C"
+            },
+            {
+              "questionNumber": 24,
+              "prompt": "When our body's senses are completely deprived of input, our minds compensate for this by creating the illusion of images and sounds.",
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn D dẫn lời Justin Feinstein (B) giải thích khi không còn kích thích giác quan bên ngoài, não bộ cố lấp đầy khoảng trống, tạo ra âm thanh vo ve nhẹ và hiệu ứng thị giác.",
+              "evidenceQuote": "'When you don't have external sensory stimuli coming in, the brain tries to fill the void to make sense of this dark and silent world,' he explains.",
+              "evidenceParagraphLabel": "D"
+            },
+            {
+              "questionNumber": 25,
+              "prompt": "Even a short amount of silent time can have a positive impact.",
+              "acceptedAnswers": ["D"],
+              "explanation": "Đoạn G trích quan điểm của Eric Pfeifer (D) rằng ta không cần nhiều giờ im lặng; chỉ vài phút yên tĩnh đều đặn mỗi ngày cũng có thể tạo ra sự khác biệt lớn.",
+              "evidenceQuote": "'It is likely better to have more frequency of silence for a few minutes at a time than a longer period of silence only once a week. Just finding those places in your daily life where you can find some silence ... can make a big difference.'",
+              "evidenceParagraphLabel": "G"
+            },
+            {
+              "questionNumber": 26,
+              "prompt": "External and internal quietness makes us more conscious of events occurring in our surroundings and helps us react appropriately to these events.",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn F trích lời Tal Dotan Ben-Soussan (C) rằng sự tĩnh lặng cả bên ngoài lẫn bên trong giúp ta nhận thức rõ hơn điều đang diễn ra xung quanh và đưa ra phản ứng phù hợp hơn.",
+              "evidenceQuote": "'When we find ways to be quiet, we are not only quiet in our environment, but quiet in our inner selves,' she explains. 'This allows us to be more aware of what is happening around us and what the situation may require from us so we can provide [a more] adequate response.'",
+              "evidenceParagraphLabel": "F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "passageNumber": 3,
+      "title": "Book review: The World of Sugar by Ulbe Bosma",
+      "subtitle": null,
+      "paragraphs": [
+        {
+          "content": "Ulbe Bosma's The World of Sugar is a genuinely global history. Bosma discusses all the sugar-growing places of the world, beginning with Cuba and Java, the largest exporters of the early 20th century. But this is a history not just of cane sugar but also of beet sugar, an equally important form of traded sugar over the last hundred years. Beet sugar is grown mainly in Europe and the United States. It has also been massively subsidised and sold at artificially low prices on world markets, threatening the livelihood of producers of cane sugar."
+        },
+        {
+          "content": "Bosma's discussion of the sugar market in Britain gives a sense of the book's range. The sweet-toothed British first bought cane sugar from their own slavery-dependent colonial plantations. Following the abolition of slavery in the British Empire, cane sugar was imported to Britain from places which retained the practice, such as Cuba and Brazil. Towards the end of the 19th century, the British started to import beet sugar from continental Europe. Only in the 20th century was there a move to develop a national beet sugar industry."
+        },
+        {
+          "content": "The book provides a global labour history, investigating the wide range of labour regimes associated with growing sugar. Contrary to popular belief, cane sugar production was never just restricted to large, dedicated plantations owned by rich men. For example, in Java, a huge exporter of sugar in the early 20th century, sugar cane was grown together with rice in an extraordinarily labour-intensive way by small farmers."
+        },
+        {
+          "content": "The World of Sugar is also a story of similarity and continuity in sugar cultivation. For example, imported labour has been used for much large-scale production. German beet fields employed Polish workers; Mexicans and many others, including Sicilians, were vital to US sugar production. Cane cutting, Bosma shows, remains a poorly paid and brutal business to this day in many places in the world. But as well as this, the book is about the continuity of the use of traditional methods on small farms. In the mid 20th-century, this type of sugar production dominated in South Asia and Latin America."
+        },
+        {
+          "content": "This is also a history of capitalists and sugar dynasties, as well as corporations that in some cases have remained influential over very long periods. Great firms and great interests have had profound influence on the policies of states. In many places – not just the British Caribbean but Cuba and the Philippines too – a powerful sugar bourgeoisie played a major role in politics and their interests were consequently protected by trade barriers and subsidies. In the battle for control of the industry, it was inevitably the poor countries which came off worse. All this is explored by Bosma with wonderful subtlety and control."
+        },
+        {
+          "content": "But sugar production was never just a matter of agriculture. It also involved the extraction, close to the place of harvest, of sucrose from the sugar plant, a process which required machinery powered by humans, animals, wind or steam. Further processes involved boiling (from the 19th century, this often involved vacuum systems) and the separation of sugar from other materials in a process known as refinement. From very early on, sugar production was an energy-intensive industrial process, mostly taking place in the countryside and in refineries in centres of consumption, both small and large. The growth of the industry entailed a very rapid diffusion of ideas and techniques from one country to another. Cuba, for example, developed an extraordinarily dense system of railways to transport workers and cane, as well as steam-powered sugar factories. Particular varieties of cane sugar and beet sugar spread very rapidly across the world, in accordance with local needs and demands."
+        },
+        {
+          "content": "Where once only tiny quantities of sugar could be produced, now new techniques, varieties, fertilisers, irrigation systems and much more have turned gleaming white sugar into a ubiquitous chemical. Over the same time, there has been a massive increase in consumption. Once regarded as a luxury, sugar came to be promoted as a valuable source of energy. But as the consumption of sugar has increased, so has the harm it does, whether to people's teeth or weight. In the face of appalling obstruction from the sugar industry to attempts to reduce consumption, some countries have been forced to tax sugar in order to bring that about. The sugar industry has a history of attacking its critics and, when it comes to obesity, of trying to blame fats, and lack of exercise and self-control. And the recent past has seen worrying new developments in mass sweetening. High-fructose corn syrup made from maize using an enzymatic process invented in Japan in the 1960s has a similar number of calories to table sugar but is far cheaper to produce. It is now widely consumed, having been adopted in the making of soft drinks and a large number of processed foods, and is regarded as a leading cause of obesity."
+        },
+        {
+          "content": "This is a wonderfully rich book, a model of global history, the history of production and the history of capitalism. Bosma avoids outbursts of emotion, celebratory or critical, even if they might have made his analysis of the multiple tragedies involving sugar all the more powerful. He shows that we could always have done without sugar and that today we have many alternative sources of sweetness. Yet many of the poorest people in the world still depend on it to make a living."
+        }
+      ],
+      "questionGroups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "startQuestion": 27,
+          "endQuestion": 30,
+          "instruction": "Questions 27–30: Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "questionNumber": 27,
+              "prompt": "What does the reviewer suggest about the cultivation and trading of sugar in the first paragraph?",
+              "options": [
+                { "key": "A", "text": "Sugar has played a major role in international relations." },
+                { "key": "B", "text": "Beet sugar has been made more internationally competitive." },
+                { "key": "C", "text": "Cane sugar is thought to be of superior quality to beet sugar." },
+                { "key": "D", "text": "New locations for cultivating sugar have increased production." }
+              ],
+              "acceptedAnswers": ["B"],
+              "explanation": "Đoạn 1 cho biết đường củ cải (beet sugar) được trợ cấp mạnh và bán với giá thấp giả tạo trên thị trường thế giới, đe dọa sinh kế của người trồng mía – tức nó được làm cho có sức cạnh tranh quốc tế hơn (B).",
+              "evidenceQuote": "It has also been massively subsidised and sold at artificially low prices on world markets, threatening the livelihood of producers of cane sugar.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 28,
+              "prompt": "In the second paragraph, when discussing the sugar market in Britain, the reviewer stresses",
+              "options": [
+                { "key": "A", "text": "how the sources used changed over time." },
+                { "key": "B", "text": "how developments in agriculture affected trade." },
+                { "key": "C", "text": "the increased demand for sugar over the years." },
+                { "key": "D", "text": "the growing support for ethical methods of cultivation." }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn 2 lần lượt mô tả sự thay đổi nguồn cung đường của Anh qua các giai đoạn: từ đồn điền thuộc địa, sang Cuba và Brazil, rồi đường củ cải châu Âu lục địa, và cuối cùng là ngành đường củ cải nội địa ở thế kỷ 20 (A).",
+              "evidenceQuote": "The sweet-toothed British first bought cane sugar from their own slavery-dependent colonial plantations. Following the abolition of slavery in the British Empire, cane sugar was imported to Britain from places which retained the practice, such as Cuba and Brazil. Towards the end of the 19th century, the British started to import beet sugar from continental Europe. Only in the 20th century was there a move to develop a national beet sugar industry.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 29,
+              "prompt": "What is the reviewer doing in the third paragraph?",
+              "options": [
+                { "key": "A", "text": "describing an efficient approach to sugar cultivation" },
+                { "key": "B", "text": "explaining why the use of sugar plantations declined" },
+                { "key": "C", "text": "addressing a misconception about the growing of sugar cane" },
+                { "key": "D", "text": "evaluating different approaches to the cultivation of sugar cane" }
+              ],
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn 3 mở đầu bằng 'Contrary to popular belief' (Trái với quan niệm phổ biến) để bác bỏ hiểu lầm rằng việc trồng mía chỉ giới hạn ở các đồn điền lớn của người giàu, lấy ví dụ nông dân nhỏ lẻ ở Java (C).",
+              "evidenceQuote": "Contrary to popular belief, cane sugar production was never just restricted to large, dedicated plantations owned by rich men.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 30,
+              "prompt": "In the final paragraph, what does the reviewer suggest is the overall message of Bosma's book?",
+              "options": [
+                { "key": "A", "text": "Sugar is a harmful and unnecessary product." },
+                { "key": "B", "text": "Economic pressure is needed to control sugar production." },
+                { "key": "C", "text": "Conditions for workers in sugar production should be improved." },
+                { "key": "D", "text": "Intensive marketing of sugar has had disastrous consequences." }
+              ],
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn cuối nhắc đến 'multiple tragedies involving sugar' (nhiều bi kịch liên quan đến đường – tức có hại) và khẳng định 'we could always have done without sugar' (chúng ta luôn có thể sống mà không cần đường – tức không cần thiết) (A).",
+              "evidenceQuote": "Bosma avoids outbursts of emotion, celebratory or critical, even if they might have made his analysis of the multiple tragedies involving sugar all the more powerful. He shows that we could always have done without sugar and that today we have many alternative sources of sweetness.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "SUMMARY_WORD_BANK",
+          "startQuestion": 31,
+          "endQuestion": 36,
+          "instruction": "Questions 31–36: Complete the summary using the list of words, A–I, below.",
+          "sharedOptions": [
+            { "key": "A", "text": "national governments" },
+            { "key": "B", "text": "agricultural developments" },
+            { "key": "C", "text": "less wealthy nations" },
+            { "key": "D", "text": "untrained workers" },
+            { "key": "E", "text": "small-scale cultivation" },
+            { "key": "F", "text": "outdated methods" },
+            { "key": "G", "text": "financial controls" },
+            { "key": "H", "text": "migrant workers" },
+            { "key": "I", "text": "powerful individuals and businesses" }
+          ],
+          "groupBody": {
+            "kind": "paragraphs",
+            "title": "Sugar cultivation and production",
+            "blocks": [
+              "The book The World of Sugar points out the similarities in the way that sugar was cultivated around the world. In the big industries in both Germany and the US, sugar farming depended on {{q31}}. However, in other parts of the world such as South Asia and Latin America, {{q32}} continued.",
+              "Sugar production has also involved {{q33}} who were eager to protect their markets. In countries such as Cuba the sugar industry therefore had a major influence on {{q34}}.",
+              "To support the interests of sugar producers, {{q35}} were established. As a result of this, {{q36}} were penalised."
+            ]
+          },
+          "questions": [
+            {
+              "questionNumber": 31,
+              "prompt": "In the big industries in both Germany and the US, sugar farming depended on ...",
+              "acceptedAnswers": ["H"],
+              "explanation": "Đoạn 4 cho biết sản xuất đường quy mô lớn ở Đức (lao động Ba Lan) và Mỹ (người Mexico, Sicily...) đều phụ thuộc vào lao động nhập khẩu/di cư ('imported labour' -> migrant workers, H).",
+              "evidenceQuote": "For example, imported labour has been used for much large-scale production. German beet fields employed Polish workers; Mexicans and many others, including Sicilians, were vital to US sugar production.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 32,
+              "prompt": "in other parts of the world such as South Asia and Latin America, ... continued",
+              "acceptedAnswers": ["E"],
+              "explanation": "Đoạn 4 nêu tiếp sự duy trì của phương pháp truyền thống tại các nông trại nhỏ ở Nam Á và Mỹ Latinh ('traditional methods on small farms' -> small-scale cultivation, E).",
+              "evidenceQuote": "But as well as this, the book is about the continuity of the use of traditional methods on small farms. In the mid 20th-century, this type of sugar production dominated in South Asia and Latin America.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 33,
+              "prompt": "Sugar production has also involved ... who were eager to protect their markets",
+              "acceptedAnswers": ["I"],
+              "explanation": "Đoạn 5 đề cập các nhà tư bản, gia tộc ngành đường và các tập đoàn lớn có tầm ảnh hưởng sâu rộng ('capitalists and sugar dynasties, as well as corporations' -> powerful individuals and businesses, I).",
+              "evidenceQuote": "This is also a history of capitalists and sugar dynasties, as well as corporations that in some cases have remained influential over very long periods.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 34,
+              "prompt": "In countries such as Cuba the sugar industry therefore had a major influence on ...",
+              "acceptedAnswers": ["A"],
+              "explanation": "Đoạn 5 chỉ ra các hãng lớn và tầng lớp tư sản ngành đường ở Cuba và nhiều nơi khác có ảnh hưởng sâu sắc tới chính sách nhà nước và chính trị ('policies of states' -> national governments, A).",
+              "evidenceQuote": "Great firms and great interests have had profound influence on the policies of states. In many places – not just the British Caribbean but Cuba and the Philippines too – a powerful sugar bourgeoisie played a major role in politics and their interests were consequently protected by trade barriers and subsidies.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 35,
+              "prompt": "To support the interests of sugar producers, ... were established",
+              "acceptedAnswers": ["G"],
+              "explanation": "Đoạn 5 ghi lợi ích của họ được bảo vệ bằng các rào cản thương mại và trợ cấp ('trade barriers and subsidies' -> financial controls, G).",
+              "evidenceQuote": "In many places – not just the British Caribbean but Cuba and the Philippines too – a powerful sugar bourgeoisie played a major role in politics and their interests were consequently protected by trade barriers and subsidies.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 36,
+              "prompt": "As a result of this, ... were penalised",
+              "acceptedAnswers": ["C"],
+              "explanation": "Đoạn 5 kết luận trong cuộc chiến kiểm soát ngành đường, các nước nghèo luôn là bên chịu thiệt thòi nhất ('the poor countries which came off worse' -> less wealthy nations, C).",
+              "evidenceQuote": "In the battle for control of the industry, it was inevitably the poor countries which came off worse.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        },
+        {
+          "questionType": "YNNG",
+          "startQuestion": 37,
+          "endQuestion": 40,
+          "instruction": "Questions 37–40: Do the following statements agree with the views of the writer in Reading Passage 3? Choose YES, NO, or NOT GIVEN.",
+          "questions": [
+            {
+              "questionNumber": 37,
+              "prompt": "Sugar has now become available in large quantities due to a range of agricultural developments.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn 7 nêu rõ trước đây chỉ sản xuất được lượng đường rất nhỏ, nay nhờ kỹ thuật mới, giống mới, phân bón, hệ thống tưới tiêu... đường trắng đã trở nên phổ biến khắp nơi.",
+              "evidenceQuote": "Where once only tiny quantities of sugar could be produced, now new techniques, varieties, fertilisers, irrigation systems and much more have turned gleaming white sugar into a ubiquitous chemical.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 38,
+              "prompt": "Advertisers initially marketed sugar as a luxury product.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "explanation": "Đoạn 7 chỉ nói rằng đường từng được xem là một mặt hàng xa xỉ rồi sau đó được quảng bá như nguồn năng lượng quý giá, không hề đề cập các nhà quảng cáo ban đầu có tiếp thị nó như hàng xa xỉ hay không.",
+              "evidenceQuote": "Once regarded as a luxury, sugar came to be promoted as a valuable source of energy.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 39,
+              "prompt": "The invention of high-fructose corn syrup was a positive development.",
+              "acceptedAnswers": ["NO"],
+              "explanation": "Đoạn 7 gọi đây là những diễn biến mới 'đáng lo ngại' (worrying new developments) trong việc tạo ngọt đại trà và là nguyên nhân hàng đầu gây béo phì, trái ngược với 'positive development'.",
+              "evidenceQuote": "And the recent past has seen worrying new developments in mass sweetening. High-fructose corn syrup made from maize using an enzymatic process invented in Japan in the 1960s has a similar number of calories to table sugar but is far cheaper to produce.",
+              "evidenceParagraphLabel": null
+            },
+            {
+              "questionNumber": 40,
+              "prompt": "High-fructose corn syrup is an ingredient in many processed foods.",
+              "acceptedAnswers": ["YES"],
+              "explanation": "Đoạn 7 khẳng định trực tiếp si-rô ngô hàm lượng fructose cao hiện được sử dụng trong nước giải khát và một số lượng lớn thực phẩm chế biến sẵn (a large number of processed foods).",
+              "evidenceQuote": "It is now widely consumed, having been adopted in the making of soft drinks and a large number of processed foods, and is regarded as a leading cause of obesity.",
+              "evidenceParagraphLabel": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
