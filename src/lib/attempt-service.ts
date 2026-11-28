@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { getInitialDurationSeconds } from "./exam-timer";
+import {
+  getDefaultDurationSeconds,
+  MAX_CUSTOM_MINUTES,
+  MIN_CUSTOM_MINUTES,
+} from "./exam-timer";
 import {
   computeAccuracyPercent,
   gradeTestAttempt,
@@ -96,6 +100,23 @@ const submitAttemptSchema = z.object({
     .int("timeSpentSeconds phải là số nguyên.")
     .min(0, "timeSpentSeconds không được âm.")
     .max(86400, "timeSpentSeconds vượt quá giới hạn cho phép."),
+  configuredDurationSeconds: z
+    .number({ error: "configuredDurationSeconds phải là số nguyên." })
+    .int("configuredDurationSeconds phải là số nguyên.")
+    .min(
+      MIN_CUSTOM_MINUTES * 60,
+      `configuredDurationSeconds tối thiểu ${MIN_CUSTOM_MINUTES * 60} giây (${MIN_CUSTOM_MINUTES} phút).`,
+    )
+    .max(
+      MAX_CUSTOM_MINUTES * 60,
+      `configuredDurationSeconds tối đa ${MAX_CUSTOM_MINUTES * 60} giây (${MAX_CUSTOM_MINUTES} phút).`,
+    )
+    .refine((value) => value % 60 === 0, {
+      message:
+        "configuredDurationSeconds phải là bội số của 60 giây (số phút nguyên).",
+    })
+    .nullable()
+    .optional(),
   answers: z
     .record(
       z.string(),
@@ -124,10 +145,70 @@ const submitAttemptSchema = z.object({
 });
 
 interface StoredGradedSnapshot {
+  configuredDurationSeconds?: number;
   equivalentScore40?: number;
   questions?: GradedQuestionDetail[];
+  details?: GradedQuestionDetail[];
   passageBreakdown?: PassageBreakdownItem[];
   questionTypeBreakdown?: QuestionTypeBreakdownItem[];
+}
+
+function isValidStoredQuestionDetail(value: unknown): value is GradedQuestionDetail {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const q = value as Partial<GradedQuestionDetail>;
+  return (
+    typeof q.questionNumber === "number" &&
+    Number.isInteger(q.questionNumber) &&
+    typeof q.questionType === "string" &&
+    q.questionType in QUESTION_TYPE_META &&
+    typeof q.status === "string" &&
+    ["CORRECT", "INCORRECT", "UNANSWERED"].includes(q.status) &&
+    Array.isArray(q.acceptedAnswers)
+  );
+}
+
+function parseStoredGradedSnapshot(
+  rawJson: string | null | undefined,
+): StoredGradedSnapshot {
+  const parsed = safeJsonParse<unknown>(rawJson, null);
+  if (Array.isArray(parsed)) {
+    return {
+      questions: parsed as GradedQuestionDetail[],
+    };
+  }
+  if (parsed !== null && typeof parsed === "object") {
+    const obj = parsed as Record<string, unknown>;
+    const normalizedQuestions = Array.isArray(obj.questions)
+      ? (obj.questions as GradedQuestionDetail[])
+      : Array.isArray(obj.details)
+        ? (obj.details as GradedQuestionDetail[])
+        : undefined;
+    return {
+      ...(obj as StoredGradedSnapshot),
+      ...(normalizedQuestions !== undefined
+        ? { questions: normalizedQuestions }
+        : {}),
+    };
+  }
+  return {};
+}
+
+function extractConfiguredDurationSeconds(
+  snapshot: StoredGradedSnapshot,
+  defaultDurationSeconds: number,
+): number {
+  const raw = snapshot.configuredDurationSeconds;
+  if (
+    typeof raw === "number" &&
+    Number.isInteger(raw) &&
+    raw >= MIN_CUSTOM_MINUTES * 60 &&
+    raw <= MAX_CUSTOM_MINUTES * 60
+  ) {
+    return raw;
+  }
+  return defaultDurationSeconds;
 }
 
 interface DbReviewQuestionRow {
@@ -679,11 +760,16 @@ export async function createAndGradeAttempt(
     paragraphLengthsByPassage,
   );
 
-  const effectiveDurationSeconds = getInitialDurationSeconds(
+  const defaultDurationSeconds = getDefaultDurationSeconds(
     test.durationSeconds,
     test.mode as TestModeValue,
     storedPassageNumber,
   );
+  const configuredDurationSeconds =
+    payload.configuredDurationSeconds ?? defaultDurationSeconds;
+  const effectiveDurationSeconds = configuredDurationSeconds;
+  const isCustomDuration =
+    configuredDurationSeconds !== defaultDurationSeconds;
   const clampedTimeSpent = Math.max(
     0,
     Math.min(effectiveDurationSeconds, payload.timeSpentSeconds),
@@ -702,6 +788,7 @@ export async function createAndGradeAttempt(
   const startedAt = new Date(submittedAt.getTime() - clampedTimeSpent * 1000);
 
   const snapshot: StoredGradedSnapshot = {
+    configuredDurationSeconds,
     equivalentScore40: graded.equivalentScore40,
     questions: graded.questions,
     passageBreakdown: graded.passageBreakdown,
@@ -752,6 +839,8 @@ export async function createAndGradeAttempt(
     passageNumber: storedPassageNumber,
     durationSeconds: test.durationSeconds,
     effectiveDurationSeconds,
+    configuredDurationSeconds,
+    isCustomDuration,
     submitReason,
     timeSpentSeconds: clampedTimeSpent,
     submittedAt: submittedAt.toISOString(),
@@ -828,18 +917,16 @@ export async function getAttemptResultById(
         )
       : record.test.passages;
 
-  const snapshot = safeJsonObject(
-    record.gradedDetailsJson,
-  ) as StoredGradedSnapshot;
+  const snapshot = parseStoredGradedSnapshot(record.gradedDetailsJson);
   const rawQuestions = Array.isArray(snapshot.questions)
-    ? snapshot.questions
+    ? snapshot.questions.filter(isValidStoredQuestionDetail)
     : [];
   const rawFlagged = safeJsonArray<number>(record.flaggedJson);
   const rawHighlights = safeJsonArray<AttemptHighlightItem>(
     record.highlightsJson,
   );
 
-  // Fallback chấm lại nếu bản ghi cũ/tối thiểu chưa lưu snapshot.questions
+  // Fallback chấm lại nếu bản ghi cũ/tối thiểu chưa lưu đủ snapshot
   let gradedQuestions: GradedQuestionDetail[] = rawQuestions;
   let passageBreakdown: PassageBreakdownItem[] = Array.isArray(
     snapshot.passageBreakdown,
@@ -850,13 +937,18 @@ export async function getAttemptResultById(
     snapshot.questionTypeBreakdown,
   )
     ? snapshot.questionTypeBreakdown
-    : [];
+    : extractQuestionTypeBreakdownFromSnapshot(snapshot).breakdown;
   let equivalentScore40 =
     typeof snapshot.equivalentScore40 === "number"
       ? snapshot.equivalentScore40
       : null;
 
-  if (gradedQuestions.length === 0 && visibleDbPassages.length > 0) {
+  if (
+    (gradedQuestions.length === 0 ||
+      passageBreakdown.length === 0 ||
+      questionTypeBreakdown.length === 0) &&
+    visibleDbPassages.length > 0
+  ) {
     const rawAnswersObj = safeJsonObject(record.answersJson);
     const answersRecord: Record<string, string> = {};
     for (const [k, v] of Object.entries(rawAnswersObj)) {
@@ -874,7 +966,9 @@ export async function getAttemptResultById(
         (n): n is number => typeof n === "number" && Number.isInteger(n),
       ),
     });
-    gradedQuestions = fallbackGraded.questions;
+    if (gradedQuestions.length === 0) {
+      gradedQuestions = fallbackGraded.questions;
+    }
     if (passageBreakdown.length === 0) {
       passageBreakdown = fallbackGraded.passageBreakdown;
     }
@@ -903,11 +997,18 @@ export async function getAttemptResultById(
   }
 
   const score = record.score ?? correctCount;
-  const effectiveDurationSeconds = getInitialDurationSeconds(
+  const defaultDurationSeconds = getDefaultDurationSeconds(
     record.test.durationSeconds,
     record.test.mode as TestModeValue,
     record.passageNumber,
   );
+  const configuredDurationSeconds = extractConfiguredDurationSeconds(
+    snapshot,
+    defaultDurationSeconds,
+  );
+  const effectiveDurationSeconds = configuredDurationSeconds;
+  const isCustomDuration =
+    configuredDurationSeconds !== defaultDurationSeconds;
   const submittedDate = record.submittedAt ?? record.startedAt;
 
   return {
@@ -922,6 +1023,8 @@ export async function getAttemptResultById(
     passageNumber: record.passageNumber,
     durationSeconds: record.test.durationSeconds,
     effectiveDurationSeconds,
+    configuredDurationSeconds,
+    isCustomDuration,
     submitReason: record.submitReason as SubmitReasonValue,
     timeSpentSeconds: record.timeSpentSeconds,
     submittedAt: submittedDate.toISOString(),
@@ -988,7 +1091,7 @@ export function parseListAttemptsSearchParams(
 const VALID_GRADING_STATUSES = new Set(["CORRECT", "INCORRECT", "UNANSWERED"]);
 
 function extractQuestionTypeBreakdownFromSnapshot(
-  snapshot: Record<string, unknown>,
+  snapshot: StoredGradedSnapshot,
 ): { breakdown: QuestionTypeBreakdownItem[]; derivedCorrectCount: number } {
   const breakdown: QuestionTypeBreakdownItem[] = [];
 
@@ -1145,13 +1248,14 @@ export async function listHistoryAttemptsFromDb(
           source: true,
           topic: true,
           mode: true,
+          durationSeconds: true,
         },
       },
     },
   });
 
   const allMapped: HistoryAttemptSummaryDTO[] = records.map((record) => {
-    const snapshot = safeJsonObject(record.gradedDetailsJson);
+    const snapshot = parseStoredGradedSnapshot(record.gradedDetailsJson);
     const { breakdown, derivedCorrectCount } =
       extractQuestionTypeBreakdownFromSnapshot(snapshot);
 
@@ -1179,6 +1283,17 @@ export async function listHistoryAttemptsFromDb(
       record.timeSpentSeconds >= 0
         ? record.timeSpentSeconds
         : 0;
+    const defaultDurationSeconds = getDefaultDurationSeconds(
+      record.test.durationSeconds,
+      record.test.mode as TestModeValue,
+      record.passageNumber,
+    );
+    const configuredDurationSeconds = extractConfiguredDurationSeconds(
+      snapshot,
+      defaultDurationSeconds,
+    );
+    const isCustomDuration =
+      configuredDurationSeconds !== defaultDurationSeconds;
 
     return {
       attemptId: record.id,
@@ -1197,6 +1312,9 @@ export async function listHistoryAttemptsFromDb(
       bandScore: safeBandScore,
       isEstimatedBand: record.isEstimatedBand,
       timeSpentSeconds: safeTimeSpent,
+      defaultDurationSeconds,
+      configuredDurationSeconds,
+      isCustomDuration,
       submittedAt: safeSubmittedDate.toISOString(),
       submittedAtFormatted: formatSubmittedAtVi(safeSubmittedDate),
       questionTypeBreakdown: breakdown,

@@ -29,7 +29,11 @@ import { useStudioChromeLayout } from "@/components/studio-chrome";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { formatCountdown } from "@/lib/exam-timer";
+import {
+  buildPracticeHref,
+  formatCountdown,
+  getDefaultDurationSeconds,
+} from "@/lib/exam-timer";
 import {
   QUESTION_TYPE_META,
   type AttemptResultDTO,
@@ -163,10 +167,24 @@ export function ResultOverviewClient({
     [syncViewQueryParam],
   );
 
-  const retryHref =
-    result.testMode === "FULL_TEST" && result.passageNumber !== null
-      ? `/practice/${result.testSlug}?passage=${result.passageNumber}&retake=1`
-      : `/practice/${result.testSlug}?retake=1`;
+  const defaultDurationSeconds = getDefaultDurationSeconds(
+    result.durationSeconds,
+    result.testMode,
+    result.passageNumber,
+  );
+  const retryHref = buildPracticeHref(result.testSlug, {
+    mode: result.testMode,
+    passageNumber:
+      result.testMode === "FULL_TEST" ? result.passageNumber : null,
+    durationMinutes: result.isCustomDuration
+      ? Math.max(1, Math.round(result.configuredDurationSeconds / 60))
+      : null,
+    defaultDurationMinutes: Math.max(
+      1,
+      Math.round(defaultDurationSeconds / 60),
+    ),
+    retake: true,
+  });
 
   const modeLabel =
     result.testMode === "FULL_TEST" && result.passageNumber !== null
@@ -534,10 +552,18 @@ export function ResultOverviewClient({
             >
               {formatCountdown(result.timeSpentSeconds, true)}
             </p>
-            <p className="mt-1.5 text-xs font-medium text-[#4B5565] tabular-nums">
-              Thời lượng quy chuẩn:{" "}
+            <p
+              data-testid="result-target-duration"
+              className="mt-1.5 text-xs font-medium text-[#4B5565] tabular-nums"
+            >
+              {result.isCustomDuration
+                ? "Mục tiêu tùy chỉnh: "
+                : "Thời lượng quy chuẩn: "}
               <span className="font-mono text-[#1A2230]">
-                {formatCountdown(result.effectiveDurationSeconds, true)}
+                {formatCountdown(result.configuredDurationSeconds, true)}
+                {result.isCustomDuration
+                  ? ` (${Math.max(1, Math.round(result.configuredDurationSeconds / 60))} phút)`
+                  : ""}
               </span>
             </p>
           </div>

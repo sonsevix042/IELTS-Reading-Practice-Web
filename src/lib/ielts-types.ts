@@ -394,6 +394,8 @@ export interface AttemptResultDTO {
   passageNumber: number | null;
   durationSeconds: number;
   effectiveDurationSeconds: number;
+  configuredDurationSeconds: number;
+  isCustomDuration: boolean;
   submitReason: SubmitReasonValue;
   timeSpentSeconds: number;
   submittedAt: string;
@@ -422,6 +424,7 @@ export interface SubmitAttemptRequestDTO {
   passageNumber?: number | null;
   submitReason?: "manual" | "expired" | SubmitReasonValue;
   timeSpentSeconds: number;
+  configuredDurationSeconds?: number | null;
   answers: Record<string, string>;
   flaggedQuestions?: number[];
   highlights?: AttemptHighlightItem[];
@@ -475,6 +478,9 @@ export interface HistoryAttemptSummaryDTO {
   bandScore: number;
   isEstimatedBand: boolean;
   timeSpentSeconds: number;
+  defaultDurationSeconds: number;
+  configuredDurationSeconds: number;
+  isCustomDuration: boolean;
   submittedAt: string;
   submittedAtFormatted: string;
   questionTypeBreakdown: QuestionTypeBreakdownItem[];

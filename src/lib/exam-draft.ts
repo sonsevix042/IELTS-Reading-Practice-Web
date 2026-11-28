@@ -11,6 +11,7 @@ export interface ExamDraftPayload {
   version: 1;
   testSlug: string;
   scopeKey: string;
+  configuredDurationSeconds?: number;
   answers: Record<number, string>;
   flaggedQuestions: number[];
   highlights: TextHighlight[];
@@ -29,17 +30,31 @@ export interface ExamDraftValidationContext {
 
 export function getExamDraftScopeKey(
   selectedPassageNumber: number | null,
+  customDurationMinutes?: number | null,
 ): string {
-  return selectedPassageNumber !== null
-    ? `passage-${selectedPassageNumber}`
-    : "full";
+  const baseScope =
+    selectedPassageNumber !== null
+      ? `passage-${selectedPassageNumber}`
+      : "full";
+  if (
+    typeof customDurationMinutes === "number" &&
+    Number.isInteger(customDurationMinutes) &&
+    customDurationMinutes > 0
+  ) {
+    return `${baseScope}:duration-${customDurationMinutes}`;
+  }
+  return baseScope;
 }
 
 export function getExamDraftStorageKey(
   testSlug: string,
   selectedPassageNumber: number | null,
+  customDurationMinutes?: number | null,
 ): string {
-  return `${EXAM_DRAFT_STORAGE_PREFIX}:${testSlug}:${getExamDraftScopeKey(selectedPassageNumber)}`;
+  return `${EXAM_DRAFT_STORAGE_PREFIX}:${testSlug}:${getExamDraftScopeKey(
+    selectedPassageNumber,
+    customDurationMinutes,
+  )}`;
 }
 
 export function serializeExamDraft(payload: ExamDraftPayload): string {
@@ -105,6 +120,16 @@ export function parseExamDraft(
     parsed.remainingSeconds < 0
   ) {
     return null;
+  }
+
+  if (parsed.configuredDurationSeconds !== undefined) {
+    if (
+      typeof parsed.configuredDurationSeconds !== "number" ||
+      !Number.isInteger(parsed.configuredDurationSeconds) ||
+      parsed.configuredDurationSeconds !== context.maxDurationSeconds
+    ) {
+      return null;
+    }
   }
 
   const remainingSeconds = Math.min(
@@ -225,6 +250,9 @@ export function parseExamDraft(
     version: 1,
     testSlug: context.testSlug,
     scopeKey: context.scopeKey,
+    ...(typeof parsed.configuredDurationSeconds === "number"
+      ? { configuredDurationSeconds: parsed.configuredDurationSeconds }
+      : {}),
     answers,
     flaggedQuestions,
     highlights,

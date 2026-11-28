@@ -535,6 +535,16 @@ export function TestLibraryClient({
                       <span>Chi tiết đề</span>
                     </Button>
 
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      data-testid={`test-duration-btn-${test.slug}`}
+                      onClick={() => setSelectedTest(test)}
+                    >
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Tùy chỉnh giờ</span>
+                    </Button>
+
                     <Link
                       href={`/practice/${test.slug}`}
                       className={buttonVariants({

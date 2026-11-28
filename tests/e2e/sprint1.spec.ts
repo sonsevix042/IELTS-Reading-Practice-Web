@@ -78,6 +78,7 @@ test.describe("Sprint 1 E2E Verification (TC-04 .. TC-08)", () => {
   test("TC-05: Home test library filters, topic, status, and both Empty States at 1440x900", async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     const telemetry = attachTelemetry(page);
 

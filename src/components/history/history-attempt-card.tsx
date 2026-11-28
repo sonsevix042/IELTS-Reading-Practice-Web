@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { formatCountdown } from "@/lib/exam-timer";
+import { buildPracticeHref, formatCountdown } from "@/lib/exam-timer";
 import type { HistoryAttemptSummaryDTO } from "@/lib/ielts-types";
 
 interface HistoryAttemptCardProps {
@@ -27,9 +27,20 @@ export function HistoryAttemptCard({ attempt }: HistoryAttemptCardProps) {
       ? `Passage ${attempt.passageNumber} · Từ Full Test`
       : "Passage lẻ";
 
-  const retakeHref = isPassageFromFullTest
-    ? `/practice/${attempt.testSlug}?passage=${attempt.passageNumber}&retake=1`
-    : `/practice/${attempt.testSlug}?retake=1`;
+  const targetDurationMinutes = Math.max(
+    1,
+    Math.round(attempt.configuredDurationSeconds / 60),
+  );
+  const retakeHref = buildPracticeHref(attempt.testSlug, {
+    mode: attempt.testMode,
+    passageNumber: isPassageFromFullTest ? attempt.passageNumber : null,
+    durationMinutes: attempt.isCustomDuration ? targetDurationMinutes : null,
+    defaultDurationMinutes: Math.max(
+      1,
+      Math.round(attempt.defaultDurationSeconds / 60),
+    ),
+    retake: true,
+  });
 
   return (
     <li
@@ -68,6 +79,20 @@ export function HistoryAttemptCard({ attempt }: HistoryAttemptCardProps) {
               <strong className="font-mono font-semibold text-[#1A2230]">
                 {formatCountdown(attempt.timeSpentSeconds, true)}
               </strong>
+              <span className="text-[#4B5565]">
+                {" / "}Mục tiêu{" "}
+                <span
+                  data-testid={`history-attempt-target-duration-${attempt.attemptId}`}
+                  className="font-mono font-semibold text-[#1A2230]"
+                >
+                  {formatCountdown(attempt.configuredDurationSeconds, true)}
+                </span>
+              </span>
+              {attempt.isCustomDuration ? (
+                <span className="inline-flex items-center rounded border border-[#B8D7D4] bg-[#E8F3F1] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F5C5C]">
+                  Mục tiêu {targetDurationMinutes} phút
+                </span>
+              ) : null}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock

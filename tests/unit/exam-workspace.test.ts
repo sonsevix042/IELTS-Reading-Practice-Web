@@ -2,16 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
   addOrUpdateHighlight,
   buildHighlightedSegments,
+  buildPracticeHref,
   changeHighlightColor,
   clearPassageHighlights,
   EXAM_THEME_CONFIG,
   findPassageByQuestionNumber,
   formatCountdown,
+  getDefaultDurationSeconds,
   getInitialDurationSeconds,
   getInitialQuestionNumber,
   getTimerSeverity,
+  MAX_CUSTOM_MINUTES,
+  MIN_CUSTOM_MINUTES,
   removeHighlight,
+  resolveDurationSelection,
   resolvePassageSelection,
+  validateCustomDurationInput,
   type TextHighlight,
 } from "@/lib/exam-workspace";
 import type { SafePassageDTO } from "@/lib/ielts-types";
@@ -285,5 +291,116 @@ describe("Sprint 2 Exam Workspace Helpers (TC-01)", () => {
       const pair = dark.highlights[color];
       expect(contrastRatio(pair.ink, pair.bg)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("resolves custom and default exam duration selections with strict 5..180 bounds (Sprint 7 TC-01)", () => {
+    expect(MIN_CUSTOM_MINUTES).toBe(5);
+    expect(MAX_CUSTOM_MINUTES).toBe(180);
+
+    expect(getDefaultDurationSeconds(3600, "FULL_TEST", null)).toBe(3600);
+    expect(getDefaultDurationSeconds(3600, "FULL_TEST", 2)).toBe(1200);
+    expect(getDefaultDurationSeconds(1200, "SINGLE_PASSAGE", 1)).toBe(1200);
+    expect(getDefaultDurationSeconds(1800, "SINGLE_PASSAGE", 1)).toBe(1200);
+
+    expect(getInitialDurationSeconds(3600, "FULL_TEST", null, 5400)).toBe(5400);
+    expect(getInitialDurationSeconds(3600, "FULL_TEST", null, 240)).toBe(3600);
+
+    expect(resolveDurationSelection(undefined, 3600)).toEqual({
+      durationSeconds: 3600,
+      durationMinutes: 60,
+      isCustomDuration: false,
+      warning: null,
+    });
+
+    expect(resolveDurationSelection("60", 3600)).toEqual({
+      durationSeconds: 3600,
+      durationMinutes: 60,
+      isCustomDuration: false,
+      warning: null,
+    });
+
+    expect(resolveDurationSelection("90", 3600)).toEqual({
+      durationSeconds: 5400,
+      durationMinutes: 90,
+      isCustomDuration: true,
+      warning: null,
+    });
+
+    expect(resolveDurationSelection("5", 1200)).toEqual({
+      durationSeconds: 300,
+      durationMinutes: 5,
+      isCustomDuration: true,
+      warning: null,
+    });
+
+    for (const bad of ["", "  ", ["45", "60"], "abc", "45.5", "0", "4", "-10", "181"]) {
+      const res = resolveDurationSelection(bad, 3600);
+      expect(res.durationSeconds).toBe(3600);
+      expect(res.durationMinutes).toBe(60);
+      expect(res.isCustomDuration).toBe(false);
+      expect(res.warning).toBeTruthy();
+    }
+
+    expect(validateCustomDurationInput("45")).toEqual({ valid: true, minutes: 45 });
+    expect(validateCustomDurationInput(" 180 ")).toEqual({ valid: true, minutes: 180 });
+    for (const badInput of ["", "0", "4", "181", "abc", "45.5"]) {
+      expect(validateCustomDurationInput(badInput).valid).toBe(false);
+    }
+  });
+
+  it("computes proportional timer severity for short custom durations and builds clean practice URLs (Sprint 7 TC-01)", () => {
+    // 5-minute custom session (300s): 25% = 75s warning, max(30s, 10%) = 30s critical
+    expect(getTimerSeverity(300, 300)).toBe("normal");
+    expect(getTimerSeverity(76, 300)).toBe("normal");
+    expect(getTimerSeverity(75, 300)).toBe("warning");
+    expect(getTimerSeverity(31, 300)).toBe("warning");
+    expect(getTimerSeverity(30, 300)).toBe("critical");
+    expect(getTimerSeverity(0, 300)).toBe("expired");
+
+    // 10-minute custom session (600s): 25% = 150s warning, 10% = 60s critical
+    expect(getTimerSeverity(151, 600)).toBe("normal");
+    expect(getTimerSeverity(150, 600)).toBe("warning");
+    expect(getTimerSeverity(60, 600)).toBe("critical");
+
+    expect(
+      buildPracticeHref("academic-full-test-01", {
+        mode: "FULL_TEST",
+        durationMinutes: 60,
+      }),
+    ).toBe("/practice/academic-full-test-01");
+
+    expect(
+      buildPracticeHref("academic-full-test-01", {
+        mode: "FULL_TEST",
+        durationMinutes: 90,
+        retake: true,
+      }),
+    ).toBe("/practice/academic-full-test-01?duration=90&retake=1");
+
+    expect(
+      buildPracticeHref("academic-full-test-01", {
+        mode: "FULL_TEST",
+        passageNumber: 2,
+        durationMinutes: 20,
+      }),
+    ).toBe("/practice/academic-full-test-01?passage=2");
+
+    expect(
+      buildPracticeHref("academic-full-test-01", {
+        mode: "FULL_TEST",
+        passageNumber: 2,
+        durationMinutes: 15,
+        retake: true,
+      }),
+    ).toBe("/practice/academic-full-test-01?passage=2&duration=15&retake=1");
+
+    expect(
+      buildPracticeHref("custom-45m-test", {
+        mode: "FULL_TEST",
+        durationMinutes: 60,
+        defaultDurationMinutes: 45,
+        retake: true,
+      }),
+    ).toBe("/practice/custom-45m-test?duration=60&retake=1");
   });
 });

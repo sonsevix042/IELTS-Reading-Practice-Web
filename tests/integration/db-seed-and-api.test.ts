@@ -28,10 +28,13 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       }
     }
 
-    execSync("npx prisma db push --skip-generate --accept-data-loss", {
-      stdio: "pipe",
-      env: { ...process.env, DATABASE_URL: "file:./test.db" },
-    });
+    execSync(
+      "npx prisma generate --schema=prisma/schema.sqlite.prisma && npx prisma db push --schema=prisma/schema.sqlite.prisma --skip-generate --accept-data-loss",
+      {
+        stdio: "pipe",
+        env: { ...process.env, DATABASE_URL: "file:./test.db" },
+      },
+    );
 
     ({ prisma } = await import("@/lib/prisma"));
     ({ runSeed } = await import("../../prisma/seed"));
@@ -48,7 +51,7 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       "@/app/api/attempts/[attemptId]/route"
     ));
     ({ IELTS_READING_JSON_TEMPLATE } = await import("@/lib/test-template"));
-  });
+  }, 60_000);
 
   afterAll(async () => {
     if (prisma) {
@@ -57,9 +60,24 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
     }
   });
 
-  it("TC-02: runs seed twice idempotently and preserves user-imported isSeeded=false tests", async () => {
+  it("TC-02: runs seed twice idempotently across all 11 tests and preserves user-imported isSeeded=false tests", async () => {
     const first = await runSeed();
-    expect(first.seededSlugs.length).toBeGreaterThanOrEqual(3);
+    expect(first.seededSlugs.length).toBeGreaterThanOrEqual(11);
+    expect(first.seededSlugs).toEqual(
+      expect.arrayContaining([
+        "academic-full-test-01",
+        "ancient-obsidian-maritime-networks",
+        "mycorrhizal-forest-communication",
+        "cambridge-19-test-1",
+        "cambridge-19-test-2",
+        "cambridge-19-test-3",
+        "cambridge-19-test-4",
+        "cambridge-21-test-1",
+        "cambridge-21-test-2",
+        "cambridge-21-test-3",
+        "cambridge-21-test-4",
+      ]),
+    );
 
     // Import a custom test before running seed the 2nd time
     const customPayload = JSON.parse(
@@ -104,7 +122,7 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
       { params: Promise.resolve({ slug: "custom-user-preserved-test" }) },
     );
     expect(delRes.status).toBe(200);
-  });
+  }, 60_000);
 
   it("TC-03: enforces API status codes 200, 201, 400, 403, 404, 409, 413 cleanly", async () => {
     // GET /api/tests valid + invalid enum query params
@@ -1209,6 +1227,388 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
         expect(payloadText).not.toContain("evidenceQuote");
         expect(payloadText).not.toContain("evidenceParagraphLabel");
       }
+    } finally {
+      if (createdAttemptIds.length > 0) {
+        await prisma.attempt.deleteMany({
+          where: { id: { in: createdAttemptIds } },
+        });
+      }
+    }
+  });
+
+  it("TC-08 (Sprint 7): persists custom configuredDurationSeconds, validates bounds, supports all 3 gradedDetailsJson shapes & preserves Zero Answer Leakage", async () => {
+    const createdAttemptIds: string[] = [];
+
+    try {
+      // 1. Custom 90-minute Full Test submit with timeSpentSeconds = 4500 (> 60m default, valid <= 5400)
+      const post90Res = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "FULL_TEST",
+            passageNumber: null,
+            submitReason: "manual",
+            timeSpentSeconds: 4500,
+            configuredDurationSeconds: 5400,
+            answers: { "1": "TRUE" },
+            flaggedQuestions: [1],
+            highlights: [],
+          }),
+        }),
+      );
+      expect(post90Res.status).toBe(201);
+      const post90Json = (await post90Res.json()) as {
+        attemptId: string;
+        result: {
+          durationSeconds: number;
+          effectiveDurationSeconds: number;
+          configuredDurationSeconds: number;
+          isCustomDuration: boolean;
+          timeSpentSeconds: number;
+        };
+      };
+      createdAttemptIds.push(post90Json.attemptId);
+      expect(post90Json.result.durationSeconds).toBe(3600);
+      expect(post90Json.result.configuredDurationSeconds).toBe(5400);
+      expect(post90Json.result.effectiveDurationSeconds).toBe(5400);
+      expect(post90Json.result.isCustomDuration).toBe(true);
+      expect(post90Json.result.timeSpentSeconds).toBe(4500);
+
+      // Re-read from GET /api/attempts/[id]
+      const get90Res = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${post90Json.attemptId}`),
+        { params: Promise.resolve({ attemptId: post90Json.attemptId }) },
+      );
+      expect(get90Res.status).toBe(200);
+      const get90Json = (await get90Res.json()) as {
+        result: {
+          configuredDurationSeconds: number;
+          effectiveDurationSeconds: number;
+          isCustomDuration: boolean;
+          timeSpentSeconds: number;
+        };
+      };
+      expect(get90Json.result.configuredDurationSeconds).toBe(5400);
+      expect(get90Json.result.effectiveDurationSeconds).toBe(5400);
+      expect(get90Json.result.isCustomDuration).toBe(true);
+      expect(get90Json.result.timeSpentSeconds).toBe(4500);
+
+      // 2. Early submit with custom 5-min single-passage scope (300s)
+      const post5mRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "SINGLE_PASSAGE",
+            passageNumber: 2,
+            submitReason: "manual",
+            timeSpentSeconds: 120,
+            configuredDurationSeconds: 300,
+            answers: {},
+            flaggedQuestions: [],
+            highlights: [],
+          }),
+        }),
+      );
+      expect(post5mRes.status).toBe(201);
+      const post5mJson = (await post5mRes.json()) as {
+        attemptId: string;
+        result: {
+          configuredDurationSeconds: number;
+          effectiveDurationSeconds: number;
+          isCustomDuration: boolean;
+          timeSpentSeconds: number;
+        };
+      };
+      createdAttemptIds.push(post5mJson.attemptId);
+      expect(post5mJson.result.configuredDurationSeconds).toBe(300);
+      expect(post5mJson.result.effectiveDurationSeconds).toBe(300);
+      expect(post5mJson.result.isCustomDuration).toBe(true);
+      expect(post5mJson.result.timeSpentSeconds).toBe(120);
+
+      // 3. Invalid configuredDurationSeconds return 400; timeSpentSeconds > configured clamps safely
+      for (const badBody of [
+        {
+          testSlug: "academic-full-test-01",
+          mode: "FULL_TEST",
+          timeSpentSeconds: 60,
+          configuredDurationSeconds: 240,
+          answers: {},
+        },
+        {
+          testSlug: "academic-full-test-01",
+          mode: "FULL_TEST",
+          timeSpentSeconds: 60,
+          configuredDurationSeconds: 10860,
+          answers: {},
+        },
+        {
+          testSlug: "academic-full-test-01",
+          mode: "FULL_TEST",
+          timeSpentSeconds: 60,
+          configuredDurationSeconds: 1830,
+          answers: {},
+        },
+        {
+          testSlug: "academic-full-test-01",
+          mode: "FULL_TEST",
+          timeSpentSeconds: 60,
+          configuredDurationSeconds: 45.5,
+          answers: {},
+        },
+      ]) {
+        const badRes = await submitAttempt(
+          new NextRequest("http://localhost:3100/api/attempts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(badBody),
+          }),
+        );
+        expect(badRes.status).toBe(400);
+      }
+
+      const clampedRes = await submitAttempt(
+        new NextRequest("http://localhost:3100/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testSlug: "academic-full-test-01",
+            mode: "FULL_TEST",
+            timeSpentSeconds: 5500,
+            configuredDurationSeconds: 5400,
+            answers: {},
+          }),
+        }),
+      );
+      expect(clampedRes.status).toBe(201);
+      const clampedJson = (await clampedRes.json()) as {
+        attemptId: string;
+        result: { timeSpentSeconds: number; configuredDurationSeconds: number };
+      };
+      createdAttemptIds.push(clampedJson.attemptId);
+      expect(clampedJson.result.configuredDurationSeconds).toBe(5400);
+      expect(clampedJson.result.timeSpentSeconds).toBe(5400);
+
+      // 4. Backward compatibility for Sprint 4-6 object (missing configuredDurationSeconds) AND legacy array GradedQuestionDetail[]
+      const singleTest = await prisma.test.findUnique({
+        where: { slug: "ancient-obsidian-maritime-networks" },
+        select: { id: true },
+      });
+      const fullTest = await prisma.test.findUnique({
+        where: { slug: "academic-full-test-01" },
+        select: { id: true },
+      });
+      expect(singleTest).not.toBeNull();
+      expect(fullTest).not.toBeNull();
+
+      const singleTotalQuestions = await prisma.question.count({
+        where: { group: { passage: { testId: singleTest!.id } } },
+      });
+      const fullTotalQuestions = await prisma.question.count({
+        where: { group: { passage: { testId: fullTest!.id } } },
+      });
+
+      const sprint46Row = await prisma.attempt.create({
+        data: {
+          testId: singleTest!.id,
+          mode: "SINGLE_PASSAGE",
+          passageNumber: 1,
+          status: "COMPLETED",
+          submitReason: "MANUAL",
+          score: 1,
+          totalQuestions: singleTotalQuestions,
+          accuracyPercent: 7.7,
+          bandScore: 4.0,
+          isEstimatedBand: true,
+          timeSpentSeconds: 600,
+          answersJson: JSON.stringify({ "1": "TRUE" }),
+          flaggedJson: "[]",
+          highlightsJson: "[]",
+          gradedDetailsJson: JSON.stringify({
+            details: [
+              {
+                questionNumber: 1,
+                questionType: "TFNG",
+                status: "CORRECT",
+                userAnswer: "TRUE",
+                correctAnswer: "TRUE",
+                acceptedAnswers: ["TRUE"],
+                explanation: "Legacy details key.",
+                evidenceQuote: "Obsidian.",
+                evidenceParagraphLabel: "A",
+              },
+            ],
+            passageBreakdown: [],
+            questionTypeBreakdown: [
+              {
+                questionType: "TFNG",
+                label: "True / False / Not Given",
+                shortLabel: "TFNG",
+                categoryVi: "Phán đoán",
+                totalQuestions: 1,
+                correctCount: 1,
+                incorrectCount: 0,
+                unansweredCount: 0,
+                accuracyPercent: 100,
+              },
+            ],
+          }),
+        },
+        select: { id: true },
+      });
+      createdAttemptIds.push(sprint46Row.id);
+
+      const arrayLegacyRow = await prisma.attempt.create({
+        data: {
+          testId: fullTest!.id,
+          mode: "FULL_TEST",
+          passageNumber: null,
+          status: "COMPLETED",
+          submitReason: "MANUAL",
+          score: 1,
+          totalQuestions: fullTotalQuestions,
+          accuracyPercent: 2.5,
+          bandScore: 1.0,
+          isEstimatedBand: false,
+          timeSpentSeconds: 900,
+          answersJson: JSON.stringify({ "1": "TRUE", "2": "TRUE" }),
+          flaggedJson: "[]",
+          highlightsJson: "[]",
+          gradedDetailsJson: JSON.stringify([
+            {
+              questionNumber: 1,
+              questionType: "TFNG",
+              status: "CORRECT",
+              userAnswer: "TRUE",
+              correctAnswer: "TRUE",
+              acceptedAnswers: ["TRUE"],
+              explanation: "Array snapshot item 1.",
+              evidenceQuote: "Quote 1",
+              evidenceParagraphLabel: "A",
+            },
+            {
+              questionNumber: 2,
+              questionType: "TFNG",
+              status: "INCORRECT",
+              userAnswer: "TRUE",
+              correctAnswer: "FALSE",
+              acceptedAnswers: ["FALSE"],
+              explanation: "Array snapshot item 2.",
+              evidenceQuote: "Quote 2",
+              evidenceParagraphLabel: "A",
+            },
+          ]),
+        },
+        select: { id: true },
+      });
+      createdAttemptIds.push(arrayLegacyRow.id);
+
+      const sprint46GetRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${sprint46Row.id}`),
+        { params: Promise.resolve({ attemptId: sprint46Row.id }) },
+      );
+      expect(sprint46GetRes.status).toBe(200);
+      const sprint46GetJson = (await sprint46GetRes.json()) as {
+        result: {
+          configuredDurationSeconds: number;
+          effectiveDurationSeconds: number;
+          isCustomDuration: boolean;
+          questions: Array<{ questionNumber: number; status: string }>;
+        };
+      };
+      expect(sprint46GetJson.result.configuredDurationSeconds).toBe(1200);
+      expect(sprint46GetJson.result.effectiveDurationSeconds).toBe(1200);
+      expect(sprint46GetJson.result.isCustomDuration).toBe(false);
+      expect(sprint46GetJson.result.questions[0]?.status).toBe("CORRECT");
+
+      const arrayGetRes = await getAttemptById(
+        new Request(`http://localhost:3100/api/attempts/${arrayLegacyRow.id}`),
+        { params: Promise.resolve({ attemptId: arrayLegacyRow.id }) },
+      );
+      expect(arrayGetRes.status).toBe(200);
+      const arrayGetJson = (await arrayGetRes.json()) as {
+        result: {
+          configuredDurationSeconds: number;
+          effectiveDurationSeconds: number;
+          isCustomDuration: boolean;
+          questions: Array<{ questionNumber: number; status: string }>;
+        };
+      };
+      expect(arrayGetJson.result.configuredDurationSeconds).toBe(3600);
+      expect(arrayGetJson.result.effectiveDurationSeconds).toBe(3600);
+      expect(arrayGetJson.result.isCustomDuration).toBe(false);
+      expect(arrayGetJson.result.questions.length).toBeGreaterThanOrEqual(2);
+
+      // GET /api/attempts verifies all 4 rows cleanly (Sprint 7 + Sprint 4-6 + array legacy)
+      const listRes = await listAttempts(
+        new NextRequest("http://localhost:3100/api/attempts"),
+      );
+      expect(listRes.status).toBe(200);
+      const listJson = (await listRes.json()) as {
+        attempts: Array<{
+          attemptId: string;
+          defaultDurationSeconds: number;
+          configuredDurationSeconds: number;
+          isCustomDuration: boolean;
+          questionTypeBreakdown: Array<{
+            questionType: string;
+            correctCount: number;
+            totalQuestions: number;
+          }>;
+        }>;
+      };
+
+      const item90 = listJson.attempts.find((a) => a.attemptId === post90Json.attemptId);
+      expect(item90).toMatchObject({
+        defaultDurationSeconds: 3600,
+        configuredDurationSeconds: 5400,
+        isCustomDuration: true,
+      });
+
+      const item5m = listJson.attempts.find((a) => a.attemptId === post5mJson.attemptId);
+      expect(item5m).toMatchObject({
+        defaultDurationSeconds: 1200,
+        configuredDurationSeconds: 300,
+        isCustomDuration: true,
+      });
+
+      const item46 = listJson.attempts.find((a) => a.attemptId === sprint46Row.id);
+      expect(item46).toMatchObject({
+        defaultDurationSeconds: 1200,
+        configuredDurationSeconds: 1200,
+        isCustomDuration: false,
+      });
+      expect(item46?.questionTypeBreakdown[0]).toMatchObject({
+        questionType: "TFNG",
+        correctCount: 1,
+        totalQuestions: 1,
+      });
+
+      const itemArray = listJson.attempts.find((a) => a.attemptId === arrayLegacyRow.id);
+      expect(itemArray).toMatchObject({
+        defaultDurationSeconds: 3600,
+        configuredDurationSeconds: 3600,
+        isCustomDuration: false,
+      });
+      expect(itemArray?.questionTypeBreakdown[0]).toMatchObject({
+        questionType: "TFNG",
+        correctCount: 1,
+        totalQuestions: 2,
+      });
+
+      // Zero Answer Leakage remains intact
+      const detailLeakCheck = await (
+        await getTestBySlug(
+          new Request("http://localhost:3100/api/tests/cambridge-19-test-1"),
+          { params: Promise.resolve({ slug: "cambridge-19-test-1" }) },
+        )
+      ).text();
+      expect(detailLeakCheck).not.toContain("acceptedAnswers");
+      expect(detailLeakCheck).not.toContain('"explanation"');
+      expect(detailLeakCheck).not.toContain("evidenceQuote");
     } finally {
       if (createdAttemptIds.length > 0) {
         await prisma.attempt.deleteMany({

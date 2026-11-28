@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TestMode {
+  SINGLE_PASSAGE
+  FULL_TEST
+}
+
+enum QuestionType {
+  FILL_BLANK
+  SUMMARY_COMPLETION
+  TABLE_COMPLETION
+  SHORT_ANSWER
+  TFNG
+  YNNG
+  MCQ_SINGLE
+  MCQ_MULTI
+  MATCHING_HEADINGS
+  MATCHING_INFORMATION
+  MATCHING_FEATURES
+  MATCHING_SENTENCE_ENDINGS
+  SUMMARY_WORD_BANK
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum SubmitReason {
+  MANUAL
+  EXPIRED
+}
+
+model Test {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  source          String
+  topic           String
+  mode            TestMode
+  durationSeconds Int
+  description     String?
+  isSeeded        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  passages Passage[]
+  attempts Attempt[]
+}
+
+model Passage {
+  id             String          @id @default(cuid())
+  testId         String
+  passageNumber  Int
+  title          String
+  subtitle       String?
+  paragraphsJson String
+
+  test           Test            @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionGroups QuestionGroup[]
+  questions      Question[]
+
+  @@unique([testId, passageNumber])
+}
+
+model QuestionGroup {
+  id                String       @id @default(cuid())
+  passageId         String
+  orderIndex        Int
+  questionType      QuestionType
+  startQuestion     Int
+  endQuestion       Int
+  instruction       String
+  wordLimit         Int?
+  wordLimitLabel    String?
+  sharedOptionsJson String?
+  groupBodyJson     String?
+  multiSelectCount  Int?
+
+  passage   Passage    @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@unique([passageId, orderIndex])
+}
+
+model Question {
+  id                     String        @id @default(cuid())
+  groupId                String
+  passageId              String
+  questionNumber         Int
+  prompt                 String
+  optionsJson            String?
+  acceptedAnswersJson    String
+  explanation            String
+  evidenceQuote          String
+  evidenceParagraphLabel String?
+
+  group   QuestionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  passage Passage       @relation(fields: [passageId], references: [id], onDelete: Cascade)
+
+  @@unique([passageId, questionNumber])
+}
+
+model Attempt {
+  id                String        @id @default(cuid())
+  testId            String
+  mode              TestMode
+  passageNumber     Int?
+  status            AttemptStatus @default(IN_PROGRESS)
+  submitReason      SubmitReason  @default(MANUAL)
+  score             Int?
+  totalQuestions    Int
+  accuracyPercent   Float         @default(0)
+  bandScore         Float?
+  isEstimatedBand   Boolean       @default(false)
+  timeSpentSeconds  Int           @default(0)
+  answersJson       String        @default("{}")
+  flaggedJson       String        @default("[]")
+  highlightsJson    String        @default("[]")
+  gradedDetailsJson String        @default("[]")
+  startedAt         DateTime      @default(now())
+  submittedAt       DateTime?
+
+  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId, submittedAt])
+  @@index([status, submittedAt])
+}

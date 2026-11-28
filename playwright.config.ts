@@ -19,7 +19,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "npx prisma db push --force-reset --skip-generate && npx tsx prisma/seed.ts && npx next dev -p 3100 -H 127.0.0.1",
+      "npx prisma generate --schema=prisma/schema.sqlite.prisma && npx prisma db push --schema=prisma/schema.sqlite.prisma --force-reset --skip-generate && npx tsx prisma/seed.ts && npx next dev -p 3100 -H 127.0.0.1",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 120000,

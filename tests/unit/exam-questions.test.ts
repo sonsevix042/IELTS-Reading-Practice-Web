@@ -385,5 +385,55 @@ describe("Sprint 3 Exam Questions, Word Count, MCQ_MULTI & Draft Logic (TC-01)",
       expect(contrastRatio(tokens.activeRing, tokens.cardBg)).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it("isolates exam draft storage keys by custom duration and rejects mismatched configuredDurationSeconds (Sprint 7 TC-01)", () => {
+    expect(getExamDraftScopeKey(null)).toBe("full");
+    expect(getExamDraftScopeKey(null, 90)).toBe("full:duration-90");
+    expect(getExamDraftScopeKey(2, 15)).toBe("passage-2:duration-15");
+
+    const defaultKey = getExamDraftStorageKey("academic-full-test-01", null);
+    const custom90Key = getExamDraftStorageKey("academic-full-test-01", null, 90);
+    const passage2CustomKey = getExamDraftStorageKey("academic-full-test-01", 2, 15);
+    expect(custom90Key).toBe(
+      "ielts-studio-exam-draft-v1:academic-full-test-01:full:duration-90",
+    );
+    expect(defaultKey).not.toBe(custom90Key);
+    expect(passage2CustomKey).toBe(
+      "ielts-studio-exam-draft-v1:academic-full-test-01:passage-2:duration-15",
+    );
+
+    const draft90: ExamDraftPayload = {
+      version: 1,
+      testSlug: "academic-full-test-01",
+      scopeKey: "full:duration-90",
+      configuredDurationSeconds: 5400,
+      answers: { 14: "i" },
+      flaggedQuestions: [],
+      highlights: [],
+      remainingSeconds: 5100,
+      activePassageNumber: 2,
+      activeQuestionNumber: 14,
+      updatedAt: "2026-11-28T10:00:00.000Z",
+    };
+
+    const raw = serializeExamDraft(draft90);
+    const validParsed = parseExamDraft(raw, {
+      testSlug: "academic-full-test-01",
+      scopeKey: "full:duration-90",
+      maxDurationSeconds: 5400,
+      visiblePassages: samplePassages,
+    });
+    expect(validParsed).not.toBeNull();
+    expect(validParsed!.remainingSeconds).toBe(5100);
+
+    // Reject if configuredDurationSeconds differs from current context.maxDurationSeconds
+    const mismatchedParsed = parseExamDraft(raw, {
+      testSlug: "academic-full-test-01",
+      scopeKey: "full:duration-90",
+      maxDurationSeconds: 3600,
+      visiblePassages: samplePassages,
+    });
+    expect(mismatchedParsed).toBeNull();
+  });
 });
 

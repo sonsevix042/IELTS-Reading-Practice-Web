@@ -28,6 +28,7 @@ import {
   EXAM_THEME_CONFIG,
   findPassageByQuestionNumber,
   formatCountdown,
+  getDefaultDurationSeconds,
   getExamDraftScopeKey,
   getExamDraftStorageKey,
   getInitialDurationSeconds,
@@ -73,6 +74,10 @@ interface PracticeWorkspaceProps {
   test: TestDetailDTO;
   selectedPassageNumber: number | null;
   warning: string | null;
+  durationWarning?: string | null;
+  initialDurationSeconds?: number;
+  configuredDurationMinutes?: number;
+  isCustomDuration?: boolean;
   isRetake?: boolean;
 }
 
@@ -106,6 +111,10 @@ export function PracticeWorkspace({
   test,
   selectedPassageNumber,
   warning,
+  durationWarning = null,
+  initialDurationSeconds: initialDurationSecondsProp,
+  configuredDurationMinutes: configuredDurationMinutesProp,
+  isCustomDuration: isCustomDurationProp,
   isRetake = false,
 }: PracticeWorkspaceProps) {
   const visiblePassages = useMemo(
@@ -124,11 +133,22 @@ export function PracticeWorkspace({
     visiblePassages,
     initialPassageNumber,
   );
-  const initialDurationSeconds = getInitialDurationSeconds(
+  const defaultDurationSeconds = getDefaultDurationSeconds(
     test.durationSeconds,
     test.mode,
     selectedPassageNumber,
   );
+  const initialDurationSeconds = getInitialDurationSeconds(
+    test.durationSeconds,
+    test.mode,
+    selectedPassageNumber,
+    initialDurationSecondsProp,
+  );
+  const configuredDurationMinutes =
+    configuredDurationMinutesProp ??
+    Math.max(1, Math.round(initialDurationSeconds / 60));
+  const isCustomDuration =
+    isCustomDurationProp ?? initialDurationSeconds !== defaultDurationSeconds;
 
   const isDesktop = useSyncExternalStore(
     subscribeDesktopMedia,
@@ -143,6 +163,8 @@ export function PracticeWorkspace({
   );
   const [mobileTab, setMobileTab] = useState<MobileTab>("passage");
   const [warningDismissed, setWarningDismissed] = useState(false);
+  const [durationWarningDismissed, setDurationWarningDismissed] =
+    useState(false);
 
   const [fontSize, setFontSize] = useState<ExamFontSize>("M");
   const [theme, setTheme] = useState<ExamTheme>("light");
@@ -208,10 +230,17 @@ export function PracticeWorkspace({
     selectedPassageNumber === null &&
     visiblePassages.length > 1;
 
-  const scopeKey = getExamDraftScopeKey(selectedPassageNumber);
+  const draftCustomDurationMinutes = isCustomDuration
+    ? configuredDurationMinutes
+    : null;
+  const scopeKey = getExamDraftScopeKey(
+    selectedPassageNumber,
+    draftCustomDurationMinutes,
+  );
   const draftStorageKey = getExamDraftStorageKey(
     test.slug,
     selectedPassageNumber,
+    draftCustomDurationMinutes,
   );
   const draftContext = useMemo(
     () => ({
@@ -264,6 +293,7 @@ export function PracticeWorkspace({
             passageNumber: selectedPassageNumber,
             submitReason: reason,
             timeSpentSeconds,
+            configuredDurationSeconds: initialDurationSeconds,
             answers: currentData.answers,
             flaggedQuestions: Array.from(currentData.flaggedQuestions).sort(
               (a, b) => a - b,
@@ -312,7 +342,14 @@ export function PracticeWorkspace({
         }
       }
     },
-    [draftStorageKey, router, selectedPassageNumber, test.mode, test.slug],
+    [
+      draftStorageKey,
+      initialDurationSeconds,
+      router,
+      selectedPassageNumber,
+      test.mode,
+      test.slug,
+    ],
   );
 
   const submitAttemptToServerRef = useRef(submitAttemptToServer);
@@ -455,6 +492,7 @@ export function PracticeWorkspace({
       version: 1,
       testSlug: test.slug,
       scopeKey,
+      configuredDurationSeconds: initialDurationSeconds,
       answers,
       flaggedQuestions: Array.from(flaggedQuestions).sort((a, b) => a - b),
       highlights,
@@ -476,6 +514,7 @@ export function PracticeWorkspace({
     isSubmitting,
     test.slug,
     scopeKey,
+    initialDurationSeconds,
     draftStorageKey,
     answers,
     flaggedQuestions,
@@ -799,9 +838,27 @@ export function PracticeWorkspace({
     return null;
   }
 
-  const timerSeverity = getTimerSeverity(remainingSeconds);
+  const timerSeverity = getTimerSeverity(remainingSeconds, initialDurationSeconds);
   const formattedTime = formatCountdown(remainingSeconds, showSeconds);
   const popoverDismissKey = `${isDesktop}-${activePassage.passageNumber}-${mobileTab}`;
+  const activeWarningBanners = [
+    warning && !warningDismissed
+      ? {
+          key: "passage",
+          testId: "passage-warning-banner",
+          message: warning,
+          onDismiss: () => setWarningDismissed(true),
+        }
+      : null,
+    durationWarning && !durationWarningDismissed
+      ? {
+          key: "duration",
+          testId: "duration-warning-banner",
+          message: durationWarning,
+          onDismiss: () => setDurationWarningDismissed(true),
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <div
@@ -827,6 +884,8 @@ export function PracticeWorkspace({
         themeTokens={themeTokens}
         formattedTime={formattedTime}
         timerSeverity={timerSeverity}
+        configuredDurationMinutes={configuredDurationMinutes}
+        isCustomDuration={isCustomDuration}
         showSeconds={showSeconds}
         onToggleShowSeconds={handleToggleShowSeconds}
         isSubmitted={isSubmitted}
@@ -837,11 +896,12 @@ export function PracticeWorkspace({
         }}
       />
 
-      {warning && !warningDismissed ? (
+      {activeWarningBanners.map((banner) => (
         <div
+          key={banner.key}
           role="status"
           aria-live="polite"
-          data-testid="passage-warning-banner"
+          data-testid={banner.testId}
           style={{
             backgroundColor: theme === "dark" ? "#3B2B0F" : "#FEF6E6",
             borderColor: theme === "dark" ? "#D97706" : "#F1D59B",
@@ -854,18 +914,18 @@ export function PracticeWorkspace({
               className="h-4 w-4 shrink-0"
               aria-hidden="true"
             />
-            <p className="min-w-0 font-medium">{warning}</p>
+            <p className="min-w-0 font-medium">{banner.message}</p>
           </div>
           <button
             type="button"
             aria-label="Đóng thông báo"
-            onClick={() => setWarningDismissed(true)}
+            onClick={banner.onDismiss}
             className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:opacity-75 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-      ) : null}
+      ))}
 
       <main
         id="main-content"

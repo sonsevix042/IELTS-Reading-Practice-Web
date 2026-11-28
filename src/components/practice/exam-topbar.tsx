@@ -25,6 +25,8 @@ interface ExamTopbarProps {
   themeTokens: ExamThemeTokens;
   formattedTime: string;
   timerSeverity: TimerSeverity;
+  configuredDurationMinutes: number;
+  isCustomDuration: boolean;
   showSeconds: boolean;
   onToggleShowSeconds: () => void;
   isSubmitted: boolean;
@@ -65,6 +67,8 @@ export function ExamTopbar({
   themeTokens,
   formattedTime,
   timerSeverity,
+  configuredDurationMinutes,
+  isCustomDuration,
   showSeconds,
   onToggleShowSeconds,
   isSubmitted,
@@ -204,7 +208,21 @@ export function ExamTopbar({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isCustomDuration ? (
+              <span
+                data-testid="exam-target-duration-badge"
+                style={{
+                  backgroundColor: themeTokens.accentSoftBg,
+                  borderColor: themeTokens.accentSoftBorder,
+                  color: theme === "dark" ? "#7ADFD6" : themeTokens.accent,
+                }}
+                className="inline-flex h-8 shrink-0 items-center rounded-lg border px-2 text-[11px] font-semibold whitespace-nowrap"
+              >
+                Mục tiêu: {configuredDurationMinutes} phút
+              </span>
+            ) : null}
+
             <div
               data-testid="exam-timer"
               data-timer-state={timerSeverity}

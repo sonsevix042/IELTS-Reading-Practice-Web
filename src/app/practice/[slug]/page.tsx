@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PracticeWorkspace } from "@/components/practice/practice-workspace";
+import {
+  getDefaultDurationSeconds,
+  resolveDurationSelection,
+} from "@/lib/exam-timer";
 import { resolvePassageSelection } from "@/lib/exam-workspace";
 import { getTestDetailBySlug } from "@/lib/test-service";
 
@@ -10,6 +14,7 @@ interface PracticePageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     passage?: string | string[];
+    duration?: string | string[];
     retake?: string | string[];
   }>;
 }
@@ -47,6 +52,21 @@ export default async function PracticeExamPage({
     test.passages.length,
   );
 
+  const defaultDurationSeconds = getDefaultDurationSeconds(
+    test.durationSeconds,
+    test.mode,
+    selectedPassageNumber,
+  );
+  const {
+    durationSeconds: initialDurationSeconds,
+    durationMinutes: configuredDurationMinutes,
+    isCustomDuration,
+    warning: durationWarning,
+  } = resolveDurationSelection(
+    resolvedSearchParams.duration,
+    defaultDurationSeconds,
+  );
+
   const rawRetake = Array.isArray(resolvedSearchParams.retake)
     ? resolvedSearchParams.retake[0]
     : resolvedSearchParams.retake;
@@ -54,10 +74,14 @@ export default async function PracticeExamPage({
 
   return (
     <PracticeWorkspace
-      key={`${test.slug}:${selectedPassageNumber ?? "full"}:${isRetake ? "retake" : "normal"}`}
+      key={`${test.slug}:${selectedPassageNumber ?? "full"}:${initialDurationSeconds}:${isRetake ? "retake" : "normal"}`}
       test={test}
       selectedPassageNumber={selectedPassageNumber}
       warning={warning}
+      durationWarning={durationWarning}
+      initialDurationSeconds={initialDurationSeconds}
+      configuredDurationMinutes={configuredDurationMinutes}
+      isCustomDuration={isCustomDuration}
       isRetake={isRetake}
     />
   );
