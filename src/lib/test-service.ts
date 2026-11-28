@@ -471,9 +471,9 @@ async function createNestedPassages(
         select: { id: true },
       });
 
-      for (const q of group.questions) {
-        await tx.question.create({
-          data: {
+      if (group.questions.length > 0) {
+        await tx.question.createMany({
+          data: group.questions.map((q) => ({
             groupId: createdGroup.id,
             passageId: createdPassage.id,
             questionNumber: q.questionNumber,
@@ -483,8 +483,7 @@ async function createNestedPassages(
             explanation: q.explanation,
             evidenceQuote: q.evidenceQuote,
             evidenceParagraphLabel: q.evidenceParagraphLabel,
-          },
-          select: { id: true },
+          })),
         });
       }
     }
@@ -518,7 +517,7 @@ export async function createImportedTest(
 
     await createNestedPassages(tx, created.id, payload);
     return created;
-  });
+  }, { maxWait: 15000, timeout: 60000 });
 }
 
 export async function upsertSeedTest(
@@ -572,7 +571,7 @@ export async function upsertSeedTest(
 
     await createNestedPassages(tx, created.id, payload);
     return created;
-  });
+  }, { maxWait: 15000, timeout: 60000 });
 }
 
 export async function deleteNonSeededTestBySlug(slug: string): Promise<
