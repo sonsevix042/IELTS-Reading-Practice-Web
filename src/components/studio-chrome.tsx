@@ -44,7 +44,10 @@ export function StudioFooter() {
 
 export function StudioChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isPracticeRoute = pathname?.startsWith("/practice/") ?? false;
+  const isPracticeRoute =
+    (pathname?.startsWith("/practice/") ||
+      pathname?.startsWith("/study/session")) ??
+    false;
   const [fullViewportMode, setFullViewportMode] = useState(false);
   const prevPathnameRef = useRef(pathname);
 

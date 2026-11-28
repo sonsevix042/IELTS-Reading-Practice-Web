@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, ArrowUp, Check, Flag } from "lucide-react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import {
   checkWordLimit,
   FONT_SIZE_CONFIG,
@@ -41,6 +41,22 @@ interface QuestionsPaneProps {
   fontSize: ExamFontSize;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   onScrollPositionChange: (passageNumber: number, scrollTop: number) => void;
+  headerTitleOverride?: string;
+  headerSubtitle?: string;
+  headerActionsSlot?: ReactNode;
+  topBannerSlot?: ReactNode;
+  scrollContainerTestId?: string;
+  visibleQuestionNumbers?: ReadonlySet<number>;
+  emptyFilterSlot?: ReactNode;
+  renderQuestionHeaderBadge?: (
+    q: SafeQuestionDTO,
+    group: SafeQuestionGroupDTO,
+  ) => ReactNode;
+  renderQuestionFooter?: (
+    q: SafeQuestionDTO,
+    group: SafeQuestionGroupDTO,
+  ) => ReactNode;
+  readOnlyHint?: string;
 }
 
 function getInputColors(
@@ -423,6 +439,16 @@ export function QuestionsPane({
   fontSize,
   scrollContainerRef,
   onScrollPositionChange,
+  headerTitleOverride,
+  headerSubtitle,
+  headerActionsSlot,
+  topBannerSlot,
+  scrollContainerTestId,
+  visibleQuestionNumbers,
+  emptyFilterSlot,
+  renderQuestionHeaderBadge,
+  renderQuestionFooter,
+  readOnlyHint,
 }: QuestionsPaneProps) {
   const controlsDisabled = isSubmitted || !isReady;
   const range = getPassageQuestionRange(passage);
@@ -431,6 +457,17 @@ export function QuestionsPane({
     flaggedQuestions.has(n),
   ).length;
   const questionFontPx = Math.min(FONT_SIZE_CONFIG[fontSize].px - 1, 18);
+
+  const visibleGroups = passage.questionGroups
+    .map((group) => ({
+      group,
+      visibleQuestions: visibleQuestionNumbers
+        ? group.questions.filter((q) =>
+            visibleQuestionNumbers.has(q.questionNumber),
+          )
+        : group.questions,
+    }))
+    .filter((entry) => entry.visibleQuestions.length > 0);
 
   const jumpToSlot = (qNum: number) => {
     onSelectQuestion(qNum);
@@ -453,7 +490,7 @@ export function QuestionsPane({
 
   return (
     <section
-      aria-label={`Câu hỏi Passage ${passage.passageNumber}`}
+      aria-label={headerTitleOverride ?? `Câu hỏi Passage ${passage.passageNumber}`}
       style={{
         backgroundColor: themeTokens.shellBg,
         color: themeTokens.ink,
@@ -467,26 +504,36 @@ export function QuestionsPane({
         }}
         className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
       >
-        <div className="flex items-center gap-2 font-bold tabular-nums">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 font-bold tabular-nums">
           <span>
-            Câu hỏi Passage {passage.passageNumber} ({range.startQuestion}–
-            {range.endQuestion})
+            {headerTitleOverride ??
+              `Câu hỏi Passage ${passage.passageNumber} (${range.startQuestion}–${range.endQuestion})`}
           </span>
+          {headerSubtitle ? (
+            <span
+              style={{ color: themeTokens.inkMuted }}
+              className="truncate font-medium"
+            >
+              {headerSubtitle}
+            </span>
+          ) : null}
         </div>
-        <div
-          style={{ color: themeTokens.inkMuted }}
-          className="flex items-center gap-3 font-medium tabular-nums"
-        >
-          <span>
-            Đã làm: {passageStats.answered}/{passageStats.total} câu
-          </span>
-          <span>Đã gắn cờ: {flaggedCount} câu</span>
-        </div>
+        {headerActionsSlot ?? (
+          <div
+            style={{ color: themeTokens.inkMuted }}
+            className="flex items-center gap-3 font-medium tabular-nums"
+          >
+            <span>
+              Đã làm: {passageStats.answered}/{passageStats.total} câu
+            </span>
+            <span>Đã gắn cờ: {flaggedCount} câu</span>
+          </div>
+        )}
       </div>
 
       <div
         ref={scrollContainerRef}
-        data-testid="questions-scroll-container"
+        data-testid={scrollContainerTestId ?? "questions-scroll-container"}
         onScroll={(e) =>
           onScrollPositionChange(
             passage.passageNumber,
@@ -496,7 +543,23 @@ export function QuestionsPane({
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 sm:px-5 sm:py-5"
       >
         <div className="mx-auto max-w-3xl space-y-5 pb-10">
-          {passage.questionGroups.map((group) => {
+          {topBannerSlot}
+          {isSubmitted && readOnlyHint ? (
+            <p
+              style={{
+                backgroundColor: themeTokens.mutedBg,
+                borderColor: themeTokens.border,
+                color: themeTokens.inkMuted,
+              }}
+              className="rounded-lg border px-3 py-2 text-xs font-medium"
+            >
+              {readOnlyHint}
+            </p>
+          ) : null}
+          {visibleQuestionNumbers !== undefined && visibleGroups.length === 0 ? (
+            emptyFilterSlot ?? null
+          ) : null}
+          {visibleGroups.map(({ group, visibleQuestions }) => {
             const typeMeta = QUESTION_TYPE_META[group.questionType];
             const isMatchingGroup = MATCHING_OPTION_QUESTION_TYPES.has(
               group.questionType,
@@ -765,7 +828,7 @@ export function QuestionsPane({
                   : null}
 
                 <div className="space-y-2.5">
-                  {group.questions.map((q) => {
+                  {visibleQuestions.map((q) => {
                     const isActive = activeQuestionNumber === q.questionNumber;
                     const isFlagged = flaggedQuestions.has(q.questionNumber);
                     const isFlashing = flashQuestionNumber === q.questionNumber;
@@ -779,6 +842,12 @@ export function QuestionsPane({
                       group.questionType === "FILL_BLANK" &&
                       !group.groupBody &&
                       /_{3,}/.test(q.prompt);
+                    const headerBadge = renderQuestionHeaderBadge
+                      ? renderQuestionHeaderBadge(q, group)
+                      : null;
+                    const footerNode = renderQuestionFooter
+                      ? renderQuestionFooter(q, group)
+                      : null;
 
                     return (
                       <div
@@ -835,6 +904,7 @@ export function QuestionsPane({
                             </span>
 
                             <div className="min-w-0 flex-1 space-y-2.5">
+                              {headerBadge}
                               {renderPromptContent(
                                 q,
                                 group,
@@ -1279,6 +1349,14 @@ export function QuestionsPane({
                             </span>
                           </button>
                         </div>
+                        {footerNode ? (
+                          <div
+                            style={{ borderColor: themeTokens.border }}
+                            className="mt-3 border-t pt-3"
+                          >
+                            {footerNode}
+                          </div>
+                        ) : null}
                       </div>
                     );
                   })}

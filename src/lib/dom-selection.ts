@@ -10,7 +10,17 @@ export interface PopoverCoordinates {
   placement: "above" | "below";
 }
 
+function isSkippedSelectionElement(node: Node): boolean {
+  return (
+    node.nodeType === Node.ELEMENT_NODE &&
+    (node as Element).getAttribute("data-skip-selection-offset") === "true"
+  );
+}
+
 function getNodeTextLength(node: Node): number {
+  if (isSkippedSelectionElement(node)) {
+    return 0;
+  }
   if (node.nodeType === Node.TEXT_NODE) {
     return (node as Text).data.length;
   }
@@ -26,6 +36,13 @@ function countCharsBeforeBoundary(
   targetNode: Node,
   targetOffset: number,
 ): { count: number; found: boolean } {
+  if (isSkippedSelectionElement(node)) {
+    return {
+      count: 0,
+      found: node === targetNode || node.contains(targetNode),
+    };
+  }
+
   if (node === targetNode) {
     if (node.nodeType === Node.TEXT_NODE) {
       return {
@@ -90,7 +107,15 @@ function compareBoundaryToElement(
 }
 
 function getNormalizedTextContent(paraEl: HTMLElement): string {
-  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (parent?.closest('[data-skip-selection-offset="true"]')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
   let full = "";
   let current = walker.nextNode();
   while (current) {

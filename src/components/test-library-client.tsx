@@ -10,6 +10,7 @@ import {
   Layers,
   Search,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -126,6 +127,14 @@ export function TestLibraryClient({
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <Link
+              href="/study"
+              data-testid="home-study-cta"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <Sparkles className="h-4 w-4 text-[#0F5C5C]" aria-hidden="true" />
+              <span>Chế độ Luyện tập</span>
+            </Link>
             <Link
               href="/import"
               className={buttonVariants({ variant: "primary", size: "lg" })}

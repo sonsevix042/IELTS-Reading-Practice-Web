@@ -530,3 +530,148 @@ export interface HistoryAttemptsResponseDTO {
   totalCompletedCount: number;
   filteredCount: number;
 }
+
+export const STUDY_MODES = ["groups", "passages"] as const;
+export type StudyModeValue = (typeof STUDY_MODES)[number];
+export const MAX_STUDY_UNITS = 12;
+
+export interface StudyExcerptParagraphDTO {
+  originalIndex: number;
+  label: string;
+  content: string;
+  omittedBeforeCount: number;
+}
+
+export interface StudyCatalogGroupDTO {
+  id: string;
+  orderIndex: number;
+  questionType: QuestionTypeValue;
+  startQuestion: number;
+  endQuestion: number;
+  questionCount: number;
+  wordLimitLabel: string | null;
+  totalParagraphCount: number;
+  relevantParagraphCount: number;
+}
+
+export interface StudyCatalogPassageDTO {
+  id: string;
+  passageNumber: number;
+  title: string;
+  subtitle: string | null;
+  totalParagraphCount: number;
+  totalQuestions: number;
+  questionTypes: QuestionTypeValue[];
+  groups: StudyCatalogGroupDTO[];
+}
+
+export interface StudyCatalogTestDTO {
+  id: string;
+  slug: string;
+  title: string;
+  source: string;
+  topic: string;
+  mode: TestModeValue;
+  isSeeded: boolean;
+  totalQuestions: number;
+  passages: StudyCatalogPassageDTO[];
+}
+
+export interface StudyCatalogDTO {
+  tests: StudyCatalogTestDTO[];
+  stats: {
+    totalTests: number;
+    totalPassages: number;
+    totalGroups: number;
+  };
+}
+
+export interface StudyUnitDTO {
+  unitId: string;
+  unitType: "group" | "passage";
+  testId: string;
+  testSlug: string;
+  testTitle: string;
+  testSource: string;
+  testTopic: string;
+  passageId: string;
+  passageNumber: number;
+  passageTitle: string;
+  passageSubtitle: string | null;
+  isExcerpt: boolean;
+  totalParagraphCount: number;
+  relevantParagraphCount: number;
+  paragraphs: StudyExcerptParagraphDTO[];
+  startQuestion: number;
+  endQuestion: number;
+  questionCount: number;
+  questionGroups: SafeQuestionGroupDTO[];
+}
+
+export interface StudySessionDTO {
+  mode: StudyModeValue;
+  unitIds: string[];
+  units: StudyUnitDTO[];
+  totalQuestions: number;
+}
+
+export interface StudyHighlightItem {
+  id: string;
+  paragraphIndex: number;
+  startOffset: number;
+  endOffset: number;
+  color: "yellow" | "mint" | "rose";
+}
+
+export interface StudyLocatedEvidenceDTO {
+  questionNumber: number;
+  passageNumber: number;
+  paragraphIndex: number | null;
+  paragraphLabel: string | null;
+  startOffset: number | null;
+  endOffset: number | null;
+  found: boolean;
+}
+
+export interface StudyGradedQuestionDTO extends GradedQuestionDetail {
+  unitId: string;
+  prompt: string;
+  instruction: string;
+  options: OptionItem[] | null;
+  sharedOptions: OptionItem[] | null;
+  explanation: string;
+  evidenceQuote: string;
+  evidenceParagraphLabel: string | null;
+  locatedEvidence: StudyLocatedEvidenceDTO;
+}
+
+export interface StudyUnitGradeDTO {
+  unitId: string;
+  score: number;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  flaggedCount: number;
+  accuracyPercent: number;
+  questionTypeBreakdown: QuestionTypeBreakdownItem[];
+  questions: StudyGradedQuestionDTO[];
+  sanitizedHighlights: StudyHighlightItem[];
+}
+
+export interface StudyGradeRequestDTO {
+  mode: StudyModeValue;
+  unitIds: string[];
+  answersByUnit: Record<string, Record<string, string>>;
+  flaggedByUnit?: Record<string, number[]>;
+  highlightsByUnit?: Record<string, StudyHighlightItem[]>;
+}
+
+export interface StudyGradeResponseDTO {
+  ok: true;
+  mode: StudyModeValue;
+  totalScore: number;
+  totalQuestions: number;
+  overallAccuracyPercent: number;
+  units: StudyUnitGradeDTO[];
+}

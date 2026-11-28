@@ -329,18 +329,88 @@ function accumulateStatus(
   }
 }
 
+export function gradeQuestionGroups(
+  passageNumber: number,
+  questionGroups: readonly GradeableQuestionGroup[],
+  answers: Record<string, string>,
+  flaggedSet: ReadonlySet<number>,
+): GradedQuestionDetail[] {
+  const orderedGroups = [...questionGroups].sort(
+    (a, b) => a.orderIndex - b.orderIndex,
+  );
+  const details: GradedQuestionDetail[] = [];
+
+  for (const group of orderedGroups) {
+    const groupDetails: GradedQuestionDetail[] =
+      group.questionType === "MCQ_MULTI"
+        ? gradeMcqMultiGroup(group, passageNumber, answers, flaggedSet)
+        : [...group.questions]
+            .sort((a, b) => a.questionNumber - b.questionNumber)
+            .map((q) =>
+              gradeStandardQuestion(
+                group,
+                q,
+                passageNumber,
+                resolveRawAnswer(answers, q.questionNumber),
+                flaggedSet.has(q.questionNumber),
+              ),
+            );
+    details.push(...groupDetails);
+  }
+
+  return details;
+}
+
+export function buildQuestionTypeBreakdown(
+  details: readonly GradedQuestionDetail[],
+): QuestionTypeBreakdownItem[] {
+  const typeBuckets = new Map<
+    QuestionTypeValue,
+    CountAccumulator & { questionType: QuestionTypeValue }
+  >();
+
+  for (const detail of details) {
+    let typeBucket = typeBuckets.get(detail.questionType);
+    if (!typeBucket) {
+      typeBucket = {
+        questionType: detail.questionType,
+        totalQuestions: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        unansweredCount: 0,
+      };
+      typeBuckets.set(detail.questionType, typeBucket);
+    }
+    accumulateStatus(typeBucket, detail.status);
+  }
+
+  return Array.from(typeBuckets.values()).map((bucket) => {
+    const meta = QUESTION_TYPE_META[bucket.questionType];
+    return {
+      questionType: bucket.questionType,
+      label: meta.label,
+      shortLabel: meta.shortLabel,
+      categoryVi: meta.categoryVi,
+      totalQuestions: bucket.totalQuestions,
+      correctCount: bucket.correctCount,
+      incorrectCount: bucket.incorrectCount,
+      unansweredCount: bucket.unansweredCount,
+      accuracyPercent: computeAccuracyPercent(
+        bucket.correctCount,
+        bucket.totalQuestions,
+      ),
+    };
+  });
+}
+
 export function gradeTestAttempt(input: GradeTestInput): GradedAttemptResult {
   const orderedPassages = [...input.visiblePassages].sort(
     (a, b) => a.passageNumber - b.passageNumber,
   );
   const flaggedSet = new Set<number>(input.flaggedQuestions);
 
-  const allDetails: GradedQuestionDetail[] = [];
+  const orderedGroupDetails: GradedQuestionDetail[] = [];
   const passageBreakdown: PassageBreakdownItem[] = [];
-  const typeBuckets = new Map<
-    QuestionTypeValue,
-    CountAccumulator & { questionType: QuestionTypeValue }
-  >();
 
   for (const passage of orderedPassages) {
     const passageCounts: CountAccumulator = {
@@ -352,50 +422,18 @@ export function gradeTestAttempt(input: GradeTestInput): GradedAttemptResult {
     let minQuestion = Number.POSITIVE_INFINITY;
     let maxQuestion = 0;
 
-    const orderedGroups = [...passage.questionGroups].sort(
-      (a, b) => a.orderIndex - b.orderIndex,
+    const passageDetails = gradeQuestionGroups(
+      passage.passageNumber,
+      passage.questionGroups,
+      input.answers,
+      flaggedSet,
     );
 
-    for (const group of orderedGroups) {
-      const groupDetails: GradedQuestionDetail[] =
-        group.questionType === "MCQ_MULTI"
-          ? gradeMcqMultiGroup(
-              group,
-              passage.passageNumber,
-              input.answers,
-              flaggedSet,
-            )
-          : [...group.questions]
-              .sort((a, b) => a.questionNumber - b.questionNumber)
-              .map((q) =>
-                gradeStandardQuestion(
-                  group,
-                  q,
-                  passage.passageNumber,
-                  resolveRawAnswer(input.answers, q.questionNumber),
-                  flaggedSet.has(q.questionNumber),
-                ),
-              );
-
-      let typeBucket = typeBuckets.get(group.questionType);
-      if (!typeBucket) {
-        typeBucket = {
-          questionType: group.questionType,
-          totalQuestions: 0,
-          correctCount: 0,
-          incorrectCount: 0,
-          unansweredCount: 0,
-        };
-        typeBuckets.set(group.questionType, typeBucket);
-      }
-
-      for (const detail of groupDetails) {
-        allDetails.push(detail);
-        minQuestion = Math.min(minQuestion, detail.questionNumber);
-        maxQuestion = Math.max(maxQuestion, detail.questionNumber);
-        accumulateStatus(passageCounts, detail.status);
-        accumulateStatus(typeBucket, detail.status);
-      }
+    for (const detail of passageDetails) {
+      orderedGroupDetails.push(detail);
+      minQuestion = Math.min(minQuestion, detail.questionNumber);
+      maxQuestion = Math.max(maxQuestion, detail.questionNumber);
+      accumulateStatus(passageCounts, detail.status);
     }
 
     passageBreakdown.push({
@@ -411,7 +449,10 @@ export function gradeTestAttempt(input: GradeTestInput): GradedAttemptResult {
     });
   }
 
-  allDetails.sort((a, b) => a.questionNumber - b.questionNumber);
+  const questionTypeBreakdown = buildQuestionTypeBreakdown(orderedGroupDetails);
+  const allDetails = [...orderedGroupDetails].sort(
+    (a, b) => a.questionNumber - b.questionNumber,
+  );
 
   const totals: CountAccumulator = {
     totalQuestions: 0,
@@ -440,26 +481,6 @@ export function gradeTestAttempt(input: GradeTestInput): GradedAttemptResult {
         equivalentScore40: totals.correctCount,
       }
     : calculateEstimatedBand(totals.correctCount, totals.totalQuestions);
-
-  const questionTypeBreakdown: QuestionTypeBreakdownItem[] = Array.from(
-    typeBuckets.values(),
-  ).map((bucket) => {
-    const meta = QUESTION_TYPE_META[bucket.questionType];
-    return {
-      questionType: bucket.questionType,
-      label: meta.label,
-      shortLabel: meta.shortLabel,
-      categoryVi: meta.categoryVi,
-      totalQuestions: bucket.totalQuestions,
-      correctCount: bucket.correctCount,
-      incorrectCount: bucket.incorrectCount,
-      unansweredCount: bucket.unansweredCount,
-      accuracyPercent: computeAccuracyPercent(
-        bucket.correctCount,
-        bucket.totalQuestions,
-      ),
-    };
-  });
 
   return {
     score: totals.correctCount,

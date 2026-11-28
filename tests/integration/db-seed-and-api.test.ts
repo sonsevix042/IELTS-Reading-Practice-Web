@@ -18,6 +18,9 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
   let submitAttempt: typeof import("@/app/api/attempts/route").POST;
   let listAttempts: typeof import("@/app/api/attempts/route").GET;
   let getAttemptById: typeof import("@/app/api/attempts/[attemptId]/route").GET;
+  let getStudyCatalog: typeof import("@/app/api/study/catalog/route").GET;
+  let postStudyGrade: typeof import("@/app/api/study/grade/route").POST;
+  let buildStudySessionFromDb: typeof import("@/lib/study-service").buildStudySessionFromDb;
   let IELTS_READING_JSON_TEMPLATE: typeof import("@/lib/test-template").IELTS_READING_JSON_TEMPLATE;
 
   beforeAll(async () => {
@@ -50,6 +53,9 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
     ({ GET: getAttemptById } = await import(
       "@/app/api/attempts/[attemptId]/route"
     ));
+    ({ GET: getStudyCatalog } = await import("@/app/api/study/catalog/route"));
+    ({ POST: postStudyGrade } = await import("@/app/api/study/grade/route"));
+    ({ buildStudySessionFromDb } = await import("@/lib/study-service"));
     ({ IELTS_READING_JSON_TEMPLATE } = await import("@/lib/test-template"));
   }, 60_000);
 
@@ -1616,5 +1622,346 @@ describe("Integration: Idempotent Seed, API Contracts & Zero Answer Leakage (TC-
         });
       }
     }
+  });
+
+  it("TC-09 (Sprint 8): validates GET /api/study/catalog, buildStudySessionFromDb, POST /api/study/grade (413/400/404/200) & Zero Answer Leakage", async () => {
+    // 1. GET /api/study/catalog -> 200 with all 11 seeded tests, accurate excerpt counts & 0 answer leakage
+    const catalogRes = await getStudyCatalog();
+    expect(catalogRes.status).toBe(200);
+    const catalogRaw = await catalogRes.text();
+
+    for (const forbidden of [
+      "acceptedAnswers",
+      "acceptedAnswersJson",
+      '"explanation"',
+      "evidenceQuote",
+      "evidenceParagraphLabel",
+    ]) {
+      expect(catalogRaw).not.toContain(forbidden);
+    }
+
+    const catalog = JSON.parse(catalogRaw) as {
+      tests: Array<{
+        id: string;
+        slug: string;
+        passages: Array<{
+          id: string;
+          passageNumber: number;
+          totalParagraphCount: number;
+          groups: Array<{
+            id: string;
+            questionType: string;
+            startQuestion: number;
+            endQuestion: number;
+            totalParagraphCount: number;
+            relevantParagraphCount: number;
+          }>;
+        }>;
+      }>;
+      stats: { totalTests: number; totalPassages: number; totalGroups: number };
+    };
+
+    expect(catalog.stats.totalTests).toBeGreaterThanOrEqual(11);
+    expect(catalog.stats.totalGroups).toBeGreaterThanOrEqual(83);
+
+    const cam19T1 = catalog.tests.find((t) => t.slug === "cambridge-19-test-1");
+    const obsidian = catalog.tests.find(
+      (t) => t.slug === "ancient-obsidian-maritime-networks",
+    );
+    const fullTest01 = catalog.tests.find(
+      (t) => t.slug === "academic-full-test-01",
+    );
+    expect(cam19T1).toBeDefined();
+    expect(obsidian).toBeDefined();
+    expect(fullTest01).toBeDefined();
+
+    const cam19P1 = cam19T1!.passages[0];
+    const cam19P1Tfng = cam19P1.groups[0];
+    const cam19P1Fill = cam19P1.groups[1];
+    const obsidianP1 = obsidian!.passages[0];
+    const obsidianMatchGroup = obsidianP1.groups[0];
+    const fullTestP2McqMulti = fullTest01!.passages[1].groups.find(
+      (g) => g.questionType === "MCQ_MULTI",
+    );
+    expect(fullTestP2McqMulti).toBeDefined();
+
+    expect(cam19P1Tfng.totalParagraphCount).toBe(11);
+    expect(cam19P1Tfng.relevantParagraphCount).toBe(6);
+    expect(cam19P1Fill.totalParagraphCount).toBe(11);
+    expect(cam19P1Fill.relevantParagraphCount).toBe(5);
+    expect(obsidianMatchGroup.totalParagraphCount).toBe(6);
+    expect(obsidianMatchGroup.relevantParagraphCount).toBe(5);
+
+    // 2. buildStudySessionFromDb validation (400 / 404 / 200) & Zero Answer Leakage
+    const badMode = await buildStudySessionFromDb({
+      mode: "invalid",
+      ids: [cam19P1Tfng.id],
+    });
+    expect(badMode.ok).toBe(false);
+    if (!badMode.ok) expect(badMode.status).toBe(400);
+
+    const emptyIds = await buildStudySessionFromDb({
+      mode: "groups",
+      ids: [],
+    });
+    expect(emptyIds.ok).toBe(false);
+    if (!emptyIds.ok) expect(emptyIds.status).toBe(400);
+
+    const thirteenIds = Array.from({ length: 13 }, (_, i) => `id-${i}`);
+    const tooManyIds = await buildStudySessionFromDb({
+      mode: "groups",
+      ids: thirteenIds,
+    });
+    expect(tooManyIds.ok).toBe(false);
+    if (!tooManyIds.ok) expect(tooManyIds.status).toBe(400);
+
+    const missingId = await buildStudySessionFromDb({
+      mode: "groups",
+      ids: ["non-existent-group-id"],
+    });
+    expect(missingId.ok).toBe(false);
+    if (!missingId.ok) expect(missingId.status).toBe(404);
+
+    // Valid groups session preserving exact selected order & Zero Answer Leakage
+    const builtGroups = await buildStudySessionFromDb({
+      mode: "groups",
+      ids: [obsidianMatchGroup.id, cam19P1Tfng.id, cam19P1Fill.id],
+    });
+    expect(builtGroups.ok).toBe(true);
+    if (builtGroups.ok) {
+      expect(builtGroups.session.unitIds).toEqual([
+        obsidianMatchGroup.id,
+        cam19P1Tfng.id,
+        cam19P1Fill.id,
+      ]);
+      expect(builtGroups.session.units[0].paragraphs).toHaveLength(5);
+      expect(builtGroups.session.units[1].paragraphs).toHaveLength(6);
+      expect(builtGroups.session.units[2].paragraphs).toHaveLength(5);
+      const serialized = JSON.stringify(builtGroups.session);
+      for (const forbidden of [
+        "acceptedAnswers",
+        "acceptedAnswersJson",
+        '"explanation"',
+        "evidenceQuote",
+        "evidenceParagraphLabel",
+      ]) {
+        expect(serialized).not.toContain(forbidden);
+      }
+    }
+
+    // Valid passages session (multi-test full paragraphs)
+    const builtPassages = await buildStudySessionFromDb({
+      mode: "passages",
+      ids: [cam19P1.id, obsidianP1.id],
+    });
+    expect(builtPassages.ok).toBe(true);
+    if (builtPassages.ok) {
+      expect(builtPassages.session.units[0].isExcerpt).toBe(false);
+      expect(builtPassages.session.units[0].paragraphs).toHaveLength(11);
+      expect(builtPassages.session.units[1].paragraphs).toHaveLength(6);
+    }
+
+    // 3. POST /api/study/grade -> 413 > 1MB
+    const hugeRes = await postStudyGrade(
+      new NextRequest("http://localhost:3100/api/study/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: " ".repeat(1024 * 1024 + 64),
+      }),
+    );
+    expect(hugeRes.status).toBe(413);
+
+    // 4. POST /api/study/grade -> 400 malformed / non-object JSON
+    for (const badBody of ["", "{broken", "[]", "null", '"str"', "123"]) {
+      const res = await postStudyGrade(
+        new NextRequest("http://localhost:3100/api/study/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: badBody,
+        }),
+      );
+      expect(res.status).toBe(400);
+    }
+
+    // 5. POST /api/study/grade -> 400 validation edge cases (duplicate unitIds, >12 unitIds, >12 answersByUnit keys, answer >1000 chars)
+    const thirteenAnswersKeys: Record<string, Record<string, string>> = {};
+    for (let i = 0; i < 13; i += 1) {
+      thirteenAnswersKeys[`u-${i}`] = { "1": "A" };
+    }
+
+    const invalidGradePayloads: unknown[] = [
+      // duplicate unitIds (must return 400, never silently dedupe)
+      {
+        mode: "groups",
+        unitIds: [cam19P1Tfng.id, cam19P1Tfng.id],
+        answersByUnit: {},
+      },
+      // empty unitIds
+      {
+        mode: "groups",
+        unitIds: [],
+        answersByUnit: {},
+      },
+      // > 12 unitIds
+      {
+        mode: "groups",
+        unitIds: thirteenIds,
+        answersByUnit: {},
+      },
+      // > 12 keys in answersByUnit
+      {
+        mode: "groups",
+        unitIds: [cam19P1Tfng.id],
+        answersByUnit: thirteenAnswersKeys,
+      },
+      // answer > 1000 chars
+      {
+        mode: "groups",
+        unitIds: [cam19P1Tfng.id],
+        answersByUnit: { [cam19P1Tfng.id]: { "1": "a".repeat(1001) } },
+      },
+    ];
+
+    for (const payload of invalidGradePayloads) {
+      const res = await postStudyGrade(
+        new NextRequest("http://localhost:3100/api/study/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+      );
+      expect(res.status).toBe(400);
+    }
+
+    // 6. POST /api/study/grade -> 404 when any unitId is missing
+    const missingUnitRes = await postStudyGrade(
+      new NextRequest("http://localhost:3100/api/study/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "groups",
+          unitIds: [cam19P1Tfng.id, "does-not-exist-id"],
+          answersByUnit: {},
+        }),
+      }),
+    );
+    expect(missingUnitRes.status).toBe(404);
+
+    // 7. POST /api/study/grade -> 200 multi-unit with overlapping Q1 + wordLimit + MCQ_MULTI + display-index locatedEvidence
+    const gradeRes = await postStudyGrade(
+      new NextRequest("http://localhost:3100/api/study/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "groups",
+          unitIds: [
+            cam19P1Tfng.id,
+            obsidianMatchGroup.id,
+            cam19P1Fill.id,
+            fullTestP2McqMulti!.id,
+          ],
+          answersByUnit: {
+            // Both cam19P1Tfng and obsidianMatchGroup have Question 1!
+            [cam19P1Tfng.id]: { "1": "FALSE", "7": "TRUE" },
+            [obsidianMatchGroup.id]: { "1": "C", "2": "A" }, // Q1 right (C), Q2 wrong (B)
+            [cam19P1Fill.id]: {
+              "8": "  paint ",
+              "9": "too much topspin", // exceeds wordLimit=1 -> INCORRECT
+            },
+            [fullTestP2McqMulti!.id]: {
+              "23": "C",
+              "24": "A", // reversed order -> 2/2 CORRECT
+            },
+          },
+          flaggedByUnit: {
+            [cam19P1Tfng.id]: [7],
+          },
+          highlightsByUnit: {
+            [cam19P1Tfng.id]: [
+              {
+                id: "hl-display-idx-5",
+                paragraphIndex: 5, // display index 5 = originalIndex 8 (valid in 6-paragraph excerpt)
+                startOffset: 0,
+                endOffset: 20,
+                color: "yellow",
+              },
+              {
+                id: "hl-out-of-excerpt",
+                paragraphIndex: 8, // >= 6 -> sanitized out
+                startOffset: 0,
+                endOffset: 10,
+                color: "rose",
+              },
+            ],
+          },
+        }),
+      }),
+    );
+    expect(gradeRes.status).toBe(200);
+    const gradeJson = (await gradeRes.json()) as {
+      ok: true;
+      totalScore: number;
+      totalQuestions: number;
+      units: Array<{
+        unitId: string;
+        score: number;
+        totalQuestions: number;
+        questions: Array<{
+          questionNumber: number;
+          status: string;
+          exceededWordLimit: boolean;
+          isFlagged: boolean;
+          locatedEvidence: {
+            paragraphIndex: number | null;
+            found: boolean;
+          };
+        }>;
+        sanitizedHighlights: Array<{ id: string; paragraphIndex: number }>;
+      }>;
+    };
+
+    expect(gradeJson.ok).toBe(true);
+    expect(gradeJson.units).toHaveLength(4);
+
+    // Unit 0 (cam19P1Tfng): Q1 FALSE (correct), Q7 TRUE (correct & flagged, evidence at display index 5!)
+    const u0 = gradeJson.units[0];
+    expect(u0.score).toBe(2);
+    const u0Q7 = u0.questions.find((q) => q.questionNumber === 7);
+    expect(u0Q7?.status).toBe("CORRECT");
+    expect(u0Q7?.isFlagged).toBe(true);
+    expect(u0Q7?.locatedEvidence.found).toBe(true);
+    expect(u0Q7?.locatedEvidence.paragraphIndex).toBe(5);
+    expect(u0.sanitizedHighlights).toEqual([
+      expect.objectContaining({ id: "hl-display-idx-5", paragraphIndex: 5 }),
+    ]);
+
+    // Unit 1 (obsidianMatchGroup): Q1 C (correct, isolated from Unit 0 Q1!), Q2 A (incorrect)
+    const u1 = gradeJson.units[1];
+    expect(u1.score).toBe(1);
+    expect(u1.questions.find((q) => q.questionNumber === 1)?.status).toBe(
+      "CORRECT",
+    );
+    expect(u1.questions.find((q) => q.questionNumber === 2)?.status).toBe(
+      "INCORRECT",
+    );
+
+    // Unit 2 (cam19P1Fill): Q8 "paint" correct, Q9 exceeds wordLimit=1 -> INCORRECT
+    const u2 = gradeJson.units[2];
+    expect(u2.score).toBe(1);
+    expect(u2.questions.find((q) => q.questionNumber === 8)?.status).toBe(
+      "CORRECT",
+    );
+    const u2Q9 = u2.questions.find((q) => q.questionNumber === 9);
+    expect(u2Q9?.status).toBe("INCORRECT");
+    expect(u2Q9?.exceededWordLimit).toBe(true);
+
+    // Unit 3 (MCQ_MULTI): reversed C + A -> 2/2 CORRECT
+    const u3 = gradeJson.units[3];
+    expect(u3.score).toBe(2);
+    expect(gradeJson.totalScore).toBe(6);
+
+    // Study Mode NEVER writes to Attempt table
+    const attemptsCount = await prisma.attempt.count();
+    expect(attemptsCount).toBe(0);
   });
 });
